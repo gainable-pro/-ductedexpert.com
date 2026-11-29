@@ -22,8 +22,8 @@ import Link from "next/link";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-    title: "Carrières & Recrutement | DuctedExpert.com",
-    description: "Rejoignez l'équipe DuctedExpert.com. Découvrez nos opportunités de carrière et participez au futur du génie climatique international.",
+    title: "Careers & Opportunities | DuctedExpert.com",
+    description: "Join DuctedExpert.com. Discover career opportunities, become an independent sales consultant, and help shape the international HVAC digital ecosystem.",
     alternates: {
         canonical: "https://www.ductedexpert.com/carrieres",
     },
@@ -32,29 +32,29 @@ export const metadata: Metadata = {
 export default function CareersPage() {
   const positions = [
     {
-      title: "Consultant / Commercial B2B Indépendant — SaaS & Digital BTP (H/F)",
-      location: "Télétravail (France entière)",
-      type: "Indépendant / Freelance",
-      description: "Prospection ciblée (Cold Call) et démonstration de valeur auprès des gérants d'entreprises CVC, diagnostiqueurs et bureaux d'études.",
+      title: "Independent B2B Sales Consultant — HVAC & PropTech SaaS (M/F)",
+      location: "Remote (Global / International)",
+      type: "Independent / Freelance",
+      description: "Targeted outbound prospecting and value demonstrations for HVAC contractors, engineering offices, and building inspection companies.",
       icon: <Users className="w-6 h-6 text-[#D59B2B]" />,
-      perks: ["10% à 17% HT de commission", "Formules 750€ & 1 200€ HT", "Réévaluation après 1 mois"],
+      perks: ["10% to 17% commission rate", "High ticket packages (€750 & €1,200)", "Monthly evaluation & uncapped earnings"],
       detailsUrl: "/carrieres/commercial-independant"
     },
     {
-      title: "Expert SEO / Data Strategist",
-      location: "Remote / Lille",
-      type: "Temps plein",
-      description: "Vous pilotez la stratégie de visibilité de nos 800+ articles et assurez la croissance organique du groupe.",
+      title: "International SEO / Data Strategist",
+      location: "Remote / Hybrid",
+      type: "Full-Time",
+      description: "Lead global search engine optimization across multiple languages, oversee thousands of indexed technical pages, and drive high-intent organic traffic.",
       icon: <Search className="w-6 h-6 text-emerald-500" />,
-      perks: ["Gros volume de données", "Outils IA avancés", "Flexibilité totale"]
+      perks: ["Multi-country dataset", "Cutting-edge AI workflows", "High autonomy"]
     },
     {
-      title: "Web Designer UI/UX",
-      location: "Lille / Hybride",
-      type: "Temps plein",
-      description: "Vous concevez des interfaces épurées et sexy pour nos applications métiers et nos portails clients.",
+      title: "Senior Full-Stack UI/UX Engineer",
+      location: "Remote / Hybrid",
+      type: "Full-Time",
+      description: "Build clean, modern, spatial and responsive interfaces for our multi-tenant SaaS directory and internal commercial CRM tools.",
       icon: <Code className="w-6 h-6 text-purple-500" />,
-      perks: ["Projets variés", "Liberté créative", "Stack moderne"]
+      perks: ["Modern Next.js stack", "Spatial UX innovation", "Fast-paced team"]
     }
   ];
 
@@ -69,26 +69,26 @@ export default function CareersPage() {
         <div className="max-w-7xl mx-auto px-4 relative z-10">
           <div className="text-center max-w-4xl mx-auto">
             <Badge className="mb-6 bg-[#D59B2B] hover:bg-[#D59B2B]/90 text-white border-none py-2 px-6 rounded-full text-sm font-bold tracking-widest uppercase">
-              Opportunité Indépendante
+              Global Commercial Opportunity
             </Badge>
             <h1 className="text-5xl md:text-7xl font-black text-white mb-8 tracking-tighter leading-[1.1]">
-              Développement Commercial <br />
-              <span className="text-[#D59B2B]">Gainable.fr</span>
+              Sales & Tech Careers at <br />
+              <span className="text-[#D59B2B]">DuctedExpert.com</span>
             </h1>
             <p className="text-xl text-slate-300 mb-12 leading-relaxed font-medium">
-              Rejoignez une plateforme déjà structurée avec plus de 5000 pages indexées et un potentiel de 72 000 entreprises sur 3 pays.
+              Join a rapidly expanding international platform connecting certified HVAC contractors with commercial and residential projects across Europe, MENA, and North America.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-6">
               <Link href="/carrieres/commercial-independant">
                 <Button size="lg" className="bg-[#D59B2B] hover:bg-[#D59B2B]/90 text-white font-black py-8 px-10 rounded-2xl text-xl w-full sm:w-auto shadow-[0_20px_50px_rgba(213,155,43,0.3)] transition-all hover:scale-105 active:scale-95">
-                  DEVENIR CONSULTANT
+                  BECOME A CONSULTANT
                 </Button>
               </Link>
               <div className="flex flex-col items-start gap-1 text-left">
                 <span className="text-white font-bold flex items-center gap-2">
-                  <Star className="w-4 h-4 text-[#D59B2B] fill-[#D59B2B]" /> 1 an de phase de test réussie
+                  <Star className="w-4 h-4 text-[#D59B2B] fill-[#D59B2B]" /> Proven Business Model
                 </span>
-                <span className="text-slate-400 text-sm">Refonte complète effectuée en Janvier</span>
+                <span className="text-slate-400 text-sm">International expansion across 15+ countries</span>
               </div>
             </div>
           </div>
@@ -99,9 +99,9 @@ export default function CareersPage() {
       <div className="max-w-7xl mx-auto px-4 -mt-16 relative z-20">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {[
-            { country: "France", potential: "44 000", companies: "Entreprises CVC & Diag", flag: "🇫🇷" },
-            { country: "Suisse", potential: "18 000", companies: "Entreprises CVC & Diag", flag: "🇨🇭" },
-            { country: "Belgique", potential: "10 000", companies: "Entreprises CVC & Diag", flag: "🇧🇪" },
+            { country: "Europe & UK", potential: "85,000+", companies: "HVAC & Engineering Firms", flag: "🇬🇧" },
+            { country: "United States & Canada", potential: "140,000+", companies: "Licensed HVAC Contractors", flag: "🇺🇸" },
+            { country: "Morocco & MENA", potential: "25,000+", companies: "Ducted & VRV Specialists", flag: "🇲🇦" },
           ].map((stat, i) => (
             <div key={i} className="bg-white border-2 border-slate-50 rounded-3xl p-8 shadow-2xl transition-transform hover:-translate-y-2">
               <div className="flex items-center gap-3 mb-4">
@@ -119,9 +119,9 @@ export default function CareersPage() {
       <section className="py-32 max-w-7xl mx-auto px-4">
         <div className="grid lg:grid-cols-2 gap-20 items-center">
           <div>
-            <Badge variant="outline" className="mb-6 border-[#D59B2B] text-[#D59B2B] font-bold px-4 py-1">LE CONSTAT TERRAIN</Badge>
+            <Badge variant="outline" className="mb-6 border-[#D59B2B] text-[#D59B2B] font-bold px-4 py-1">OUR MISSION</Badge>
             <h2 className="text-4xl font-black text-[#1F2D3D] mb-8 leading-tight">
-              Gainable.fr n'est pas né dans un bureau, mais sur le terrain.
+              Built on the field by climate engineering professionals.
             </h2>
             <div className="space-y-8">
               <div className="flex gap-6">
@@ -129,9 +129,9 @@ export default function CareersPage() {
                   <Target className="w-7 h-7 text-red-500" />
                 </div>
                 <div>
-                  <h4 className="text-xl font-bold text-slate-900 mb-2">Le problème identifié</h4>
+                  <h4 className="text-xl font-bold text-slate-900 mb-2">The Market Gap</h4>
                   <p className="text-slate-500 leading-relaxed">
-                    Des clients perdus face à des devis incomparables, des normes non respectées et des plateformes qui privilégient le volume au détriment de la qualité.
+                    Property owners struggle with opaque estimates, unqualified installers, and directories that resell leads to five competitors simultaneously.
                   </p>
                 </div>
               </div>
@@ -140,9 +140,9 @@ export default function CareersPage() {
                   <ShieldCheck className="w-7 h-7 text-emerald-500" />
                 </div>
                 <div>
-                  <h4 className="text-xl font-bold text-slate-900 mb-2">Notre solution</h4>
+                  <h4 className="text-xl font-bold text-slate-900 mb-2">The DuctedExpert Standard</h4>
                   <p className="text-slate-500 leading-relaxed">
-                    Une plateforme qui valorise les PME et experts qualifiés, correctement assurés, investissant dans leurs compétences et respectant les règles du métier.
+                    A zero-commission, direct-access platform that spotlights rigorously verified HVAC installers, engineering offices, and refrigeration contractors.
                   </p>
                 </div>
               </div>
@@ -151,29 +151,29 @@ export default function CareersPage() {
           <div className="relative">
             <div className="absolute inset-0 bg-[#D59B2B] rounded-[3rem] rotate-3 translate-x-4 translate-y-4 opacity-10" />
             <img 
-              src="/images/gainable-team-business.jpg" 
-              alt="Réunion équipe commerciale" 
+              src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&q=80&w=1200" 
+              alt="International Team Collaboration" 
               className="relative z-10 rounded-[3rem] shadow-2xl grayscale hover:grayscale-0 transition-all duration-1000 object-cover w-full h-[500px]"
             />
           </div>
         </div>
       </section>
 
-      {/* Commission Structure (THE GRID) */}
+      {/* Commission Structure */}
       <section className="py-32 bg-slate-900 overflow-hidden relative">
         <div className="max-w-7xl mx-auto px-4 relative z-10">
           <div className="text-center mb-16">
-            <h2 className="text-4xl font-black text-white mb-6">Un système de commission par palier évolutif</h2>
+            <h2 className="text-4xl font-black text-white mb-6">Progressive Commission Tiers</h2>
             <p className="text-slate-400 text-lg max-w-2xl mx-auto">
-              Votre taux de commission (10%, 13% ou 17% HT) est attribué selon votre profil et votre expérience, avec une réévaluation systématique au bout de 1 mois d'activité.
+              Your commission rate (10%, 13%, or 17%) is matched to your experience, with reviews and increases based on your sales track record.
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16 max-w-4xl mx-auto">
             {[
-              { level: "Palier Débutant", count: "Profil junior / apprentissage", rate: "10% HT", color: "bg-slate-800 border border-emerald-500/30", comm1200: "120 € HT / vente" },
-              { level: "Palier Confirmé", count: "Expérience commerciale B2B", rate: "13% HT", color: "bg-slate-800 border border-blue-500/40", comm1200: "156 € HT / vente" },
-              { level: "Palier Expert", count: "Top closer autonome", rate: "17% HT", color: "bg-gradient-to-br from-[#D59B2B]/20 to-slate-800 border-2 border-[#D59B2B]", text: "text-white", comm1200: "204 € HT / vente" },
+              { level: "Junior Consultant", count: "Starting tier / learning curve", rate: "10%", color: "bg-slate-800 border border-emerald-500/30", comm1200: "€120 / sale" },
+              { level: "Senior Closer", count: "Consistent B2B experience", rate: "13%", color: "bg-slate-800 border border-blue-500/40", comm1200: "€156 / sale" },
+              { level: "Elite Partner", count: "Top autonomous performer", rate: "17%", color: "bg-gradient-to-br from-[#D59B2B]/20 to-slate-800 border-2 border-[#D59B2B]", text: "text-white", comm1200: "€204 / sale" },
             ].map((lvl, i) => (
               <div key={i} className={`${lvl.color} rounded-2xl p-6 text-center shadow-lg transform transition-transform hover:scale-105 space-y-2`}>
                 <p className="text-xs font-bold uppercase tracking-widest text-[#D59B2B]">{lvl.level}</p>
@@ -181,7 +181,7 @@ export default function CareersPage() {
                 <p className="text-xs text-slate-300 font-medium">{lvl.count}</p>
                 <p className="text-xs font-bold text-emerald-400">{lvl.comm1200}</p>
                 <Badge variant="outline" className="border-white/20 text-slate-300 text-[10px] font-bold mt-2">
-                  Réévaluation à 1 mois
+                  Monthly Review
                 </Badge>
               </div>
             ))}
@@ -193,19 +193,19 @@ export default function CareersPage() {
               <table className="w-full text-left text-sm">
                 <thead>
                   <tr className="border-b border-white/10 text-slate-400">
-                    <th className="px-8 py-6 font-bold uppercase tracking-wider">Ventes / jour</th>
-                    <th className="px-8 py-6 font-bold uppercase tracking-wider">CA HT / jour</th>
-                    <th className="px-8 py-6 font-bold uppercase tracking-wider text-[#D59B2B]">Commission / jour</th>
-                    <th className="px-8 py-6 font-bold uppercase tracking-wider">Commission mensuelle</th>
+                    <th className="px-8 py-6 font-bold uppercase tracking-wider">Deals / Day</th>
+                    <th className="px-8 py-6 font-bold uppercase tracking-wider">Daily Volume</th>
+                    <th className="px-8 py-6 font-bold uppercase tracking-wider text-[#D59B2B]">Daily Commission</th>
+                    <th className="px-8 py-6 font-bold uppercase tracking-wider">Estimated Monthly Earnings</th>
                   </tr>
                 </thead>
                 <tbody className="text-white divide-y divide-white/5 font-medium">
                   {[
-                    { count: "1", ca: "1 200 €", comm: "120 €", monthly: "2 400 €" },
-                    { count: "2", ca: "2 400 €", comm: "288 €", monthly: "5 760 €" },
-                    { count: "3", ca: "3 600 €", comm: "468 €", monthly: "9 360 €" },
-                    { count: "4", ca: "4 800 €", comm: "720 €", monthly: "14 400 €" },
-                    { count: "5", ca: "6 000 €", comm: "1 020 €", monthly: "20 400 €" },
+                    { count: "1", ca: "€1,200", comm: "€120", monthly: "€2,400" },
+                    { count: "2", ca: "€2,400", comm: "€288", monthly: "€5,760" },
+                    { count: "3", ca: "€3,600", comm: "€468", monthly: "€9,360" },
+                    { count: "4", ca: "€4,800", comm: "€720", monthly: "€14,400" },
+                    { count: "5", ca: "€6,000", comm: "€1,020", monthly: "€20,400" },
                   ].map((row, i) => (
                     <tr key={i} className="hover:bg-white/5 transition-colors">
                       <td className="px-8 py-6 font-black text-xl">{row.count}</td>
@@ -218,16 +218,16 @@ export default function CareersPage() {
               </table>
             </div>
           </div>
-          <p className="text-center text-slate-500 text-xs mt-8">* Basé sur 20 jours de prospection / mois. Tarif de référence Expert CVC de 1 200€ HT.</p>
+          <p className="text-center text-slate-500 text-xs mt-8">* Based on 20 active selling days / month with standard €1,200 Pro plan.</p>
         </div>
       </section>
 
       {/* Positions Section */}
       <section className="py-32 max-w-7xl mx-auto px-4">
         <div className="text-center mb-16">
-          <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-4">Postes actuellement ouverts</h2>
+          <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-4">Open Roles & Positions</h2>
           <p className="text-slate-500 max-w-xl mx-auto">
-            Nous recherchons des talents passionnés pour nous aider à structurer le réseau national Gainable.fr.
+            We are looking for ambitious professionals to expand the global DuctedExpert footprint.
           </p>
         </div>
 
@@ -266,19 +266,19 @@ export default function CareersPage() {
                       <>
                         <Link href={pos.detailsUrl} className="w-full sm:w-auto">
                           <Button className="bg-[#D59B2B] hover:bg-[#D59B2B]/90 text-white px-8 py-6 rounded-xl font-bold transition-all w-full">
-                            Découvrir l'offre
+                            Role Details
                           </Button>
                         </Link>
-                        <Link href={`/contact?subject=Candidature ${pos.title}`} className="w-full sm:w-auto">
+                        <Link href={`/contact?subject=Application ${pos.title}`} className="w-full sm:w-auto">
                           <Button variant="outline" className="border-slate-200 hover:border-[#D59B2B] hover:bg-[#D59B2B]/10 hover:text-[#D59B2B] px-8 py-6 rounded-xl font-bold transition-all w-full">
-                            Postuler
+                            Apply Now
                           </Button>
                         </Link>
                       </>
                     ) : (
-                      <Link href={`/contact?subject=Candidature ${pos.title}`} className="w-full sm:w-auto">
+                      <Link href={`/contact?subject=Application ${pos.title}`} className="w-full sm:w-auto">
                         <Button variant="outline" className="border-slate-200 hover:border-[#D59B2B] hover:bg-[#D59B2B] hover:text-white px-8 py-6 rounded-xl font-bold transition-all w-full">
-                          Postuler à l'offre
+                          Apply Now
                         </Button>
                       </Link>
                     )}
@@ -290,16 +290,16 @@ export default function CareersPage() {
         </div>
       </section>
 
-      {/* Points Forts de l'offre Artisan (Selling Points) */}
+      {/* Selling Points */}
       <section className="py-32 bg-slate-50">
         <div className="max-w-7xl mx-auto px-4">
-          <h2 className="text-3xl font-black text-center mb-20">Pourquoi vos clients vont adorer Gainable.fr ?</h2>
+          <h2 className="text-3xl font-black text-center mb-20">Why Contractors Join DuctedExpert</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
             {[
-              { title: "0 Commission", desc: "Zéro commission prélevée sur les chantiers des artisans.", icon: <DollarSign /> },
-              { title: "Agent IA SEO", desc: "Génération automatique de contenu optimisé pour leur ville.", icon: <Search /> },
-              { title: "Visibilité Exclusive", desc: "Une présence forte et locale garantie par département.", icon: <Globe /> },
-              { title: "Leads Qualifiés", desc: "Aucune revente de leads à la concurrence acharnée.", icon: <Users /> },
+              { title: "0% Commission", desc: "100% of customer job proceeds stay in the contractor's pocket.", icon: <DollarSign /> },
+              { title: "AI SEO Engine", desc: "Automated ranking content generated for every served city.", icon: <Search /> },
+              { title: "Territory Exclusivity", desc: "Guaranteed high visibility in their local operational markets.", icon: <Globe /> },
+              { title: "Direct Contact Leads", desc: "Zero lead reselling or bidding wars with non-verified pros.", icon: <Users /> },
             ].map((item, i) => (
               <div key={i} className="bg-white p-8 rounded-3xl shadow-sm border border-slate-100 hover:shadow-xl transition-shadow">
                 <div className="w-12 h-12 bg-slate-900 text-[#D59B2B] rounded-2xl flex items-center justify-center mb-6">
@@ -316,26 +316,26 @@ export default function CareersPage() {
       {/* Final Call to Action */}
       <section className="py-32 text-center max-w-4xl mx-auto px-4">
         <h2 className="text-5xl font-black text-[#1F2D3D] mb-10 tracking-tight">
-          Prêt à rejoindre le réseau national Gainable ?
+          Ready to join the DuctedExpert team?
         </h2>
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-          <Link href="/contact?subject=Candidature Spontanée">
+          <Link href="/contact?subject=Open Application">
             <Button size="lg" className="bg-[#1F2D3D] hover:bg-slate-800 text-white font-black py-8 px-12 rounded-2xl text-xl shadow-2xl transition-all hover:scale-105">
-              POSTULER MAINTENANT
+              APPLY NOW
             </Button>
           </Link>
           <Link href="/commercial/login">
             <Button variant="outline" size="lg" className="border-2 border-slate-200 py-8 px-12 rounded-2xl text-xl font-bold hover:bg-slate-50">
-              ACCÈS COMMERCIAL
+              SALES CRM ACCESS
             </Button>
           </Link>
         </div>
-        <p className="mt-10 text-slate-400 font-medium">Réponse garantie sous 48h par notre équipe recrutement.</p>
+        <p className="mt-10 text-slate-400 font-medium">Response guaranteed within 48h by our team.</p>
       </section>
 
       <footer className="py-10 border-t border-slate-100 text-center bg-white">
         <p className="text-sm text-slate-400">
-          © {new Date().getFullYear()} Gainable.fr Group – Opportunité de développement national.
+          © {new Date().getFullYear()} DuctedExpert.com Group – International Climate Engineering Network.
         </p>
       </footer>
     </div>

@@ -658,6 +658,7 @@ export const DICTIONARY: Record<Locale, {
         bureauEtude: string;
         verifiedExpert: string;
         whyUs: string;
+        careers: string;
         contact: string;
         proSpace: string;
         myAccount: string;
@@ -836,6 +837,7 @@ export const DICTIONARY: Record<Locale, {
             bureauEtude: "Engineering Office",
             verifiedExpert: "Verified Expert",
             whyUs: "Why DuctedExpert",
+            careers: "Careers",
             contact: "Contact",
             proSpace: "Pro Portal",
             myAccount: "My Account",
@@ -1062,6 +1064,7 @@ export const DICTIONARY: Record<Locale, {
             bureauEtude: "Ingenieurbüro (TGA)",
             verifiedExpert: "Geprüfter Experte",
             whyUs: "Warum DuctedExpert",
+            careers: "Karriere",
             contact: "Kontakt",
             proSpace: "Profi-Bereich",
             myAccount: "Mein Konto",
@@ -1288,6 +1291,7 @@ export const DICTIONARY: Record<Locale, {
             bureauEtude: "LVI-Suunnittelutoimisto",
             verifiedExpert: "Varmennettu Asiantuntija",
             whyUs: "Miksi DuctedExpert",
+            careers: "Urat",
             contact: "Ota yhteyttä",
             proSpace: "Ammattilaisille",
             myAccount: "Oma tili",
@@ -1514,6 +1518,7 @@ export const DICTIONARY: Record<Locale, {
             bureauEtude: "Ingeniería Térmica",
             verifiedExpert: "Experto Verificado",
             whyUs: "Por qué DuctedExpert",
+            careers: "Empleo",
             contact: "Contacto",
             proSpace: "Área Pro",
             myAccount: "Mi Cuenta",
@@ -1740,6 +1745,7 @@ export const DICTIONARY: Record<Locale, {
             bureauEtude: "Studio Termotecnico",
             verifiedExpert: "Esperto Verificato",
             whyUs: "Perché DuctedExpert",
+            careers: "Carriere",
             contact: "Contatti",
             proSpace: "Area Pro",
             myAccount: "Il Mio Account",
@@ -1966,6 +1972,7 @@ export const DICTIONARY: Record<Locale, {
             bureauEtude: "مكتب دراسات هندسية",
             verifiedExpert: "خبير معتمد",
             whyUs: "لماذا DuctedExpert",
+            careers: "الوظائف",
             contact: "اتصل بنا",
             proSpace: "مساحة المحترفين",
             myAccount: "حسابي",

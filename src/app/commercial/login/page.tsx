@@ -42,10 +42,10 @@ export default function CommercialLogin() {
                 router.refresh();
             } else {
                 const data = await res.json();
-                setError(data.message || "Identifiants incorrects");
+                setError(data.message || "Invalid credentials");
             }
         } catch (err) {
-            setError("Erreur de connexion serveur");
+            setError("Server connection error");
         } finally {
             setLoading(false);
         }
@@ -67,16 +67,16 @@ export default function CommercialLogin() {
                 <div className="relative z-10 p-16 flex flex-col justify-between w-full">
                     <div>
                         <Link href="/" className="flex items-center gap-2 text-white font-black text-2xl tracking-tighter mb-12">
-                            <span className="text-[#D59B2B]">G</span>AINABLE.FR
+                            <span className="text-[#D59B2B]">DUCTED</span>EXPERT.COM
                         </Link>
                         
                         <div className="max-w-xl">
                             <h2 className="text-5xl lg:text-7xl font-black text-white mb-8 tracking-tighter leading-tight">
-                                Votre Liberté, <br />
-                                <span className="text-[#D59B2B]">Votre Réussite.</span>
+                                Your Freedom, <br />
+                                <span className="text-[#D59B2B]">Your Success.</span>
                             </h2>
                             <p className="text-xl text-slate-300 mb-10 leading-relaxed">
-                                Rejoignez le réseau national de consultants indépendants Gainable.fr et développez un business sans limites.
+                                Join the international network of independent sales consultants and build a high-growth HVAC SaaS business.
                             </p>
 
                             <div className="grid grid-cols-2 gap-8">
@@ -84,15 +84,15 @@ export default function CommercialLogin() {
                                     <div className="w-10 h-10 bg-[#D59B2B]/20 rounded-xl flex items-center justify-center">
                                         <TrendingUp className="text-[#D59B2B] w-6 h-6" />
                                     </div>
-                                    <h4 className="font-bold text-white uppercase text-xs tracking-widest">CA Non Plafonné</h4>
-                                    <p className="text-slate-400 text-sm">Gagnez jusqu'à 11 000 € / mois selon vos performances.</p>
+                                    <h4 className="font-bold text-white uppercase text-xs tracking-widest">Uncapped Revenue</h4>
+                                    <p className="text-slate-400 text-sm">Earn recurring high commissions based on your deals.</p>
                                 </div>
                                 <div className="space-y-2">
                                     <div className="w-10 h-10 bg-[#D59B2B]/20 rounded-xl flex items-center justify-center">
                                         <Heart className="text-[#D59B2B] w-6 h-6" />
                                     </div>
-                                    <h4 className="font-bold text-white uppercase text-xs tracking-widest">Liberté Totale</h4>
-                                    <p className="text-slate-400 text-sm">Zéro hiérarchie. Vous êtes le maître de votre emploi du temps.</p>
+                                    <h4 className="font-bold text-white uppercase text-xs tracking-widest">Total Autonomy</h4>
+                                    <p className="text-slate-400 text-sm">No micromanagement. You own your time and client portfolio.</p>
                                 </div>
                             </div>
                         </div>
@@ -107,7 +107,7 @@ export default function CommercialLogin() {
                             ))}
                         </div>
                         <p className="text-sm text-slate-400 font-medium">
-                            Déjà plus de <span className="text-white font-bold">25 consultants</span> actifs sur le territoire.
+                            Already over <span className="text-white font-bold">25 consultants</span> operating internationally.
                         </p>
                     </div>
                 </div>
@@ -118,14 +118,14 @@ export default function CommercialLogin() {
                 {/* Mobile Header */}
                 <div className="md:hidden mb-12">
                     <Link href="/" className="text-2xl font-black tracking-tighter">
-                        <span className="text-[#D59B2B]">G</span>AINABLE.FR
+                        <span className="text-[#D59B2B]">DUCTED</span>EXPERT.COM
                     </Link>
                 </div>
 
                 <div className="max-w-md w-full mx-auto">
                     <div className="mb-10">
-                        <h1 className="text-3xl font-black text-slate-900 mb-2 tracking-tight">Espace Commercial</h1>
-                        <p className="text-slate-500 font-medium">Connectez-vous pour gérer vos prospects.</p>
+                        <h1 className="text-3xl font-black text-slate-900 mb-2 tracking-tight">Sales CRM Portal</h1>
+                        <p className="text-slate-500 font-medium">Sign in to manage your prospects and client pipeline.</p>
                     </div>
 
                     {error && (
@@ -137,7 +137,7 @@ export default function CommercialLogin() {
 
                     <form onSubmit={handleLogin} className="space-y-6">
                         <div className="space-y-2">
-                            <label className="text-sm font-black text-slate-900 uppercase tracking-widest">Email Professionnel</label>
+                            <label className="text-sm font-black text-slate-900 uppercase tracking-widest">Business Email</label>
                             <div className="relative group">
                                 <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                                     <User className="h-5 w-5 text-slate-300 group-focus-within:text-[#D59B2B] transition-colors" />
@@ -148,13 +148,13 @@ export default function CommercialLogin() {
                                     value={email}
                                     onChange={(e) => setEmail(e.target.value)}
                                     className="block w-full pl-12 pr-4 py-4 bg-slate-50 border-2 border-transparent rounded-2xl focus:bg-white focus:border-[#D59B2B] outline-none transition-all text-slate-900 font-medium"
-                                    placeholder="jean.dupont@gainable.fr"
+                                    placeholder="john.doe@ductedexpert.com"
                                 />
                             </div>
                         </div>
 
                         <div className="space-y-2">
-                            <label className="text-sm font-black text-slate-900 uppercase tracking-widest">Mot de passe</label>
+                            <label className="text-sm font-black text-slate-900 uppercase tracking-widest">Password</label>
                             <div className="relative group">
                                 <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                                     <Lock className="h-5 w-5 text-slate-300 group-focus-within:text-[#D59B2B] transition-colors" />
@@ -178,10 +178,10 @@ export default function CommercialLogin() {
                                     onChange={(e) => setRememberMe(e.target.checked)}
                                     className="h-5 w-5 rounded-lg border-2 border-slate-200 text-[#D59B2B] focus:ring-0 transition-all"
                                 />
-                                <span className="text-sm font-bold text-slate-600 group-hover:text-slate-900 transition-colors">Rester connecté</span>
+                                <span className="text-sm font-bold text-slate-600 group-hover:text-slate-900 transition-colors">Remember me</span>
                             </label>
                             <Link href="/contact" className="text-sm font-bold text-[#D59B2B] hover:underline">
-                                Mot de passe oublié ?
+                                Forgot password?
                             </Link>
                         </div>
 
@@ -191,22 +191,22 @@ export default function CommercialLogin() {
                             className="w-full flex justify-center items-center gap-3 py-5 px-6 rounded-2xl shadow-2xl text-lg font-black text-white bg-[#1F2D3D] hover:bg-slate-800 active:scale-[0.98] transition-all disabled:opacity-50"
                         >
                             {loading ? <Loader2 className="h-6 w-6 animate-spin" /> : <ArrowRight className="h-6 w-6" />}
-                            {loading ? "CONNEXION..." : "SE CONNECTER"}
+                            {loading ? "SIGNING IN..." : "SIGN IN"}
                         </button>
                     </form>
 
                     <div className="mt-12 pt-8 border-t border-slate-100">
                         <p className="text-center text-slate-500 font-medium">
-                            Pas encore consultant ?{" "}
+                            Not a consultant yet?{" "}
                             <Link href="/carrieres" className="text-[#D59B2B] font-black hover:underline ml-1">
-                                Rejoignez le groupe &rarr;
+                                Join the team &rarr;
                             </Link>
                         </p>
                     </div>
 
                     <div className="mt-12 text-center">
                         <Link href="/" className="text-slate-400 hover:text-slate-900 transition-colors inline-flex items-center gap-2 text-sm font-bold">
-                            <ChevronLeft className="w-4 h-4" /> Retour au site public
+                            <ChevronLeft className="w-4 h-4" /> Back to public website
                         </Link>
                     </div>
                 </div>

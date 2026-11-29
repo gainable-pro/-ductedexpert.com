@@ -23,16 +23,14 @@ export default function CommercialLayout({ children }: { children: React.ReactNo
 
     const navItems = [
         { name: "Dashboard", href: "/commercial", icon: LayoutDashboard },
-        { name: "Prospects", href: "/commercial/prospects", icon: Users },
-        { name: "Playbook", href: "/commercial/playbook", icon: BookMarked },
-        { name: "Démonstration", href: "/commercial/demo", icon: PlayCircle },
-        { name: "Mon Profil", href: "/commercial/profile", icon: User },
-        { name: "Ressources", href: "/commercial/resources", icon: BookOpen },
+        { name: "Prospects & Leads", href: "/commercial/prospects", icon: Users },
+        { name: "Sales Playbook", href: "/commercial/playbook", icon: BookMarked },
+        { name: "Product Demo", href: "/commercial/demo", icon: PlayCircle },
+        { name: "My Profile", href: "/commercial/profile", icon: User },
+        { name: "Resources", href: "/commercial/resources", icon: BookOpen },
     ];
 
     const handleLogout = async () => {
-        // Appeler la route de déconnexion si elle existe, ou effacer le cookie côté client (bien que le cookie soit HTTP-only).
-        // En l'absence de route de déconnexion dédiée, on peut faire un fetch vers un endpoint logout qui clear le cookie.
         await fetch('/api/auth/logout', { method: 'POST' });
         router.push("/commercial/login");
         router.refresh();
@@ -44,8 +42,8 @@ export default function CommercialLayout({ children }: { children: React.ReactNo
             <aside className="w-64 bg-slate-900 text-slate-300 flex flex-col fixed h-full z-10">
                 <div className="p-6 border-b border-slate-800">
                     <h2 className="text-xl font-bold text-white flex items-center gap-2">
-                        <span className="bg-blue-600 text-white p-1.5 rounded-lg text-sm">CRM</span>
-                        Gainable.fr
+                        <span className="bg-[#D59B2B] text-slate-950 px-2 py-0.5 rounded-lg text-xs font-black">CRM</span>
+                        DuctedExpert
                     </h2>
                 </div>
 
@@ -58,7 +56,7 @@ export default function CommercialLayout({ children }: { children: React.ReactNo
                                 href={item.href}
                                 className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-colors ${
                                     isActive 
-                                    ? "bg-blue-600 text-white" 
+                                    ? "bg-[#D59B2B] text-slate-950 font-bold" 
                                     : "hover:bg-slate-800 hover:text-white"
                                 }`}
                             >
@@ -75,7 +73,7 @@ export default function CommercialLayout({ children }: { children: React.ReactNo
                         className="flex items-center gap-3 px-4 py-3 w-full text-left rounded-xl transition-colors hover:bg-slate-800 text-red-400 hover:text-red-300"
                     >
                         <LogOut className="h-5 w-5" />
-                        <span className="font-medium">Déconnexion</span>
+                        <span className="font-medium">Sign Out</span>
                     </button>
                 </div>
             </aside>

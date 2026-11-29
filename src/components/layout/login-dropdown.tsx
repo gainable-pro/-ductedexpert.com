@@ -140,6 +140,22 @@ export function LoginDropdown() {
                                         {t.nav.publicProfile}
                                     </Button>
                                 )}
+                                <Button
+                                    variant="ghost"
+                                    className="w-full justify-start gap-2 h-auto py-2 px-3 hover:bg-slate-50 text-slate-700"
+                                    onClick={() => { setIsOpen(false); router.push('/commercial/login'); }}
+                                >
+                                    <span className="text-sm">💼</span>
+                                    Sales CRM Portal
+                                </Button>
+                                <Button
+                                    variant="ghost"
+                                    className="w-full justify-start gap-2 h-auto py-2 px-3 hover:bg-slate-50 text-slate-700"
+                                    onClick={() => { setIsOpen(false); router.push('/admin'); }}
+                                >
+                                    <span className="text-sm">⚡</span>
+                                    Admin Portal
+                                </Button>
                             </div>
                             <div className="pt-2 border-t border-slate-100">
                                 <Button
@@ -229,6 +245,23 @@ export function LoginDropdown() {
                                         {t.nav.createAccount}
                                     </Link>
                                 </div>
+                            </div>
+
+                            <div className="pt-3 border-t border-slate-100 flex flex-col gap-1.5 text-xs text-slate-500">
+                                <Link 
+                                    href="/commercial/login" 
+                                    onClick={() => setIsOpen(false)}
+                                    className="flex items-center gap-2 text-slate-600 hover:text-[#D59B2B] font-medium transition-colors py-1 px-1 rounded hover:bg-slate-50"
+                                >
+                                    <span>💼</span> Sales CRM Portal
+                                </Link>
+                                <Link 
+                                    href="/admin" 
+                                    onClick={() => setIsOpen(false)}
+                                    className="flex items-center gap-2 text-slate-600 hover:text-[#D59B2B] font-medium transition-colors py-1 px-1 rounded hover:bg-slate-50"
+                                >
+                                    <span>⚡</span> Admin Portal
+                                </Link>
                             </div>
                         </form>
                     )}

@@ -86,48 +86,48 @@ export default function CommercialDashboard() {
     return (
         <div className="space-y-8">
             <div>
-                <h1 className="text-2xl font-bold text-slate-900">Tableau de bord</h1>
-                <p className="text-slate-500 mt-1">Suivez vos performances et commissions en temps réel.</p>
+                <h1 className="text-2xl font-bold text-slate-900">Sales Dashboard</h1>
+                <p className="text-slate-500 mt-1">Track your performance and sales commissions in real time.</p>
             </div>
 
             {/* Daily Stats */}
-            <h2 className="text-lg font-semibold text-slate-800 border-b pb-2">Performances du jour</h2>
+            <h2 className="text-lg font-semibold text-slate-800 border-b pb-2">Daily Performance</h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <StatCard 
-                    title="Ventes du jour" 
+                    title="Today's Sales" 
                     value={stats?.dailyCount || 0} 
                     icon={<Target className="h-6 w-6 text-blue-500" />}
-                    trend={`${stats?.dailyCount || 0} / 5 objectifs`}
+                    trend={`${stats?.dailyCount || 0} / 5 target`}
                 />
                 <StatCard 
-                    title="CA Généré (Jour)" 
-                    value={`${stats?.dailyCA || 0} € HT`} 
+                    title="Revenue Today" 
+                    value={`${stats?.dailyCA || 0} €`} 
                     icon={<TrendingUp className="h-6 w-6 text-emerald-500" />}
                 />
                 <StatCard 
-                    title="Commission (Jour)" 
-                    value={`${stats?.dailyCommission || 0} € HT`} 
+                    title="Commission Today" 
+                    value={`${stats?.dailyCommission || 0} €`} 
                     icon={<Euro className="h-6 w-6 text-amber-500" />}
                     highlight
                 />
             </div>
 
             {/* Monthly Stats */}
-            <h2 className="text-lg font-semibold text-slate-800 border-b pb-2 mt-8">Performances du mois</h2>
+            <h2 className="text-lg font-semibold text-slate-800 border-b pb-2 mt-8">Monthly Performance</h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <StatCard 
-                    title="Ventes du mois" 
+                    title="Monthly Sales" 
                     value={stats?.monthlyCount || 0} 
                     icon={<Calendar className="h-6 w-6 text-indigo-500" />}
                 />
                 <StatCard 
-                    title="CA Généré (Mois)" 
-                    value={`${stats?.monthlyCA || 0} € HT`} 
+                    title="Revenue (Month)" 
+                    value={`${stats?.monthlyCA || 0} €`} 
                     icon={<TrendingUp className="h-6 w-6 text-teal-500" />}
                 />
                 <StatCard 
-                    title="Commission Estimée (Mois)" 
-                    value={`${stats?.monthlyCommission || 0} € HT`} 
+                    title="Estimated Commission (Month)" 
+                    value={`${stats?.monthlyCommission || 0} €`} 
                     icon={<Euro className="h-6 w-6 text-orange-500" />}
                     highlight
                 />
@@ -137,7 +137,7 @@ export default function CommercialDashboard() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
                 <div className="bg-white rounded-xl p-6 shadow-sm border border-slate-100 flex items-center justify-between">
                     <div>
-                        <h3 className="text-sm font-medium text-slate-500">Prospects en attente</h3>
+                        <h3 className="text-sm font-medium text-slate-500">Pending Prospects</h3>
                         <p className="text-2xl font-bold text-slate-900 mt-2">{stats?.pendingProspects || 0}</p>
                     </div>
                     <div className="h-12 w-12 bg-blue-50 rounded-full flex items-center justify-center">
@@ -147,7 +147,7 @@ export default function CommercialDashboard() {
 
                 <div className="bg-white rounded-xl p-6 shadow-sm border border-slate-100 flex items-center justify-between">
                     <div>
-                        <h3 className="text-sm font-medium text-slate-500">Ventes en attente de validation</h3>
+                        <h3 className="text-sm font-medium text-slate-500">Sales Pending Validation</h3>
                         <p className="text-2xl font-bold text-orange-600 mt-2">{stats?.pendingSalesCount || 0}</p>
                     </div>
                     <div className="h-12 w-12 bg-orange-50 rounded-full flex items-center justify-center">
@@ -157,11 +157,11 @@ export default function CommercialDashboard() {
 
                 <div className="md:col-span-2 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-xl p-6 shadow-sm text-white flex items-center justify-between">
                     <div>
-                        <h3 className="text-sm font-medium text-blue-100">Besoin d'aide pour closer ?</h3>
-                        <p className="mt-1 text-sm text-blue-50">Consultez nos ressources et argumentaires de vente.</p>
+                        <h3 className="text-sm font-medium text-blue-100">Need help closing deals?</h3>
+                        <p className="mt-1 text-sm text-blue-50">Browse sales playbooks, objection guides, and pitch scripts.</p>
                     </div>
                     <a href="/commercial/resources" className="px-4 py-2 bg-white/20 hover:bg-white/30 rounded-lg text-sm font-medium transition-colors">
-                        Voir les astuces
+                        View Resources
                     </a>
                 </div>
             </div>
@@ -172,26 +172,26 @@ export default function CommercialDashboard() {
             {/* Projection Annuelle */}
             <div className="mt-8 bg-slate-900 rounded-xl p-6 shadow-sm text-white flex flex-col md:flex-row items-center justify-between">
                 <div>
-                    <h3 className="text-lg font-bold">Projection & CA Annuel</h3>
-                    <p className="text-slate-400 text-sm mt-1">Total généré sur l'année en cours :</p>
+                    <h3 className="text-lg font-bold">Annual Performance & Projection</h3>
+                    <p className="text-slate-400 text-sm mt-1">Total revenue generated this calendar year:</p>
                 </div>
                 <div className="mt-4 md:mt-0 text-right">
-                    <div className="text-3xl font-black text-emerald-400">{stats?.yearlyCA || 0} € HT</div>
-                    <div className="text-sm font-medium text-slate-300 mt-1">{stats?.yearlyCount || 0} ventes réalisées au total</div>
+                    <div className="text-3xl font-black text-emerald-400">{stats?.yearlyCA || 0} €</div>
+                    <div className="text-sm font-medium text-slate-300 mt-1">{stats?.yearlyCount || 0} sales closed total</div>
                 </div>
             </div>
 
             {/* Historique du mois (Agenda) */}
             <div className="mt-8 bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
                 <div className="p-4 border-b border-slate-200 bg-slate-50 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                    <h2 className="font-semibold text-slate-800">Agenda des ventes</h2>
+                    <h2 className="font-semibold text-slate-800">Sales Log & Schedule</h2>
                     <div className="flex items-center gap-3">
                         <div className="flex items-center gap-2 bg-white border border-slate-200 rounded-lg px-2 py-1 shadow-sm">
                             <button onClick={handlePrevMonth} className="p-1 hover:bg-slate-100 rounded text-slate-500 transition-colors">
                                 <ChevronLeft className="h-4 w-4" />
                             </button>
                             <span className="text-sm font-medium w-32 text-center text-slate-700 capitalize">
-                                {selectedDate.toLocaleDateString("fr-FR", { month: "long", year: "numeric" })}
+                                {selectedDate.toLocaleDateString("en-US", { month: "long", year: "numeric" })}
                             </span>
                             <button 
                                 onClick={handleNextMonth} 
@@ -201,7 +201,6 @@ export default function CommercialDashboard() {
                                 <ChevronRight className="h-4 w-4" />
                             </button>
                         </div>
-                        <span className="text-xs font-medium bg-slate-200 text-slate-700 px-2 py-1.5 rounded hidden md:block">Tarifs : CVC 1 200€ HT, Diag 750€ HT</span>
                     </div>
                 </div>
                 <div className="overflow-x-auto">
@@ -209,22 +208,22 @@ export default function CommercialDashboard() {
                         <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
                             <tr>
                                 <th className="px-6 py-3 font-semibold">Date</th>
-                                <th className="px-6 py-3 font-semibold">Ventes jour</th>
-                                <th className="px-6 py-3 font-semibold">Palier atteint</th>
-                                <th className="px-6 py-3 font-semibold">CA Généré HT</th>
-                                <th className="px-6 py-3 font-semibold text-right text-orange-600">Commission gagnée HT</th>
+                                <th className="px-6 py-3 font-semibold">Daily Sales</th>
+                                <th className="px-6 py-3 font-semibold">Tier Reached</th>
+                                <th className="px-6 py-3 font-semibold">Revenue</th>
+                                <th className="px-6 py-3 font-semibold text-right text-orange-600">Commission Earned</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100">
                             {!stats?.history || stats.history.length === 0 ? (
                                 <tr>
-                                    <td colSpan={5} className="px-6 py-8 text-center text-slate-500">Aucune vente ce mois-ci.</td>
+                                    <td colSpan={5} className="px-6 py-8 text-center text-slate-500">No sales recorded for this month.</td>
                                 </tr>
                             ) : (
                                 stats.history.map((h, idx) => (
                                     <tr key={idx} className="hover:bg-slate-50 transition-colors">
                                         <td className="px-6 py-4 font-medium text-slate-900">
-                                            {new Date(h.date).toLocaleDateString("fr-FR", { weekday: 'long', day: 'numeric', month: 'long' })}
+                                            {new Date(h.date).toLocaleDateString("en-US", { weekday: 'short', day: 'numeric', month: 'short' })}
                                         </td>
                                         <td className="px-6 py-4">
                                             <span className="inline-flex items-center justify-center bg-blue-100 text-blue-700 h-6 w-6 rounded-full font-bold text-xs">
@@ -232,7 +231,7 @@ export default function CommercialDashboard() {
                                             </span>
                                         </td>
                                         <td className="px-6 py-4 text-slate-600">
-                                            Niveau {h.level} ({h.rate}%)
+                                            Tier {h.level} ({h.rate}%)
                                         </td>
                                         <td className="px-6 py-4 font-bold text-emerald-600">
                                             {h.ca} €
@@ -257,32 +256,32 @@ export default function CommercialDashboard() {
                         <div className="p-2 bg-blue-600 rounded-lg">
                             <TrendingUp className="h-5 w-5 text-white" />
                         </div>
-                        <h3 className="text-xl font-bold text-white">Objectifs & Grille de Commissions</h3>
+                        <h3 className="text-xl font-bold text-white">Commission Tiers & Earnings Simulator</h3>
                     </div>
 
                     {stats?.isFixedRate ? (
                         <div className="space-y-6">
                             <div className="bg-gradient-to-r from-amber-500/10 to-orange-500/10 border border-amber-500/20 rounded-2xl p-6 text-center">
-                                <p className="text-amber-400 font-bold uppercase tracking-widest text-xs mb-2">Mode de calcul personnalisé</p>
-                                <p className="text-3xl font-black text-white">Taux fixe à {stats.fixedRateValue}%</p>
+                                <p className="text-amber-400 font-bold uppercase tracking-widest text-xs mb-2">Custom Commission Model</p>
+                                <p className="text-3xl font-black text-white">Fixed Rate at {stats.fixedRateValue}%</p>
                                 <p className="text-slate-300 text-sm mt-3 max-w-xl mx-auto">
-                                    Votre compte bénéficie d'un taux de commission fixe personnalisé à {stats.fixedRateValue}% sur le montant HT de chaque vente (ex : {1200 * (stats.fixedRateValue || 17) / 100} € HT pour un Expert CVC et {750 * (stats.fixedRateValue || 17) / 100} € HT pour un Diag Immo), indépendamment du nombre de ventes journalières.
+                                    Your account has a custom fixed commission rate of {stats.fixedRateValue}% on each closed deal (e.g., {1200 * (stats.fixedRateValue || 17) / 100} € for HVAC Pro Package and {750 * (stats.fixedRateValue || 17) / 100} € for Inspection Partner), regardless of daily volume.
                                 </p>
                             </div>
 
                             {/* Simulator for Fixed Rate projection */}
                             <div className="bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10 p-6">
                                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
-                                    <h4 className="text-base font-bold text-white">Simulateur de Gains (Taux Fixe {stats.fixedRateValue}%)</h4>
+                                    <h4 className="text-base font-bold text-white">Earnings Simulator (Fixed Rate {stats.fixedRateValue}%)</h4>
                                     <div className="flex items-center gap-2">
-                                        <span className="text-xs text-slate-400">Offre / Prix :</span>
+                                        <span className="text-xs text-slate-400">Offer / Plan :</span>
                                         <select 
                                             value={selectedPrice} 
                                             onChange={(e) => setSelectedPrice(Number(e.target.value))}
                                             className="bg-slate-800 text-white text-xs border border-white/20 rounded px-2.5 py-1 outline-none font-bold"
                                         >
-                                            <option value={1200}>1 200 € HT (Expert CVC)</option>
-                                            <option value={750}>750 € HT (Diag Immo)</option>
+                                            <option value={1200}>1 200 € (HVAC Expert Pro)</option>
+                                            <option value={750}>750 € (Engineering & Inspection)</option>
                                         </select>
                                     </div>
                                 </div>
@@ -290,9 +289,9 @@ export default function CommercialDashboard() {
                                     <table className="w-full text-left text-xs">
                                         <thead>
                                             <tr className="border-b border-white/10 text-slate-400">
-                                                <th className="px-6 py-4 font-bold uppercase tracking-wider">Ventes / jour</th>
-                                                <th className="px-6 py-4 font-bold uppercase tracking-wider text-blue-400">Commission / jour</th>
-                                                <th className="px-6 py-4 font-bold uppercase tracking-wider text-emerald-400">Mensuel (estimé 20j d'activité)</th>
+                                                <th className="px-6 py-4 font-bold uppercase tracking-wider">Sales / day</th>
+                                                <th className="px-6 py-4 font-bold uppercase tracking-wider text-blue-400">Commission / day</th>
+                                                <th className="px-6 py-4 font-bold uppercase tracking-wider text-emerald-400">Monthly (20 working days)</th>
                                             </tr>
                                         </thead>
                                         <tbody className="text-white divide-y divide-white/5">
@@ -301,9 +300,9 @@ export default function CommercialDashboard() {
                                                 const monthly = daily * 20;
                                                 return (
                                                     <tr key={v} className="hover:bg-white/5 transition-colors">
-                                                        <td className="px-6 py-4 font-black">{v} {v > 1 ? 'ventes' : 'vente'} / jour</td>
-                                                        <td className="px-6 py-4 text-base font-black text-blue-400">{daily.toFixed(2)} € HT</td>
-                                                        <td className="px-6 py-4 text-base font-black text-emerald-400">{monthly.toFixed(2)} € HT</td>
+                                                        <td className="px-6 py-4 font-black">{v} {v > 1 ? 'sales' : 'sale'} / day</td>
+                                                        <td className="px-6 py-4 text-base font-black text-blue-400">{daily.toFixed(2)} €</td>
+                                                        <td className="px-6 py-4 text-base font-black text-emerald-400">{monthly.toFixed(2)} €</td>
                                                     </tr>
                                                 );
                                             })}
@@ -311,7 +310,7 @@ export default function CommercialDashboard() {
                                     </table>
                                 </div>
                                 <p className="text-[10px] text-slate-500 mt-4 italic text-center">
-                                    * Simulations basées sur le tarif sélectionné de {selectedPrice} € HT.
+                                    * Projections calculated on {selectedPrice} € plan.
                                 </p>
                             </div>
                         </div>
@@ -319,11 +318,11 @@ export default function CommercialDashboard() {
                         <>
                             <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-10">
                                 {[
-                                    { level: "Niveau 1", count: "1 vente/jour", rate: "10%", color: "bg-slate-800" },
-                                    { level: "Niveau 2", count: "2 ventes/jour", rate: "12%", color: "bg-slate-800" },
-                                    { level: "Niveau 3", count: "3 ventes/jour", rate: "13%", color: "bg-slate-800" },
-                                    { level: "Niveau 4", count: "4 ventes/jour", rate: "15%", color: "bg-slate-800 border border-blue-500/30" },
-                                    { level: "Niveau 5", count: "5+ ventes/jour", rate: "17%", color: "bg-blue-600", highlight: true },
+                                    { level: "Tier 1", count: "1 sale/day", rate: "10%", color: "bg-slate-800" },
+                                    { level: "Tier 2", count: "2 sales/day", rate: "12%", color: "bg-slate-800" },
+                                    { level: "Tier 3", count: "3 sales/day", rate: "13%", color: "bg-slate-800" },
+                                    { level: "Tier 4", count: "4 sales/day", rate: "15%", color: "bg-slate-800 border border-blue-500/30" },
+                                    { level: "Tier 5", count: "5+ sales/day", rate: "17%", color: "bg-blue-600", highlight: true },
                                 ].map((lvl, i) => (
                                     <div key={i} className={`${lvl.color} rounded-2xl p-4 text-center transition-transform hover:scale-105`}>
                                         <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1">{lvl.level}</p>
@@ -335,43 +334,43 @@ export default function CommercialDashboard() {
 
                             <div className="bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10 overflow-hidden">
                                 <div className="p-4 border-b border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                                    <h4 className="text-sm font-bold text-white uppercase tracking-wider">Simulateur de Gains</h4>
+                                    <h4 className="text-sm font-bold text-white uppercase tracking-wider">Earnings Simulator</h4>
                                     <div className="flex items-center gap-2">
-                                        <span className="text-xs text-slate-400">Offre / Prix :</span>
+                                        <span className="text-xs text-slate-400">Offer / Plan :</span>
                                         <select 
                                             value={selectedPrice} 
                                             onChange={(e) => setSelectedPrice(Number(e.target.value))}
                                             className="bg-slate-800 text-white text-xs border border-white/20 rounded px-2.5 py-1 outline-none font-bold"
                                         >
-                                            <option value={1200}>1 200 € HT (Expert CVC)</option>
-                                            <option value={750}>750 € HT (Diag Immo)</option>
+                                            <option value={1200}>1 200 € (HVAC Expert Pro)</option>
+                                            <option value={750}>750 € (Engineering & Inspection)</option>
                                         </select>
                                     </div>
                                 </div>
                                 <table className="w-full text-left text-xs">
                                     <thead>
                                         <tr className="border-b border-white/10 text-slate-400">
-                                            <th className="px-6 py-4 font-bold uppercase tracking-wider">Ventes / jour</th>
-                                            <th className="px-6 py-4 font-bold uppercase tracking-wider text-blue-400">Commission / jour</th>
-                                            <th className="px-6 py-4 font-bold uppercase tracking-wider text-emerald-400">Mensuel (20j d'activité)</th>
+                                            <th className="px-6 py-4 font-bold uppercase tracking-wider">Sales / day</th>
+                                            <th className="px-6 py-4 font-bold uppercase tracking-wider text-blue-400">Commission / day</th>
+                                            <th className="px-6 py-4 font-bold uppercase tracking-wider text-emerald-400">Monthly (20 working days)</th>
                                         </tr>
                                     </thead>
                                     <tbody className="text-white divide-y divide-white/5">
                                         {[
-                                            { count: "1 vente", rate: 0.10 },
-                                            { count: "2 ventes", rate: 0.12 },
-                                            { count: "3 ventes", rate: 0.13 },
-                                            { count: "4 ventes", rate: 0.15 },
-                                            { count: "5 ventes", rate: 0.17 },
+                                            { count: "1 sale", rate: 0.10 },
+                                            { count: "2 sales", rate: 0.12 },
+                                            { count: "3 sales", rate: 0.13 },
+                                            { count: "4 sales", rate: 0.15 },
+                                            { count: "5 sales", rate: 0.17 },
                                         ].map((row, i) => {
                                             const countNum = i + 1;
                                             const daily = countNum * selectedPrice * row.rate;
                                             const monthly = daily * 20;
                                             return (
                                                 <tr key={i} className="hover:bg-white/5 transition-colors">
-                                                    <td className="px-6 py-4 font-black">{row.count} / jour</td>
-                                                    <td className="px-6 py-4 text-base font-black text-blue-400">{daily.toFixed(2)} € HT</td>
-                                                    <td className="px-6 py-4 font-black text-emerald-400">{monthly.toFixed(2)} € HT</td>
+                                                    <td className="px-6 py-4 font-black">{row.count} / day</td>
+                                                    <td className="px-6 py-4 text-base font-black text-blue-400">{daily.toFixed(2)} €</td>
+                                                    <td className="px-6 py-4 font-black text-emerald-400">{monthly.toFixed(2)} €</td>
                                                 </tr>
                                             );
                                         })}
@@ -379,7 +378,7 @@ export default function CommercialDashboard() {
                                 </table>
                             </div>
                             <p className="text-[10px] text-slate-500 mt-4 italic text-center">
-                                * Simulations basées sur le tarif sélectionné de {selectedPrice} € HT. Chaque journée est indépendante.
+                                * Simulations based on {selectedPrice} € plan. Each day resets independently.
                             </p>
                         </>
                     )}
@@ -421,7 +420,6 @@ function DashboardRdvsWidget() {
                 if (res.ok) {
                     const data = await res.json();
                     const scheduled = (data.prospects || []).filter((p: any) => p.dateRdv);
-                    // Sort chronologically
                     scheduled.sort((a: any, b: any) => new Date(a.dateRdv).getTime() - new Date(b.dateRdv).getTime());
                     setRdvs(scheduled);
                 }
@@ -442,33 +440,33 @@ function DashboardRdvsWidget() {
                 <div className="flex items-center gap-2">
                     <span className="text-xl">📅</span>
                     <div>
-                        <h2 className="font-bold text-slate-900 text-lg">Mes Rappels & Rendez-vous à Venir</h2>
-                        <p className="text-xs text-slate-500">Planification des relances et rendez-vous téléphoniques</p>
+                        <h2 className="font-bold text-slate-900 text-lg">Upcoming Calls & Reminders</h2>
+                        <p className="text-xs text-slate-500">Scheduled sales follow-ups and meetings</p>
                     </div>
                 </div>
                 <span className="bg-blue-50 border border-blue-200 text-blue-700 font-extrabold text-xs px-3 py-1 rounded-full">
-                    {rdvs.length} RDV planifié(s)
+                    {rdvs.length} scheduled call(s)
                 </span>
             </div>
 
             {rdvs.length === 0 ? (
                 <div className="p-6 text-center text-slate-400 text-xs italic bg-slate-50 rounded-xl border border-dashed border-slate-200">
-                    Aucun rendez-vous planifié pour le moment. Lors de vos appels, fixez des rappels pour les retrouver ici !
+                    No scheduled calls yet. Schedule follow-ups during your calls to see them here!
                 </div>
             ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     {rdvs.map((p: any) => {
                         const dateObj = new Date(p.dateRdv);
-                        const dateStr = dateObj.toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });
+                        const dateStr = dateObj.toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric" });
                         
                         return (
                             <div key={p.id} className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3 hover:border-blue-400 transition-all">
                                 <div className="flex items-center justify-between">
                                     <span className="bg-amber-100 border border-amber-300 text-amber-900 font-extrabold text-[11px] px-2.5 py-1 rounded-md flex items-center gap-1">
-                                        ⏱️ {dateStr} {p.heureRdv ? `à ${p.heureRdv}` : ''}
+                                        ⏱️ {dateStr} {p.heureRdv ? `at ${p.heureRdv}` : ''}
                                     </span>
                                     <Link href={`/commercial/prospects/${p.id}`} className="text-xs text-blue-600 hover:underline font-bold">
-                                        Fiche ➔
+                                        View Lead ➔
                                     </Link>
                                 </div>
 
@@ -488,7 +486,7 @@ function DashboardRdvsWidget() {
                                         href={`tel:${p.telephone}`}
                                         className="w-full py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg text-xs flex items-center justify-center gap-1.5 transition-colors shadow-sm"
                                     >
-                                        📞 Appeler ({p.telephone})
+                                        📞 Call ({p.telephone})
                                     </a>
                                 )}
                             </div>

@@ -35,12 +35,12 @@ export default function ProspectsList() {
 
     const getStatusBadge = (status: string) => {
         switch (status) {
-            case "NON_CONTACTE": return <span className="px-2 py-1 bg-slate-100 text-slate-600 rounded text-xs font-medium">Non contacté</span>;
-            case "CONTACTE": return <span className="px-2 py-1 bg-blue-100 text-blue-600 rounded text-xs font-medium">Contacté</span>;
-            case "INTERESSE": return <span className="px-2 py-1 bg-purple-100 text-purple-600 rounded text-xs font-medium">Intéressé</span>;
-            case "VENTE_EFFECTUEE": return <span className="px-2 py-1 bg-emerald-100 text-emerald-700 rounded text-xs font-medium">Vente effectuée</span>;
-            case "REFUSE": return <span className="px-2 py-1 bg-orange-100 text-orange-600 rounded text-xs font-medium">Refusé</span>;
-            case "NE_PLUS_DEMARCHER": return <span className="px-2 py-1 bg-red-100 text-red-700 rounded text-xs font-bold border border-red-200">Ne plus démarcher</span>;
+            case "NON_CONTACTE": return <span className="px-2 py-1 bg-slate-100 text-slate-600 rounded text-xs font-medium">Not Contacted</span>;
+            case "CONTACTE": return <span className="px-2 py-1 bg-blue-100 text-blue-600 rounded text-xs font-medium">Contacted</span>;
+            case "INTERESSE": return <span className="px-2 py-1 bg-purple-100 text-purple-600 rounded text-xs font-medium">Interested</span>;
+            case "VENTE_EFFECTUEE": return <span className="px-2 py-1 bg-emerald-100 text-emerald-700 rounded text-xs font-medium">Sale Closed</span>;
+            case "REFUSE": return <span className="px-2 py-1 bg-orange-100 text-orange-600 rounded text-xs font-medium">Declined</span>;
+            case "NE_PLUS_DEMARCHER": return <span className="px-2 py-1 bg-red-100 text-red-700 rounded text-xs font-bold border border-red-200">Do Not Contact</span>;
             default: return <span className="px-2 py-1 bg-slate-100 text-slate-600 rounded text-xs">{status}</span>;
         }
     };
@@ -49,28 +49,28 @@ export default function ProspectsList() {
         <div className="space-y-6">
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <div>
-                    <h1 className="text-2xl font-bold text-slate-900">Mes Prospects</h1>
-                    <p className="text-slate-500">Gérez votre pipeline de prospection.</p>
+                    <h1 className="text-2xl font-bold text-slate-900">My Prospects & Leads</h1>
+                    <p className="text-slate-500">Manage your sales prospecting pipeline.</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
                     <Link 
                         href="/commercial/prospecter-google"
                         className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg font-extrabold hover:bg-blue-700 transition-colors shadow-sm text-sm"
                     >
-                        📍 Moteur Google LOCAL (Par Ville)
+                        📍 Google LOCAL Leads (By City)
                     </Link>
                     <Link 
                         href="/commercial/prospecter"
                         className="flex items-center gap-2 bg-amber-500 text-slate-950 px-4 py-2 rounded-lg font-bold hover:bg-amber-600 transition-colors shadow-sm text-sm"
                     >
-                        🗺️ Base Nationale CVC (37k)
+                        🗺️ HVAC Pro Database
                     </Link>
                     <Link 
                         href="/commercial/prospects/new"
                         className="flex items-center gap-2 bg-slate-800 text-white px-4 py-2 rounded-lg hover:bg-slate-900 transition-colors font-medium text-sm"
                     >
                         <Plus className="h-4 w-4" />
-                        Ajout Manuel
+                        Add Lead
                     </Link>
                 </div>
             </div>
@@ -80,9 +80,9 @@ export default function ProspectsList() {
                 <div className="flex items-start md:items-center gap-2.5">
                     <span className="text-xl shrink-0">⏱️</span>
                     <div>
-                        <strong className="font-extrabold text-blue-900">Règle d'exclusivité & Chrono 40 jours :</strong>
+                        <strong className="font-extrabold text-blue-900">Exclusivity Policy & 40-Day Timer:</strong>
                         <span className="text-blue-800 ml-1">
-                            Chaque fiche attribuée est réservée pour un délai de <strong>40 jours</strong> pour contacter et conclure la vente. Au-delà de 40 jours sans vente conclue, la fiche est automatiquement libérée et remise dans la base commune pour l'ensemble des commerciaux.
+                            Each assigned lead is reserved for <strong>40 days</strong> to contact and close. After 40 days without a confirmed sale, the lead is released back into the shared team pool.
                         </span>
                     </div>
                 </div>
@@ -95,14 +95,14 @@ export default function ProspectsList() {
                             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
                             <input 
                                 type="text"
-                                placeholder="Rechercher une entreprise, un contact..."
+                                placeholder="Search by company name, contact..."
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
                                 className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
                             />
                         </div>
                         <button type="submit" className="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg font-medium transition-colors">
-                            Chercher
+                            Search
                         </button>
                     </form>
                 </div>
@@ -111,23 +111,23 @@ export default function ProspectsList() {
                     <table className="w-full text-left text-sm">
                         <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
                             <tr>
-                                <th className="px-6 py-3 font-semibold">Entreprise</th>
+                                <th className="px-6 py-3 font-semibold">Company</th>
                                 <th className="px-6 py-3 font-semibold">Contact</th>
-                                <th className="px-6 py-3 font-semibold">Statut Prospection</th>
-                                <th className="px-6 py-3 font-semibold">Prochain RDV / Rappel</th>
-                                <th className="px-6 py-3 font-semibold">Attribution & Chrono (40j)</th>
+                                <th className="px-6 py-3 font-semibold">Status</th>
+                                <th className="px-6 py-3 font-semibold">Next Call / Reminder</th>
+                                <th className="px-6 py-3 font-semibold">Assignment & Timer (40d)</th>
                                 <th className="px-6 py-3 font-semibold text-right">Action</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100">
                             {loading ? (
                                 <tr>
-                                    <td colSpan={6} className="px-6 py-8 text-center text-slate-400">Chargement...</td>
+                                    <td colSpan={6} className="px-6 py-8 text-center text-slate-400">Loading...</td>
                                 </tr>
                             ) : prospects.length === 0 ? (
                                 <tr>
                                     <td colSpan={6} className="px-6 py-8 text-center text-slate-500">
-                                        Aucun prospect trouvé. <Link href="/commercial/prospects/new" className="text-blue-600 underline">Ajoutez-en un</Link>.
+                                        No prospects found. <Link href="/commercial/prospects/new" className="text-blue-600 underline">Add one now</Link>.
                                     </td>
                                 </tr>
                             ) : prospects.map((p) => (
@@ -152,22 +152,22 @@ export default function ProspectsList() {
                                         {p.dateRdv ? (
                                             <div className="flex flex-col gap-1">
                                                 <span className="bg-amber-100 border border-amber-300 text-amber-900 text-xs font-extrabold px-2.5 py-1 rounded-md inline-flex items-center gap-1 w-fit">
-                                                    ⏱️ {new Date(p.dateRdv).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })} {p.heureRdv ? `à ${p.heureRdv}` : ''}
+                                                    ⏱️ {new Date(p.dateRdv).toLocaleDateString("en-US", { day: "numeric", month: "short" })} {p.heureRdv ? `at ${p.heureRdv}` : ''}
                                                 </span>
                                                 {p.noteRdv && <span className="text-[11px] text-slate-500 italic max-w-xs truncate">{p.noteRdv}</span>}
                                             </div>
                                         ) : (
-                                            <span className="text-slate-400 text-xs italic">Aucun RDV</span>
+                                            <span className="text-slate-400 text-xs italic">No scheduled call</span>
                                         )}
                                     </td>
                                     <td className="px-6 py-4">
                                         <div className="flex flex-col gap-1">
                                             <span className="text-slate-900 font-semibold text-xs">
-                                                {new Date(p.assignedAt || p.createdAt).toLocaleDateString("fr-FR")}
+                                                {new Date(p.assignedAt || p.createdAt).toLocaleDateString("en-US")}
                                             </span>
                                             {p.status === "VENTE_EFFECTUEE" || p.isSold ? (
                                                 <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded w-fit">
-                                                    🏆 Vente conclue
+                                                    🏆 Deal closed
                                                 </span>
                                             ) : p.daysRemaining !== undefined ? (
                                                 <span className={`inline-flex items-center gap-1 text-[11px] font-extrabold px-2 py-0.5 rounded w-fit border ${
@@ -177,10 +177,10 @@ export default function ProspectsList() {
                                                             ? "bg-amber-50 text-amber-800 border-amber-300"
                                                             : "bg-blue-50 text-blue-700 border-blue-200"
                                                 }`}>
-                                                    ⏱️ {p.daysRemaining}j restant{p.daysRemaining > 1 ? 's' : ''}
+                                                    ⏱️ {p.daysRemaining}d left
                                                 </span>
                                             ) : (
-                                                <span className="text-slate-400 text-[11px]">Chrono 40j</span>
+                                                <span className="text-slate-400 text-[11px]">Timer 40d</span>
                                             )}
                                         </div>
                                     </td>
@@ -189,7 +189,7 @@ export default function ProspectsList() {
                                             href={`/commercial/prospects/${p.id}`}
                                             className="text-blue-600 hover:text-blue-800 font-medium text-sm"
                                         >
-                                            Gérer &rarr;
+                                            Manage &rarr;
                                         </Link>
                                     </td>
                                 </tr>
