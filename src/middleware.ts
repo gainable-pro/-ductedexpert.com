@@ -98,11 +98,29 @@ function detectGeoLocale(request: NextRequest): Locale {
 
     // 3. Fallback to browser Accept-Language header
     const acceptLang = request.headers.get('accept-language')?.toLowerCase() || '';
-    if (acceptLang.startsWith('de') || acceptLang.includes(',de')) return 'de';
-    if (acceptLang.startsWith('es') || acceptLang.includes(',es')) return 'es';
-    if (acceptLang.startsWith('it') || acceptLang.includes(',it')) return 'it';
-    if (acceptLang.startsWith('fi') || acceptLang.includes(',fi')) return 'fi';
-    if (acceptLang.startsWith('ar') || acceptLang.includes(',ar')) return 'ar';
+    if (acceptLang) {
+        // If the primary language is French or English, default to English on DuctedExpert
+        if (acceptLang.startsWith('fr') || acceptLang.startsWith('en')) {
+            return 'en';
+        }
+        if (acceptLang.startsWith('de')) return 'de';
+        if (acceptLang.startsWith('es')) return 'es';
+        if (acceptLang.startsWith('it')) return 'it';
+        if (acceptLang.startsWith('fi')) return 'fi';
+        if (acceptLang.startsWith('ar')) return 'ar';
+
+        // Check language tags by appearance order
+        const parts = acceptLang.split(',').map(p => p.trim().split(';')[0]);
+        for (const p of parts) {
+            const prefix = p.split('-')[0];
+            if (prefix === 'en' || prefix === 'fr') return 'en';
+            if (prefix === 'de') return 'de';
+            if (prefix === 'es') return 'es';
+            if (prefix === 'it') return 'it';
+            if (prefix === 'fi') return 'fi';
+            if (prefix === 'ar') return 'ar';
+        }
+    }
 
     // 4. Default: English
     return DEFAULT_LOCALE;
@@ -126,9 +144,12 @@ export function middleware(request: NextRequest) {
         return NextResponse.redirect(new URL(cleanPath + request.nextUrl.search, request.url), 301);
     }
 
-    // Automatic GeoIP orientation on root: German IP -> /de, Spanish IP -> /es, Italian IP -> /it, Finnish IP -> /fi, Arabic IP -> /ar, others -> /en
+    // Automatic GeoIP orientation on root: prioritize cookie if set, else detect geo
     if (pathname === '/' || pathname === '') {
-        const targetLocale = detectGeoLocale(request);
+        const cookieLocale = request.cookies.get('NEXT_LOCALE')?.value;
+        const targetLocale: Locale = (cookieLocale && isValidLocale(cookieLocale))
+            ? cookieLocale
+            : detectGeoLocale(request);
         const redirectUrl = new URL(`/${targetLocale}${request.nextUrl.search}`, request.url);
         const response = NextResponse.redirect(redirectUrl, 307);
         response.cookies.set('NEXT_LOCALE', targetLocale, {
