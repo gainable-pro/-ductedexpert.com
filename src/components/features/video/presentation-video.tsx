@@ -52,9 +52,9 @@ const VIDEO_METADATA: Record<Locale, VideoMetadata> = {
     duration: "PT1M33S",
   },
   ar: {
-    name: "Gainable.ma & DuctedExpert | المنصة الرسمية لخبراء التكييف المركزي والمخفي في المغرب",
-    description: "اكتشف كيف تربط منصة Gainable.ma أصحاب المشاريع والفلل في المغرب (الدار البيضاء، مراكش، الرباط، طنجة...) بأفضل مقاولي ومكاتب دراسات التكييف والتبريد المعتمدين.",
-    duration: "PT1M50S",
+    name: "DuctedExpert.com - الشبكة العالمية لخبراء التكييف المركزي المعتمدين",
+    description: "اكتشف كيف تربط منصة DuctedExpert أصحاب المشاريع والفلل بأفضل مقاولي ومكاتب دراسات التكييف المركزي المعتمدين.",
+    duration: "PT1M29S",
   },
 };
 
@@ -83,23 +83,14 @@ export function PresentationVideo({ className = "", forceLocale }: PresentationV
     "@type": "VideoObject",
     "name": meta.name,
     "description": meta.description,
-    "thumbnailUrl": activeLocale === "ar"
-      ? [
-          "https://www.ductedexpert.com/videos/ductedexpert-presentation-ar-poster.jpg",
-          "https://www.ductedexpert.com/videos/ductedexpert-presentation-poster.jpg"
-        ]
-      : [
-          "https://www.ductedexpert.com/videos/ductedexpert-presentation-poster.jpg"
-        ],
-    "uploadDate": "2026-11-29T08:00:00+01:00",
+    "thumbnailUrl": [
+      "https://www.ductedexpert.com/videos/ductedexpert-presentation-poster.jpg"
+    ],
+    "uploadDate": "2026-11-25T12:00:00+01:00",
     "duration": meta.duration,
     "contentUrl": `https://www.ductedexpert.com${videoSrc}`,
     "embedUrl": `https://www.ductedexpert.com${videoSrc}`,
-    "inLanguage": activeLocale === "ar" ? "ar-MA" : activeLocale,
-    ...(activeLocale === "ar" ? {
-      "regionsAllowed": ["MA", "FR", "SA", "AE", "QA", "KW"],
-      "keywords": "Gainable Maroc, climatisation gainable Maroc, VRV Maroc, Daikin Maroc, climatiseur Casablanca, installation gainable Marrakech, AMPF Maroc",
-    } : {}),
+    "inLanguage": activeLocale,
   };
 
   useEffect(() => {
@@ -217,7 +208,7 @@ export function PresentationVideo({ className = "", forceLocale }: PresentationV
           playsInline
           controls
           preload="auto"
-          poster={activeLocale === "ar" ? "/videos/ductedexpert-presentation-ar-poster.jpg" : "/videos/ductedexpert-presentation-poster.jpg"}
+          poster="/videos/ductedexpert-presentation-poster.jpg"
         >
           <source src={videoSrc} type="video/mp4" />
           Your browser does not support the video tag.
