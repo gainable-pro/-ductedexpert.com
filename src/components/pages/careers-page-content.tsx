@@ -1,0 +1,328 @@
+"use client";
+
+import { 
+  Users, 
+  Target, 
+  Search, 
+  Code, 
+  MapPin, 
+  Zap, 
+  ShieldCheck, 
+  Star, 
+  DollarSign, 
+  Globe 
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
+import Link from "next/link";
+import { useLanguage } from "@/components/layout/language-provider";
+import { Locale, withLocalePath } from "@/lib/i18n";
+import { CAREERS_LISTING_CONTENT } from "@/lib/careers-content";
+
+export function CareersPageContent({ initialLocale }: { initialLocale?: Locale }) {
+  const { locale: contextLocale } = useLanguage();
+  const locale: Locale = contextLocale || initialLocale || "en";
+  const c = CAREERS_LISTING_CONTENT[locale] || CAREERS_LISTING_CONTENT.en;
+
+  const positions = [
+    {
+      ...c.consultantRole,
+      icon: <Users className="w-6 h-6 text-[#D59B2B]" />,
+      detailsUrl: withLocalePath("/carrieres/commercial-independant", locale),
+    },
+    {
+      ...c.seoRole,
+      icon: <Search className="w-6 h-6 text-emerald-500" />,
+      detailsUrl: null,
+    },
+    {
+      ...c.engineerRole,
+      icon: <Code className="w-6 h-6 text-purple-500" />,
+      detailsUrl: null,
+    }
+  ];
+
+  return (
+    <div className="min-h-screen bg-white">
+      {/* Hero Section */}
+      <section className="relative pt-24 pb-32 overflow-hidden bg-[#1F2D3D]">
+        <div className="absolute top-0 left-0 w-full h-full opacity-20">
+          <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_50%_50%,_rgba(213,155,43,0.3),transparent_70%)]" />
+        </div>
+        
+        <div className="max-w-7xl mx-auto px-4 relative z-10">
+          <div className="text-center max-w-4xl mx-auto">
+            <Badge className="mb-6 bg-[#D59B2B] hover:bg-[#D59B2B]/90 text-white border-none py-2 px-6 rounded-full text-sm font-bold tracking-widest uppercase">
+              {c.badge}
+            </Badge>
+            <h1 className="text-5xl md:text-7xl font-black text-white mb-8 tracking-tighter leading-[1.1]">
+              {c.heroTitle} <br />
+              <span className="text-[#D59B2B]">{c.heroTitleHighlight}</span>
+            </h1>
+            <p className="text-xl text-slate-300 mb-12 leading-relaxed font-medium">
+              {c.heroSubtitle}
+            </p>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-6">
+              <Link href={withLocalePath("/carrieres/commercial-independant", locale)}>
+                <Button size="lg" className="bg-[#D59B2B] hover:bg-[#D59B2B]/90 text-white font-black py-8 px-10 rounded-2xl text-xl w-full sm:w-auto shadow-[0_20px_50px_rgba(213,155,43,0.3)] transition-all hover:scale-105 active:scale-95">
+                  {c.becomeConsultantBtn}
+                </Button>
+              </Link>
+              <div className="flex flex-col items-start gap-1 text-left">
+                <span className="text-white font-bold flex items-center gap-2">
+                  <Star className="w-4 h-4 text-[#D59B2B] fill-[#D59B2B]" /> {c.provenModel}
+                </span>
+                <span className="text-slate-400 text-sm">{c.expansionText}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Market Potential Stats */}
+      <div className="max-w-7xl mx-auto px-4 -mt-16 relative z-20">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          {[
+            { country: "Europe & UK", potential: "85,000+", companies: "HVAC & Engineering Firms", flag: "🇬🇧" },
+            { country: "United States & Canada", potential: "140,000+", companies: "Licensed HVAC Contractors", flag: "🇺🇸" },
+            { country: "Morocco & MENA", potential: "25,000+", companies: "Ducted & VRV Specialists", flag: "🇲🇦" },
+          ].map((stat, i) => (
+            <div key={i} className="bg-white border-2 border-slate-50 rounded-3xl p-8 shadow-2xl transition-transform hover:-translate-y-2">
+              <div className="flex items-center gap-3 mb-4">
+                <span className="text-2xl">{stat.flag}</span>
+                <span className="text-sm font-black text-slate-400 uppercase tracking-widest">{stat.country}</span>
+              </div>
+              <p className="text-4xl font-black text-[#1F2D3D] mb-1">{stat.potential}</p>
+              <p className="text-sm font-medium text-slate-500">{stat.companies}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Why the Project */}
+      <section className="py-32 max-w-7xl mx-auto px-4">
+        <div className="grid lg:grid-cols-2 gap-20 items-center">
+          <div>
+            <Badge variant="outline" className="mb-6 border-[#D59B2B] text-[#D59B2B] font-bold px-4 py-1">{c.missionBadge}</Badge>
+            <h2 className="text-4xl font-black text-[#1F2D3D] mb-8 leading-tight">
+              {c.missionTitle}
+            </h2>
+            <div className="space-y-8">
+              <div className="flex gap-6">
+                <div className="w-14 h-14 bg-red-50 rounded-2xl flex items-center justify-center shrink-0">
+                  <Target className="w-7 h-7 text-red-500" />
+                </div>
+                <div>
+                  <h4 className="text-xl font-bold text-slate-900 mb-2">{c.gapTitle}</h4>
+                  <p className="text-slate-500 leading-relaxed">
+                    {c.gapDesc}
+                  </p>
+                </div>
+              </div>
+              <div className="flex gap-6">
+                <div className="w-14 h-14 bg-emerald-50 rounded-2xl flex items-center justify-center shrink-0">
+                  <ShieldCheck className="w-7 h-7 text-emerald-500" />
+                </div>
+                <div>
+                  <h4 className="text-xl font-bold text-slate-900 mb-2">{c.standardTitle}</h4>
+                  <p className="text-slate-500 leading-relaxed">
+                    {c.standardDesc}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="relative">
+            <div className="absolute inset-0 bg-[#D59B2B] rounded-[3rem] rotate-3 translate-x-4 translate-y-4 opacity-10" />
+            <img 
+              src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&q=80&w=1200" 
+              alt="International Team Collaboration" 
+              className="relative z-10 rounded-[3rem] shadow-2xl grayscale hover:grayscale-0 transition-all duration-1000 object-cover w-full h-[500px]"
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* Commission Structure */}
+      <section className="py-32 bg-slate-900 overflow-hidden relative">
+        <div className="max-w-7xl mx-auto px-4 relative z-10">
+          <div className="text-center mb-16">
+            <h2 className="text-4xl font-black text-white mb-6">{c.tiersTitle}</h2>
+            <p className="text-slate-400 text-lg max-w-2xl mx-auto">
+              {c.tiersSubtitle}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16 max-w-4xl mx-auto">
+            {[
+              { level: "Junior Consultant", count: "Starting tier / learning curve", rate: "10%", color: "bg-slate-800 border border-emerald-500/30", comm1200: "€120 / sale" },
+              { level: "Senior Closer", count: "Consistent B2B experience", rate: "13%", color: "bg-slate-800 border border-blue-500/40", comm1200: "€156 / sale" },
+              { level: "Elite Partner", count: "Top autonomous performer", rate: "17%", color: "bg-gradient-to-br from-[#D59B2B]/20 to-slate-800 border-2 border-[#D59B2B]", text: "text-white", comm1200: "€204 / sale" },
+            ].map((lvl, i) => (
+              <div key={i} className={`${lvl.color} rounded-2xl p-6 text-center shadow-lg transform transition-transform hover:scale-105 space-y-2`}>
+                <p className="text-xs font-bold uppercase tracking-widest text-[#D59B2B]">{lvl.level}</p>
+                <p className={`text-3xl font-black ${lvl.text || 'text-white'}`}>{lvl.rate}</p>
+                <p className="text-xs text-slate-300 font-medium">{lvl.count}</p>
+                <p className="text-xs font-bold text-emerald-400">{lvl.comm1200}</p>
+                <Badge variant="outline" className="border-white/20 text-slate-300 text-[10px] font-bold mt-2">
+                  Monthly Review
+                </Badge>
+              </div>
+            ))}
+          </div>
+
+          {/* Revenue Projection Table */}
+          <div className="bg-white/5 backdrop-blur-md rounded-3xl border border-white/10 overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead>
+                  <tr className="border-b border-white/10 text-slate-400">
+                    <th className="px-8 py-6 font-bold uppercase tracking-wider">{c.tableHeaders.deals}</th>
+                    <th className="px-8 py-6 font-bold uppercase tracking-wider">{c.tableHeaders.volume}</th>
+                    <th className="px-8 py-6 font-bold uppercase tracking-wider text-[#D59B2B]">{c.tableHeaders.commission}</th>
+                    <th className="px-8 py-6 font-bold uppercase tracking-wider">{c.tableHeaders.monthly}</th>
+                  </tr>
+                </thead>
+                <tbody className="text-white divide-y divide-white/5 font-medium">
+                  {[
+                    { count: "1", ca: "€1,200", comm: "€120", monthly: "€2,400" },
+                    { count: "2", ca: "€2,400", comm: "€288", monthly: "€5,760" },
+                    { count: "3", ca: "€3,600", comm: "€468", monthly: "€9,360" },
+                    { count: "4", ca: "€4,800", comm: "€720", monthly: "€14,400" },
+                    { count: "5", ca: "€6,000", comm: "€1,020", monthly: "€20,400" },
+                  ].map((row, i) => (
+                    <tr key={i} className="hover:bg-white/5 transition-colors">
+                      <td className="px-8 py-6 font-black text-xl">{row.count}</td>
+                      <td className="px-8 py-6 text-slate-400">{row.ca}</td>
+                      <td className="px-8 py-6 text-2xl font-black text-[#D59B2B]">{row.comm}</td>
+                      <td className="px-8 py-6 bg-white/5 font-black text-emerald-400">{row.monthly}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <p className="text-center text-slate-500 text-xs mt-8">{c.tableNote}</p>
+        </div>
+      </section>
+
+      {/* Positions Section */}
+      <section className="py-32 max-w-7xl mx-auto px-4">
+        <div className="text-center mb-16">
+          <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-4">{c.rolesTitle}</h2>
+          <p className="text-slate-500 max-w-xl mx-auto">
+            {c.rolesSubtitle}
+          </p>
+        </div>
+
+        <div className="grid gap-8">
+          {positions.map((pos, i) => (
+            <Card key={i} className="group hover:border-[#D59B2B] transition-all duration-300 border-slate-100 shadow-sm hover:shadow-xl rounded-3xl overflow-hidden">
+              <CardContent className="p-8">
+                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-4 mb-4">
+                      <div className="p-3 rounded-2xl bg-slate-50 group-hover:bg-[#D59B2B]/10 transition-colors">
+                        {pos.icon}
+                      </div>
+                      <div>
+                        <h3 className="text-xl font-bold text-slate-900">{pos.title}</h3>
+                        <div className="flex items-center gap-3 mt-1 text-sm text-slate-500">
+                          <span className="flex items-center gap-1"><MapPin className="w-3 h-3" /> {pos.location}</span>
+                          <span className="w-1 h-1 bg-slate-300 rounded-full" />
+                          <span className="flex items-center gap-1"><Zap className="w-3 h-3" /> {pos.type}</span>
+                        </div>
+                      </div>
+                    </div>
+                    <p className="text-slate-600 leading-relaxed mb-6">
+                      {pos.desc}
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {pos.perks.map((perk, j) => (
+                        <Badge key={j} variant="secondary" className="bg-slate-50 text-slate-600 border-none font-medium">
+                          {perk}
+                        </Badge>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="shrink-0 flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
+                    {pos.detailsUrl ? (
+                      <>
+                        <Link href={pos.detailsUrl} className="w-full sm:w-auto">
+                          <Button className="bg-[#D59B2B] hover:bg-[#D59B2B]/90 text-white px-8 py-6 rounded-xl font-bold transition-all w-full">
+                            {c.roleDetailsBtn}
+                          </Button>
+                        </Link>
+                        <Link href={withLocalePath(`/contact?subject=Application ${pos.title}`, locale)} className="w-full sm:w-auto">
+                          <Button variant="outline" className="border-slate-200 hover:border-[#D59B2B] hover:bg-[#D59B2B]/10 hover:text-[#D59B2B] px-8 py-6 rounded-xl font-bold transition-all w-full">
+                            {c.applyNowBtn}
+                          </Button>
+                        </Link>
+                      </>
+                    ) : (
+                      <Link href={withLocalePath(`/contact?subject=Application ${pos.title}`, locale)} className="w-full sm:w-auto">
+                        <Button variant="outline" className="border-slate-200 hover:border-[#D59B2B] hover:bg-[#D59B2B] hover:text-white px-8 py-6 rounded-xl font-bold transition-all w-full">
+                          {c.applyNowBtn}
+                        </Button>
+                      </Link>
+                    )}
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </section>
+
+      {/* Selling Points */}
+      <section className="py-32 bg-slate-50">
+        <div className="max-w-7xl mx-auto px-4">
+          <h2 className="text-3xl font-black text-center mb-20">{c.contractorPointsTitle}</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            {[
+              { ...c.contractorPoints[0], icon: <DollarSign /> },
+              { ...c.contractorPoints[1], icon: <Search /> },
+              { ...c.contractorPoints[2], icon: <Globe /> },
+              { ...c.contractorPoints[3], icon: <Users /> },
+            ].map((item, i) => (
+              <div key={i} className="bg-white p-8 rounded-3xl shadow-sm border border-slate-100 hover:shadow-xl transition-shadow">
+                <div className="w-12 h-12 bg-slate-900 text-[#D59B2B] rounded-2xl flex items-center justify-center mb-6">
+                  {item.icon}
+                </div>
+                <h4 className="text-lg font-bold mb-2">{item.title}</h4>
+                <p className="text-sm text-slate-500 leading-relaxed">{item.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Final Call to Action */}
+      <section className="py-32 text-center max-w-4xl mx-auto px-4">
+        <h2 className="text-5xl font-black text-[#1F2D3D] mb-10 tracking-tight">
+          {c.ctaTitle}
+        </h2>
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+          <Link href={withLocalePath("/contact?subject=Open Application", locale)}>
+            <Button size="lg" className="bg-[#1F2D3D] hover:bg-slate-800 text-white font-black py-8 px-12 rounded-2xl text-xl shadow-2xl transition-all hover:scale-105">
+              {c.applyNowBtn}
+            </Button>
+          </Link>
+          <Link href="/commercial/login">
+            <Button variant="outline" size="lg" className="border-2 border-slate-200 py-8 px-12 rounded-2xl text-xl font-bold hover:bg-slate-50">
+              {c.salesCrmBtn}
+            </Button>
+          </Link>
+        </div>
+        <p className="mt-10 text-slate-400 font-medium">{c.guaranteedResponse}</p>
+      </section>
+
+      <footer className="py-10 border-t border-slate-100 text-center bg-white">
+        <p className="text-sm text-slate-400">
+          © {new Date().getFullYear()} DuctedExpert.com Group – International Climate Engineering Network.
+        </p>
+      </footer>
+    </div>
+  );
+}
