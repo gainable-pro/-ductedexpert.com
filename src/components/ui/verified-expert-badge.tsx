@@ -63,7 +63,6 @@ export function VerifiedExpertBadge({ size = "md", className = "" }: VerifiedExp
             title={`${txt.line1} — ${txt.line2}® ${txt.line3}`}
         >
             <svg
-                dir="ltr"
                 viewBox="0 0 460 155"
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"

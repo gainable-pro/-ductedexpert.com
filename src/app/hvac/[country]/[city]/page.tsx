@@ -91,7 +91,6 @@ const UI_TEXT: Record<Locale, {
         zeroCommissionDesc: "Fachbetriebe behalten 100% ihres Honorars. Sie zahlen keinerlei Vermittler- oder Makleraufschläge.",
         zeroSpamTitle: "Kein Weiterverkauf Ihrer Daten",
         zeroSpamDesc: "Ihre Anfrage wird nicht an 5 Konkurrenten weiterverkauft. Direkter, diskreter Kontakt.",
-        zeroCommissionDesc: "Fachbetriebe behalten 100% ihres Honorars. Sie zahlen keinerlei Vermittler- oder Makleraufschläge.",
         certifiedProsTitle: "Geprüfte & Zertifizierte Meisterbetriebe",
         certifiedProsDesc: "Jeder Partnerbetrieb verfügt über Sachkundenachweis nach ChemKlimaschutzV und Betriebshaftpflicht.",
         costMatrixTitle: "Kostenübersicht für Kanalklimaanlagen",

@@ -47,6 +47,11 @@ function LanguageSelector({ mobile = false }: { mobile?: boolean }) {
         window.location.href = "https://www.gainable.fr";
     };
 
+    const handleMaRedirect = () => {
+        setOpen(false);
+        window.location.href = "https://www.gainable.ma";
+    };
+
     if (mobile) {
         return (
             <div className="flex flex-wrap items-center gap-2 py-2">
@@ -64,6 +69,17 @@ function LanguageSelector({ mobile = false }: { mobile?: boolean }) {
                         <span className="uppercase">{loc}</span>
                     </button>
                 ))}
+                {/* Maroc option redirects to gainable.ma */}
+                <button
+                    type="button"
+                    onClick={handleMaRedirect}
+                    title="Aller sur Gainable.ma (Maroc)"
+                    className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold border border-emerald-200 bg-emerald-50 text-emerald-900 hover:bg-emerald-100 transition-all shadow-sm"
+                >
+                    <span>🇲🇦</span>
+                    <span className="uppercase">MA</span>
+                    <span className="text-[10px] text-emerald-700 font-bold">↗</span>
+                </button>
                 {/* French option redirects to gainable.fr */}
                 <button
                     type="button"
@@ -71,8 +87,9 @@ function LanguageSelector({ mobile = false }: { mobile?: boolean }) {
                     title="Aller sur Gainable.fr (France)"
                     className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold border border-amber-200 bg-amber-50 text-amber-900 hover:bg-amber-100 transition-all shadow-sm"
                 >
+                    <span>🇫🇷</span>
                     <span className="uppercase">FR</span>
-                    <span className="text-[10px] text-amber-700">↗</span>
+                    <span className="text-[10px] text-amber-700 font-bold">↗</span>
                 </button>
             </div>
         );
@@ -115,13 +132,31 @@ function LanguageSelector({ mobile = false }: { mobile?: boolean }) {
 
                         <div className="my-1 border-t border-slate-100" />
 
+                        {/* Maroc: redirects directly to gainable.ma */}
+                        <button
+                            type="button"
+                            onClick={handleMaRedirect}
+                            className="w-full flex items-center justify-between px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-emerald-50/70 hover:text-emerald-700 transition-colors"
+                        >
+                            <span className="flex items-center gap-1.5">
+                                <span>🇲🇦</span>
+                                <span>Maroc</span>
+                            </span>
+                            <span className="inline-flex items-center gap-1 text-[10px] text-emerald-700 font-bold uppercase">
+                                gainable.ma ↗
+                            </span>
+                        </button>
+
                         {/* French: redirects directly to gainable.fr */}
                         <button
                             type="button"
                             onClick={handleFrRedirect}
                             className="w-full flex items-center justify-between px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-amber-50/70 hover:text-[#D59B2B] transition-colors"
                         >
-                            <span>Français</span>
+                            <span className="flex items-center gap-1.5">
+                                <span>🇫🇷</span>
+                                <span>France</span>
+                            </span>
                             <span className="inline-flex items-center gap-1 text-[10px] text-amber-700 font-bold uppercase">
                                 gainable.fr ↗
                             </span>
