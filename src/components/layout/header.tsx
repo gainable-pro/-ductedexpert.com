@@ -246,12 +246,6 @@ export function Header() {
                         {t.nav.whyUs}
                     </Link>
                     <Link
-                        href={withLocalePath("/carrieres", locale)}
-                        className="text-sm font-medium text-slate-600 hover:text-[#D59B2B] transition-colors"
-                    >
-                        {t.nav.careers}
-                    </Link>
-                    <Link
                         href={getLocalizedUrl('contact', locale)}
                         className="text-sm font-medium text-slate-600 hover:text-[#D59B2B] transition-colors"
                     >
@@ -329,13 +323,6 @@ function MobileMenu() {
                         className="text-lg font-medium text-slate-700 hover:text-[#D59B2B] transition-colors"
                     >
                         {t.nav.whyUs}
-                    </Link>
-                    <Link
-                        href={withLocalePath("/carrieres", locale)}
-                        onClick={() => setIsOpen(false)}
-                        className="text-lg font-medium text-slate-700 hover:text-[#D59B2B] transition-colors"
-                    >
-                        {t.nav.careers}
                     </Link>
                     <Link
                         href={getLocalizedUrl('contact', locale)}
