@@ -1,5 +1,30 @@
 import { Prisma, ExpertType } from "@prisma/client";
+import { unstable_cache } from "next/cache";
 import { prisma } from "./prisma";
+
+const getAllActiveDuctedExpertsCached = unstable_cache(
+    async () => {
+        return await prisma.expert.findMany({
+            where: {
+                status: { equals: 'active', mode: 'insensitive' },
+                slug: { not: 'gainable-fr' },
+                expert_type: { in: [ExpertType.cvc_climatisation, ExpertType.bureau_detude] },
+            },
+            include: {
+                technologies: true,
+                interventions_clim: true,
+                interventions_etude: true,
+                batiments: true,
+                marques: true,
+                photos: {
+                    take: 1,
+                },
+            },
+        });
+    },
+    ["ductedexpert-active-experts-v2"],
+    { revalidate: 120 }
+);
 
 export type ExpertFilters = {
     q?: string;
@@ -99,19 +124,40 @@ export async function getExperts(filters: ExpertFilters) {
             ];
         }
 
-        let experts = await prisma.expert.findMany({
-            where,
-            include: {
-                technologies: true,
-                interventions_clim: true,
-                interventions_etude: true,
-                batiments: true,
-                marques: true,
-                photos: {
-                    take: 1
-                }
-            }
-        });
+        const hasCustomQuery = Boolean(
+            filters.q ||
+            (filters.city && (!filters.lat || !filters.lng)) ||
+            (filters.technologies && filters.technologies.length > 0) ||
+            (filters.batiments && filters.batiments.length > 0) ||
+            (filters.interventions && filters.interventions.length > 0)
+        );
+
+        let experts = hasCustomQuery
+            ? await prisma.expert.findMany({
+                  where,
+                  include: {
+                      technologies: true,
+                      interventions_clim: true,
+                      interventions_etude: true,
+                      batiments: true,
+                      marques: true,
+                      photos: {
+                          take: 1
+                      }
+                  }
+              })
+            : [...(await getAllActiveDuctedExpertsCached())].filter((e) => {
+                  if (filters.country && !(e.pays || "").toLowerCase().includes(filters.country.toLowerCase())) {
+                      return false;
+                  }
+                  if (filters.types && filters.types.length > 0) {
+                      const mapped: ExpertType[] = [];
+                      if (filters.types.includes('societe')) mapped.push(ExpertType.cvc_climatisation);
+                      if (filters.types.includes('bureau')) mapped.push(ExpertType.bureau_detude);
+                      if (mapped.length > 0 && !mapped.includes(e.expert_type)) return false;
+                  }
+                  return true;
+              });
 
         const hasSearchCoords = filters.lat !== undefined && filters.lng !== undefined;
         const hasIpCoords = filters.ipLat !== undefined && filters.ipLng !== undefined;
