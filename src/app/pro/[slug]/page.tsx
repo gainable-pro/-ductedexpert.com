@@ -15,40 +15,58 @@ import { VerifiedExpertBadge } from "@/components/ui/verified-expert-badge";
 import { getServerLocale } from "@/lib/server-locale";
 import { getAlternatesUrls, getDictionary, translateTerm } from "@/lib/i18n";
 import { translateText } from "@/lib/translator";
+import { unstable_cache } from "next/cache";
 
 export const dynamic = 'force-dynamic';
 
-async function getExpertBySlug(slug: string) {
-    return await withDbRetry(() =>
-        prisma.expert.findUnique({
-            where: { slug },
-            include: {
-                technologies: true,
-                interventions_clim: true,
-                interventions_etude: true,
-                batiments: true,
-                marques: true,
-                certifications: true,
-                photos: true,
-                articles: {
-                    where: { status: 'PUBLISHED' },
-                    orderBy: { createdAt: 'desc' },
-                    take: 50,
-                    select: {
-                        slug: true,
-                        title: true,
-                        introduction: true,
-                        mainImage: true,
-                        publishedAt: true,
-                        createdAt: true
+const getDuctedExpertBySlugCached = unstable_cache(
+    async (slug: string) => {
+        return await withDbRetry(() =>
+            prisma.expert.findUnique({
+                where: { slug },
+                include: {
+                    technologies: true,
+                    interventions_clim: true,
+                    interventions_etude: true,
+                    batiments: true,
+                    marques: true,
+                    certifications: true,
+                    photos: true,
+                    articles: {
+                        where: { status: 'PUBLISHED' },
+                        orderBy: { createdAt: 'desc' },
+                        take: 50,
+                        select: {
+                            slug: true,
+                            title: true,
+                            introduction: true,
+                            mainImage: true,
+                            publishedAt: true,
+                            createdAt: true
+                        }
+                    },
+                    user: {
+                        select: { email: true }
                     }
-                },
-                user: {
-                    select: { email: true }
                 }
-            }
-        })
-    );
+            })
+        );
+    },
+    ["ducted-expert-by-slug-v2"],
+    { revalidate: 1800 }
+);
+
+async function getExpertBySlug(slug: string) {
+    const exp = await getDuctedExpertBySlugCached(slug);
+    if (!exp) return null;
+    return {
+        ...exp,
+        articles: (exp.articles || []).map((a: any) => ({
+            ...a,
+            publishedAt: a.publishedAt ? new Date(a.publishedAt) : null,
+            createdAt: a.createdAt ? new Date(a.createdAt) : new Date(),
+        })),
+    };
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
