@@ -3,8 +3,17 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLanguage } from "@/components/layout/language-provider";
-import { LOCALE_LABELS, SUPPORTED_LOCALES, getLocalizedUrl, findRouteByPath, withLocalePath } from "@/lib/i18n";
+import { LOCALE_LABELS, SUPPORTED_LOCALES, Locale, getLocalizedUrl, findRouteByPath, withLocalePath } from "@/lib/i18n";
 import { CountryFlag } from "@/components/ui/country-flag";
+
+const ARTICLES_LABEL: Record<Locale, string> = {
+    en: "Articles",
+    de: "Artikel",
+    fi: "Artikkelit",
+    es: "Artículos",
+    it: "Articoli",
+    ar: "المقالات",
+};
 
 export function Footer() {
     const { locale, t } = useLanguage();
@@ -23,7 +32,7 @@ export function Footer() {
                     {SUPPORTED_LOCALES.map((loc) => {
                         const targetUrl = routeMatch?.routeKey
                             ? getLocalizedUrl(routeMatch.routeKey, loc)
-                            : `/${loc}`;
+                            : withLocalePath(pathname, loc);
                         return (
                             <Link
                                 key={loc}
@@ -82,6 +91,9 @@ export function Footer() {
                     </Link>
                     <Link href={getLocalizedUrl('whyDuctedExpert', locale)} className="hover:text-amber-500 transition-colors">
                         {t.footer.whyDuctedExpert}
+                    </Link>
+                    <Link href={withLocalePath("/articles", locale)} className="hover:text-amber-500 transition-colors text-white/95 font-semibold">
+                        {ARTICLES_LABEL[locale] || "Articles"}
                     </Link>
                     <Link href={withLocalePath("/carrieres", locale)} className="hover:text-amber-500 transition-colors text-white/90 font-semibold">
                         {t.nav.careers}
