@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { syncArticleAcrossAllLocales } from "@/lib/article-translation-store";
 
 export async function GET(req: Request) {
     // Optional Vercel Cron Security check
@@ -37,10 +38,11 @@ export async function GET(req: Request) {
         // 2. Update status and trigger automations
         for (const article of articlesToPublish) {
             // Update to PUBLISHED
-            await prisma.article.update({
+            const publishedArticle = await prisma.article.update({
                 where: { id: article.id },
                 data: { status: 'PUBLISHED' }
             });
+            await syncArticleAcrossAllLocales(article.expert, publishedArticle).catch(() => {});
 
             // Try to trigger Make.com webhook if configured
             let makeWebhookStatus = "skipped";

@@ -1,22 +1,25 @@
+import { cache } from "react";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import { ShareButtons } from "@/components/features/articles/share-buttons";
 import Link from "next/link";
-import { prisma, withDbRetry } from "@/lib/prisma";
 import { Metadata } from "next";
 import { format } from "date-fns";
 import { enUS, de, fi, es, it, arSA } from "date-fns/locale";
 import { MapPin, ArrowRight, User, HelpCircle, Globe } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { InternationalLeadForm } from "@/components/features/contact/forms/international-form";
-import { getLocalSEOContext } from "@/lib/local-seo-engine";
 import { ThermalCalculator } from "@/components/features/articles/thermal-calculator";
 import { InternalLinking } from "@/components/features/seo/internal-linking";
 import { getServerLocale } from "@/lib/server-locale";
-import { Locale, DEFAULT_LOCALE, withLocalePath, getAlternatesUrls } from "@/lib/i18n";
+import { Locale, LOCALE_LABELS, withLocalePath, getAlternatesUrls } from "@/lib/i18n";
 import { translateText } from "@/lib/translator";
-
-const SYSTEM_EXPERT_SLUGS = new Set(["gainable-fr", "redaction-gainable", "bureau-etude-gainable"]);
+import {
+    SYSTEM_EXPERT_SLUGS,
+    getVariableExpertProfile,
+    getArtisanRecentArticles,
+    getOrCreateLocalizedArticle,
+} from "@/lib/article-translation-store";
 
 export const dynamic = 'force-dynamic';
 export const dynamicParams = true;
@@ -235,73 +238,32 @@ interface PageProps {
     }>;
 }
 
-async function getArticleData(slug: string, articleSlug: string) {
+const loadLocalizedArticleData = cache(async (slug: string, articleSlug: string, locale: Locale) => {
     if (!slug || !articleSlug) return null;
 
-    return await withDbRetry(async () => {
-        const expert = await prisma.expert.findUnique({
-            where: { slug },
-            select: {
-                id: true,
-                nom_entreprise: true,
-                slug: true,
-                ville: true,
-                pays: true,
-                code_postal: true,
-                lat: true,
-                lng: true,
-                logo_url: true,
-                site_web: true,
-                telephone: true,
-                user: { select: { email: true } },
-                expert_type: true
-            }
-        });
+    // 1. Variable company profile (live/dynamic across all languages, cached 5 min)
+    const expert = await getVariableExpertProfile(slug);
+    if (!expert) return null;
 
-        if (!expert) return null;
+    // 2. Language-specific stored article copy (`translations-store/articles/{locale}/{slug}/{articleSlug}.json`)
+    //    0 PostgreSQL Article queries + 0 OpenAI calls once stored!
+    const stored = await getOrCreateLocalizedArticle(expert, articleSlug, locale);
+    if (!stored) return null;
 
-        const article = await prisma.article.findUnique({
-            where: {
-                expertId_slug: {
-                    expertId: expert.id,
-                    slug: articleSlug
-                }
-            },
-        });
+    const isSystemAccount = SYSTEM_EXPERT_SLUGS.has(expert.slug) || expert.slug.includes('redaction');
+    const otherArticles = !isSystemAccount
+        ? await getArtisanRecentArticles(expert.id, articleSlug)
+        : [];
 
-        if (!article || article.status !== 'PUBLISHED') return null;
-
-        const isSystemAccount = SYSTEM_EXPERT_SLUGS.has(expert.slug) || expert.slug.includes('redaction');
-        const otherArticles = !isSystemAccount
-            ? await prisma.article.findMany({
-                  where: {
-                      expertId: expert.id,
-                      status: 'PUBLISHED',
-                      slug: { not: articleSlug }
-                  },
-                  orderBy: { createdAt: 'desc' },
-                  take: 6,
-                  select: {
-                      slug: true,
-                      title: true,
-                      targetCity: true,
-                      mainImage: true,
-                      publishedAt: true,
-                      createdAt: true
-                  }
-              })
-            : [];
-
-        return { expert, article, otherArticles };
-    });
-}
+    return { expert, stored, otherArticles };
+});
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
     const { slug, articleSlug } = await params;
     const locale = await getServerLocale();
     const t = ARTICLE_I18N[locale] || ARTICLE_I18N.en;
     const canonical = `https://www.ductedexpert.com/${locale}/entreprise/${slug}/articles/${articleSlug}`;
-    const data = await getArticleData(slug, articleSlug);
+    const data = await loadLocalizedArticleData(slug, articleSlug, locale);
     if (!data) {
         return {
             title: t.articleNotFound,
@@ -312,12 +274,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
         };
     }
 
-    const { article, expert } = data;
-    const city = article.targetCity || expert.ville || "";
-    const translatedTitle = await translateText(article.title, locale, "title");
-    const translatedIntro = article.introduction ? await translateText(article.introduction, locale, "expert_description") : "";
-    const metaTitle = `${translatedTitle} - ${expert.nom_entreprise} | DuctedExpert.com`;
-    const metaDesc = article.metaDesc || translatedIntro?.slice(0, 160) || `${translatedTitle} by ${expert.nom_entreprise}. Expert ducted air conditioning and heat pumps.`;
+    const { stored, expert } = data;
+    const city = stored.targetCity || expert.ville || "";
+    const metaTitle = stored.seoMetaTitle || `${stored.title} - ${expert.nom_entreprise} | DuctedExpert.com`;
+    const metaDesc = stored.metaDesc || stored.introduction?.slice(0, 160) || `${stored.title} - ${expert.nom_entreprise}`;
 
     return {
         title: metaTitle,
@@ -333,17 +293,18 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
         openGraph: {
             title: metaTitle,
             description: metaDesc,
-            images: article.mainImage 
-                ? [{ 
-                    url: article.mainImage.startsWith('http') 
-                        ? article.mainImage 
-                        : `https://www.ductedexpert.com${article.mainImage.startsWith('/') ? '' : '/'}${article.mainImage}`, 
-                    alt: article.altText || article.title 
-                  }] 
+            locale: LOCALE_LABELS[locale]?.ogLocale || "en_US",
+            images: stored.mainImage
+                ? [{
+                    url: stored.mainImage.startsWith('http')
+                        ? stored.mainImage
+                        : `https://www.ductedexpert.com${stored.mainImage.startsWith('/') ? '' : '/'}${stored.mainImage}`,
+                    alt: stored.altText || stored.title
+                  }]
                 : [{ url: 'https://www.ductedexpert.com/assets/logo-share.png' }],
             type: 'article',
             authors: [expert.nom_entreprise],
-            publishedTime: article.publishedAt?.toISOString(),
+            publishedTime: stored.publishedAt || undefined,
         },
         other: {
             ...(expert.lat && expert.lng ? {
@@ -361,154 +322,39 @@ export default async function PublicArticlePage({ params }: PageProps) {
     const locale = await getServerLocale();
     const t = ARTICLE_I18N[locale] || ARTICLE_I18N.en;
     const dateLoc = DATE_LOCALES[locale] || enUS;
-    const data = await getArticleData(slug, articleSlug);
+    const data = await loadLocalizedArticleData(slug, articleSlug, locale);
 
     if (!data) {
         notFound();
     }
 
-    const { expert, article, otherArticles } = data;
+    const { expert, stored, otherArticles } = data;
 
-    const translatedTitle = await translateText(article.title, locale, "title");
-    const translatedIntro = article.introduction ? await translateText(article.introduction, locale, "expert_description") : null;
+    // Map stored per-language copy to the exact template variables (zero untouched photo URLs altered!)
+    const article = {
+        slug: stored.slug,
+        title: stored.title,
+        introduction: stored.introduction,
+        mainImage: stored.mainImage,
+        altText: stored.altText,
+        metaDesc: stored.metaDesc,
+        targetCity: stored.targetCity,
+        publishedAt: stored.publishedAt ? new Date(stored.publishedAt) : null,
+        updatedAt: new Date(stored.sourceUpdatedAt),
+    };
 
-    let articleContent = article.content || "";
-    if (article.targetCity) {
-        articleContent = articleContent.replace(/<div class="mt-12 p-8 bg-slate-900 text-white rounded-2xl text-center shadow-lg hover:shadow-2xl transition-all">[\s\S]*?<\/div>/, '');
-    }
-
-    // Resolve Content Blocks
-    let rawBlocks: any[] = [];
-    try {
-        const jsonContent = typeof article.jsonContent === 'string'
-            ? JSON.parse(article.jsonContent)
-            : article.jsonContent;
-        rawBlocks = (jsonContent as any)?.blocks || [];
-    } catch (e) {
-        console.error("Error parsing jsonContent", e);
-    }
-
-    // Translate blocks asynchronously for a 100% single-language reading experience
-    const blocks = await Promise.all(
-        rawBlocks.map(async (block: any) => {
-            if (block.type === 'h2' || block.type === 'h3' || block.type === 'text') {
-                return {
-                    ...block,
-                    value: await translateText(block.value, locale, block.type === 'text' ? 'article_content' : 'title'),
-                };
-            }
-            return block;
-        })
-    );
+    const translatedTitle = stored.title;
+    const translatedIntro = stored.introduction;
+    const groupedSections = stored.groupedSections;
+    const articleContent = stored.htmlFallback;
+    const targetCity = stored.targetCity || expert.ville;
+    const localSEO = stored.localSEO;
+    const effectiveFaqs = stored.faqs;
 
     const localizedOtherArticles = await Promise.all(
         (otherArticles || []).map(async (oa) => ({
             ...oa,
             title: await translateText(oa.title, locale, "title"),
-        }))
-    );
-
-    const hasBlocks = Array.isArray(blocks) && blocks.length > 0;
-    const groupedSections: any[] = [];
-
-    const extractImageFromHtml = (html: string) => {
-        let image = null;
-        let alt = null;
-        let cleanHtml = html;
-        const imgMatch = html.match(/<img[^>]+src="([^">]+)"[^>]*>/i);
-        if (imgMatch) {
-            image = imgMatch[1];
-            const altMatch = imgMatch[0].match(/alt="([^">]+)"/i);
-            if (altMatch) alt = altMatch[1];
-            cleanHtml = html.replace(/<figure[^>]*>[\s\S]*?<img[^>]*>[\s\S]*?<\/figure>/i, "");
-            if (cleanHtml.length === html.length) {
-                cleanHtml = html.replace(/<img[^>]*>/i, "");
-            }
-        }
-        return { image, alt, cleanHtml };
-    };
-
-    if (hasBlocks) {
-        let currentSection: any = null;
-        blocks.forEach((block: any) => {
-            if (block.type === 'h2') {
-                currentSection = { type: 'section', title: block.value, content: [], image: null, alt: null };
-                groupedSections.push(currentSection);
-            } else if (block.type === 'image') {
-                if (currentSection) {
-                    currentSection.image = block.value;
-                    currentSection.alt = block.alt;
-                } else {
-                    currentSection = { type: 'section', content: [], image: block.value, alt: block.alt };
-                    groupedSections.push(currentSection);
-                }
-            } else if (block.type === 'video') {
-                groupedSections.push({ type: 'video', value: block.value });
-                currentSection = null;
-            } else if (block.type === 'text' || block.type === 'h3') {
-                if (!currentSection) {
-                    currentSection = { type: 'section', content: [] };
-                    groupedSections.push(currentSection);
-                }
-                currentSection.content.push(block);
-            }
-        });
-    } else if (articleContent) {
-        const parts = articleContent.split(/<h2.*?>/i);
-        for (let index = 0; index < parts.length; index++) {
-            const part = parts[index];
-            if (index === 0) {
-                if (part.trim()) {
-                    const { image, alt, cleanHtml } = extractImageFromHtml(part);
-                    const translatedHtml = await translateText(cleanHtml, locale, 'article_content');
-                    groupedSections.push({
-                        type: 'section',
-                        content: [{ type: 'html', value: translatedHtml }],
-                        image,
-                        alt
-                    });
-                }
-            } else {
-                const closeIdx = part.indexOf('</h2>');
-                if (closeIdx !== -1) {
-                    const rawSectionTitle = part.substring(0, closeIdx).replace(/<\/?[^>]+(>|$)/g, "");
-                    const body = part.substring(closeIdx + 5);
-                    const { image, alt, cleanHtml } = extractImageFromHtml(body);
-                    const translatedSectionTitle = await translateText(rawSectionTitle, locale, 'title');
-                    const translatedHtml = await translateText(cleanHtml, locale, 'article_content');
-                    groupedSections.push({
-                        type: 'section',
-                        title: translatedSectionTitle,
-                        content: [{ type: 'html', value: translatedHtml }],
-                        image,
-                        alt
-                    });
-                }
-            }
-        }
-    }
-
-    const targetCity = article.targetCity || expert.ville;
-    const rawLocalSEO = targetCity ? getLocalSEOContext(targetCity) : null;
-    const localSEO = rawLocalSEO ? {
-        ...rawLocalSEO,
-        catchphrase: await translateText(rawLocalSEO.catchphrase, locale, "article_content"),
-        housingTip: await translateText(rawLocalSEO.housingTip, locale, "article_content"),
-        climateZone: await translateText(rawLocalSEO.climateZone, locale, "title"),
-        keyPoints: await Promise.all(rawLocalSEO.keyPoints.map((kp) => translateText(kp, locale, "title"))),
-    } : null;
-    const rawFaqs = (article.faq as any[]) || [];
-    const defaultFaqs = targetCity ? [
-        {
-            question: `${t.faqTitle} — ${targetCity}`,
-            response: `In ${targetCity}, modern ducted heat pumps and air conditioning systems are engineered for high energy efficiency and all-season thermal comfort.`
-        }
-    ] : [];
-
-    const effectiveFaqs = await Promise.all(
-        (rawFaqs.length > 0 ? rawFaqs : defaultFaqs).map(async (f: any) => ({
-            question: await translateText(f.question || f.q, locale, "title"),
-            response: await translateText(f.response || f.r, locale, "article_content")
         }))
     );
 
@@ -554,7 +400,7 @@ export default async function PublicArticlePage({ params }: PageProps) {
             }
         },
         "description": article.metaDesc || translatedIntro || article.introduction,
-        "articleBody": hasBlocks ? blocks.map(b => b.value).join(' ') : articleContent
+        "articleBody": stored.articleBodyText
     };
 
     if (targetCity) {
@@ -706,7 +552,7 @@ export default async function PublicArticlePage({ params }: PageProps) {
                                             )}
 
                                             <div className="text-lg text-slate-700 leading-relaxed font-sans space-y-6">
-                                                {section.content.map((b: any, bIdx: number) => (
+                                                {(section.content || []).map((b: any, bIdx: number) => (
                                                     <div key={bIdx}>
                                                         {b.type === 'h3' && <h3 className="text-xl font-bold text-[#1F2D3D] mt-4 mb-2">{b.value}</h3>}
                                                         {b.type === 'text' && b.value.split('\n').map((line: string, i: number) => (
@@ -720,7 +566,7 @@ export default async function PublicArticlePage({ params }: PageProps) {
                                             </div>
                                         </div>
 
-                                        {hasImage && (
+                                        {section.image && (
                                             <div className={`${isReversed ? 'md:order-1' : 'md:order-2'}`}>
                                                 <div className="relative w-full h-[400px] rounded-2xl overflow-hidden shadow-xl border border-slate-100 group hover:shadow-2xl transition-shadow duration-500">
                                                     <Image
