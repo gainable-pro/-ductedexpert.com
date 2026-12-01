@@ -1,6 +1,7 @@
 import { Prisma, ExpertType } from "@prisma/client";
 import { unstable_cache } from "next/cache";
 import { prisma } from "./prisma";
+import activeExpertsFallback from "@/data/active-experts-fallback.json";
 
 const getAllActiveDuctedExpertsCached = unstable_cache(
     async () => {
@@ -22,8 +23,8 @@ const getAllActiveDuctedExpertsCached = unstable_cache(
             },
         });
     },
-    ["ductedexpert-active-experts-v2"],
-    { revalidate: 120 }
+    ["ductedexpert-active-experts-v3"],
+    { revalidate: 300, tags: ["active-experts"] }
 );
 
 export type ExpertFilters = {
@@ -132,32 +133,57 @@ export async function getExperts(filters: ExpertFilters) {
             (filters.interventions && filters.interventions.length > 0)
         );
 
-        let experts = hasCustomQuery
-            ? await prisma.expert.findMany({
-                  where,
-                  include: {
-                      technologies: true,
-                      interventions_clim: true,
-                      interventions_etude: true,
-                      batiments: true,
-                      marques: true,
-                      photos: {
-                          take: 1
+        const filterDuctedPool = (pool: any[]) =>
+            pool.filter((e) => {
+                if (e.expert_type === "diagnostics_dpe") return false;
+                if (filters.q) {
+                    const qLow = filters.q.toLowerCase();
+                    if (
+                        !(e.nom_entreprise || "").toLowerCase().includes(qLow) &&
+                        !(e.ville || "").toLowerCase().includes(qLow) &&
+                        !(e.code_postal || "").includes(filters.q)
+                    ) {
+                        return false;
+                    }
+                }
+                if (filters.city && (!filters.lat || !filters.lng)) {
+                    if (!(e.ville || "").toLowerCase().includes(filters.city.toLowerCase()) && !e.national_coverage) {
+                        return false;
+                    }
+                }
+                if (filters.country && !(e.pays || "").toLowerCase().includes(filters.country.toLowerCase())) {
+                    return false;
+                }
+                if (filters.types && filters.types.length > 0) {
+                    const mapped: string[] = [];
+                    if (filters.types.includes('societe')) mapped.push(ExpertType.cvc_climatisation);
+                    if (filters.types.includes('bureau')) mapped.push(ExpertType.bureau_detude);
+                    if (mapped.length > 0 && !mapped.includes(e.expert_type)) return false;
+                }
+                return true;
+            });
+
+        let experts: any[];
+        try {
+            experts = hasCustomQuery
+                ? await prisma.expert.findMany({
+                      where,
+                      include: {
+                          technologies: true,
+                          interventions_clim: true,
+                          interventions_etude: true,
+                          batiments: true,
+                          marques: true,
+                          photos: {
+                              take: 1
+                          }
                       }
-                  }
-              })
-            : [...(await getAllActiveDuctedExpertsCached())].filter((e) => {
-                  if (filters.country && !(e.pays || "").toLowerCase().includes(filters.country.toLowerCase())) {
-                      return false;
-                  }
-                  if (filters.types && filters.types.length > 0) {
-                      const mapped: ExpertType[] = [];
-                      if (filters.types.includes('societe')) mapped.push(ExpertType.cvc_climatisation);
-                      if (filters.types.includes('bureau')) mapped.push(ExpertType.bureau_detude);
-                      if (mapped.length > 0 && !mapped.includes(e.expert_type)) return false;
-                  }
-                  return true;
-              });
+                  })
+                : filterDuctedPool([...(await getAllActiveDuctedExpertsCached())]);
+        } catch (dbErr) {
+            console.warn("DuctedExpert getExperts DB timeout — using resilient snapshot fallback:", dbErr);
+            experts = filterDuctedPool([...(activeExpertsFallback as any[])]);
+        }
 
         const hasSearchCoords = filters.lat !== undefined && filters.lng !== undefined;
         const hasIpCoords = filters.ipLat !== undefined && filters.ipLng !== undefined;
