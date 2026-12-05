@@ -57,7 +57,7 @@ function FilterDropdown({ label, children, active = false }: { label: string, ch
                     <div
                         id={dropdownId}
                         role="listbox"
-                        className="absolute top-full left-0 mt-2 w-80 bg-white rounded-xl shadow-xl border border-slate-100 z-20 p-4 max-h-[80vh] overflow-y-auto focus:outline-none"
+                        className="absolute top-full left-0 rtl:left-auto rtl:right-0 mt-2 w-72 sm:w-80 max-w-[calc(100vw-2rem)] bg-white rounded-xl shadow-xl border border-slate-100 z-20 p-4 max-h-[80vh] overflow-y-auto focus:outline-none"
                     >
                         {children}
                     </div>
@@ -193,7 +193,7 @@ function SearchPageContent({ initialExperts, initialView }: { initialExperts: an
     return (
         <div className="min-h-screen bg-slate-50 font-sans flex flex-col">
             {/* --- TOP FILTER BAR --- */}
-            <div className="bg-white border-b border-slate-100 shadow-sm sticky top-[80px] md:top-[96px] z-30 transition-all">
+            <div className="bg-white border-b border-slate-100 shadow-sm sticky top-14 sm:top-16 md:top-20 z-30 transition-all">
                 <div className="container mx-auto px-4 py-3">
                     <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
 
@@ -328,15 +328,15 @@ function SearchPageContent({ initialExperts, initialView }: { initialExperts: an
 
                         {/* Search Input Group */}
                         <div className="flex items-center gap-2 w-full lg:w-auto">
-                            <div className="relative flex-1 lg:w-72">
-                                <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" aria-hidden="true" />
+                            <div className="relative flex-1 min-w-0 lg:w-72">
+                                <MapPin className="absolute left-3 rtl:left-auto rtl:right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" aria-hidden="true" />
                                 <input
                                     type="text"
                                     placeholder={t.home.cityPlaceholder}
                                     value={locationFilter}
                                     onChange={(e) => setLocationFilter(e.target.value)}
                                     aria-label={t.home.cityPlaceholder}
-                                    className="w-full pl-10 pr-4 h-10 rounded-md border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#D59B2B] focus:border-transparent text-sm"
+                                    className="w-full pl-10 pr-4 rtl:pl-4 rtl:pr-10 h-10 rounded-md border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#D59B2B] focus:border-transparent text-sm"
                                 />
                             </div>
                             <Button

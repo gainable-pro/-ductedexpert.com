@@ -110,7 +110,7 @@ function LanguageSelector({ mobile = false }: { mobile?: boolean }) {
             {open && (
                 <>
                     <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
-                    <div className="absolute right-0 mt-2 w-52 bg-white rounded-xl shadow-xl border border-slate-100 py-1.5 z-50">
+                    <div className="absolute right-0 rtl:right-auto rtl:left-0 mt-2 w-52 max-w-[calc(100vw-2rem)] bg-white rounded-xl shadow-xl border border-slate-100 py-1.5 z-50">
                         <div className="px-3.5 py-1 text-[10px] uppercase font-bold text-slate-400 tracking-wider">
                             Language
                         </div>
@@ -197,11 +197,11 @@ export function Header() {
 
     return (
         <header className="sticky top-0 z-50 w-full bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/60 border-b border-slate-100">
-            <div className="container mx-auto flex py-0 items-center justify-between px-4">
+            <div className="container mx-auto flex py-0 items-center justify-between gap-2 px-3 sm:px-4">
                 {/* Logo */}
                 <Link
                     href={withLocalePath("/", locale)}
-                    className="relative h-16 w-52 md:h-20 md:w-64 block transition-all"
+                    className="relative h-14 w-40 sm:h-16 sm:w-52 md:h-20 md:w-64 shrink min-w-0 block transition-all"
                     aria-label="DuctedExpert.com - The Platform for HVAC Experts"
                 >
                     <Image
@@ -254,7 +254,7 @@ export function Header() {
                 </nav>
 
                 {/* Right Side: Language Switcher & Pro Portal */}
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
                     <LanguageSelector />
                     <div className="hidden md:block">
                         <LoginDropdown />
@@ -279,7 +279,7 @@ function MobileMenu() {
                     <Menu className="h-6 w-6" />
                 </button>
             </SheetTrigger>
-            <SheetContent side="right">
+            <SheetContent side={locale === "ar" ? "left" : "right"}>
                 <SheetTitle className="sr-only">Navigation</SheetTitle>
                 <SheetDescription className="sr-only">Main mobile menu</SheetDescription>
                 <nav className="flex flex-col space-y-4 mt-8">

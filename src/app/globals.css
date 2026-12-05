@@ -25,8 +25,14 @@
 
 /* Custom Base Styles */
 @layer base {
+  html,
   body {
-    @apply bg-background text-foreground antialiased overflow-x-hidden;
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
   }
 
   h1,
