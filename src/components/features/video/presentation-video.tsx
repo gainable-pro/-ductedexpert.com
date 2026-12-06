@@ -19,6 +19,24 @@ const VIDEO_BY_LOCALE: Record<Locale, string> = {
   ar: "/videos/ductedexpert-presentation-ar.mp4",
 };
 
+const SHORT_VIDEO_BY_LOCALE: Record<Locale, string> = {
+  en: "/videos/ductedexpert-short-en.mp4",
+  de: "/videos/ductedexpert-short-de.mp4",
+  es: "/videos/ductedexpert-short-es.mp4",
+  it: "/videos/ductedexpert-short-it.mp4",
+  fi: "/videos/ductedexpert-short-fi.mp4",
+  ar: "/videos/ductedexpert-short-ar.mp4",
+};
+
+const FORMAT_SWITCH_LABELS: Record<Locale, { short: string; full: string }> = {
+  en: { short: "⚡ 30s Acquisition Short", full: "🎬 1-Min Full Presentation" },
+  de: { short: "⚡ 30-Sek. Kurzvideo", full: "🎬 1-Min. Vollpräsentation" },
+  es: { short: "⚡ Vídeo corto (30s)", full: "🎬 Presentación completa (1 min)" },
+  it: { short: "⚡ Video breve (30s)", full: "🎬 Presentazione completa (1 min)" },
+  fi: { short: "⚡ 30 sek pikavideo", full: "🎬 1 min kokonaisesittely" },
+  ar: { short: "⚡ فيديو قصير (30 ثانية)", full: "🎬 العرض الكامل (دقيقة)" },
+};
+
 interface VideoMetadata {
   name: string;
   description: string;
@@ -70,7 +88,24 @@ const SOUND_LABELS: Record<Locale, { unmute: string; on: string }> = {
 export function PresentationVideo({ className = "", forceLocale }: PresentationVideoProps) {
   const { locale: contextLocale } = useLanguage();
   const activeLocale = forceLocale || contextLocale || 'en';
-  const videoSrc = VIDEO_BY_LOCALE[activeLocale] || VIDEO_BY_LOCALE.en;
+  const [videoFormat, setVideoFormat] = useState<"presentation" | "short">("presentation");
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("v") === "short") {
+        setVideoFormat("short");
+      } else if (params.get("v") === "presentation") {
+        setVideoFormat("presentation");
+      }
+    }
+  }, []);
+
+  const videoSrc =
+    videoFormat === "short"
+      ? SHORT_VIDEO_BY_LOCALE[activeLocale] || SHORT_VIDEO_BY_LOCALE.en
+      : VIDEO_BY_LOCALE[activeLocale] || VIDEO_BY_LOCALE.en;
+  const formatLabels = FORMAT_SWITCH_LABELS[activeLocale] || FORMAT_SWITCH_LABELS.en;
   const labels = SOUND_LABELS[activeLocale] || SOUND_LABELS.en;
   const meta = VIDEO_METADATA[activeLocale] || VIDEO_METADATA.en;
 
@@ -203,9 +238,34 @@ export function PresentationVideo({ className = "", forceLocale }: PresentationV
         dangerouslySetInnerHTML={{ __html: JSON.stringify(videoSchema) }}
       />
 
+      <div className="flex flex-wrap items-center justify-center gap-2 mb-4">
+        <button
+          type="button"
+          onClick={() => setVideoFormat("short")}
+          className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer border ${
+            videoFormat === "short"
+              ? "bg-[#D59B2B] text-white border-[#D59B2B] shadow-md"
+              : "bg-white text-[#1F2D3D] border-slate-300 hover:border-[#D59B2B]"
+          }`}
+        >
+          {formatLabels.short}
+        </button>
+        <button
+          type="button"
+          onClick={() => setVideoFormat("presentation")}
+          className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer border ${
+            videoFormat === "presentation"
+              ? "bg-[#1F2D3D] text-white border-[#1F2D3D] shadow-md"
+              : "bg-white text-[#1F2D3D] border-slate-300 hover:border-[#1F2D3D]"
+          }`}
+        >
+          {formatLabels.full}
+        </button>
+      </div>
+
       <div 
         onClick={handleContainerClick}
-        className={`relative aspect-video rounded-2xl overflow-hidden shadow-2xl bg-white border border-slate-200 group cursor-pointer ${className}`}
+        className={`relative ${videoFormat === "short" ? "max-w-sm mx-auto aspect-[9/16] max-h-[72vh] bg-black" : "aspect-video bg-white"} rounded-2xl overflow-hidden shadow-2xl border border-slate-200 group cursor-pointer ${className}`}
       >
         <video
           key={videoSrc}
