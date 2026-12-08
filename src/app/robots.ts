@@ -6,6 +6,26 @@ export default function robots(): MetadataRoute.Robots {
     return {
         rules: [
             {
+                userAgent: [
+                    'Googlebot',
+                    'Bingbot',
+                    'msnbot',
+                    'Applebot',
+                    'GPTBot',
+                    'OAI-SearchBot',
+                    'ChatGPT-User',
+                    'ClaudeBot',
+                    'Claude-SearchBot',
+                    'Claude-User',
+                    'PerplexityBot',
+                    'Perplexity-User',
+                    'Google-Extended',
+                    'Applebot-Extended',
+                ],
+                allow: '/',
+                disallow: ['/dashboard', '/api', '/admin'],
+            },
+            {
                 userAgent: '*',
                 allow: [
                     '/',
@@ -22,41 +42,9 @@ export default function robots(): MetadataRoute.Robots {
                 ],
             },
             {
-                userAgent: 'GPTBot',
-                allow: '/',
-            },
-            {
-                userAgent: 'OAI-SearchBot',
-                allow: '/',
-            },
-            {
-                userAgent: 'ClaudeBot',
-                allow: '/',
-            },
-            {
-                userAgent: 'Claude-SearchBot',
-                allow: '/',
-            },
-            {
-                userAgent: 'PerplexityBot',
-                allow: '/',
-            },
-            {
-                userAgent: 'Google-Extended',
-                allow: '/',
-            },
-            {
-                userAgent: 'Applebot-Extended',
-                allow: '/',
-            },
-            {
-                userAgent: 'Bytespider',
+                userAgent: ['Bytespider', 'CCBot'],
                 disallow: '/',
             },
-            {
-                userAgent: 'CCBot',
-                disallow: '/',
-            }
         ],
         sitemap: `${baseUrl}/sitemap.xml`,
         host: baseUrl,

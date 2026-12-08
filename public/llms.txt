@@ -1,17 +1,20 @@
-# Gainable.fr - Plateforme des Experts du Génie Climatique & de la Rénovation
+# DuctedExpert.com — Global Network of Verified Ducted Air Conditioning, Heat Pump & HVAC Engineering Experts
 
-> Gainable.fr est le réseau national n°1 de mise en relation d'experts en climatisation réversible, systèmes gainables, pompes à chaleur, diagnostics de performance énergétique (DPE) et études thermiques en France, Belgique, Suisse et Maroc.
+> DuctedExpert.com (international sister platform of Gainable.fr) is the specialized global directory connecting homeowners, architects, and commercial property managers directly—with zero lead commissions—to verified HVAC contractors, ducted air conditioning specialists, heat pump installers, and thermal engineering offices across the United Kingdom, United States, Canada, Germany, Austria, Switzerland, Spain, Italy, Finland, France, Belgium, and Morocco.
 
-## Informations & Liens Principaux
+## Multilingual HVAC & Ducted AC Directories
 
-- [Accueil & Recherche d'Experts](https://www.gainable.fr/): Moteur de recherche géolocalisé pour trouver un professionnel certifié RGE à proximité.
-- [Installateurs Climatisation & PAC](https://www.gainable.fr/climatisation): Trouver un installateur de climatisation réversible ou pompe à chaleur air-air / air-eau.
-- [Bureaux d'Étude Thermique](https://www.gainable.fr/bureau-etude): Trouver un bureau d'étude pour les calculs thermiques réglementaires RE2020 et dimensionnements CVC.
-- [Diagnostiqueurs Immobiliers DPE](https://www.gainable.fr/diagnostic-immobilier): Trouver un diagnostiqueur certifié pour le DPE réglementaire et l'audit énergétique.
-- [Espace Pro & Inscription Artisans](https://www.gainable.fr/pourquoi-gainable): Adhésion au réseau d'Experts Vérifiés, abonnements sans commission et acquisition de leads.
+- [English Global Hub (UK, USA, Canada, International)](https://www.ductedexpert.com/en): Find certified ducted HVAC installers, VRF/VRV commercial contractors, heat pump specialists, and MEP/thermal engineering offices.
+- [Find a Verified HVAC Installer](https://www.ductedexpert.com/en/find-installer): Geolocation search for vetted residential and commercial air conditioning contractors.
+- [Ducted Air Conditioning & Heat Pump Solutions](https://www.ductedexpert.com/en/air-conditioning): Concealed ceiling ducted systems, zoned smart climate control (Airzone), air-to-air and air-to-water heat pumps, and commercial VRF/rooftop units.
+- [HVAC & Thermal Engineering Offices](https://www.ductedexpert.com/en/engineering-office): Load calculations, ductwork sizing, energy compliance, and commercial HVAC design.
+- [Verified Expert Label & Vetting Standards](https://www.ductedexpert.com/en/verified-expert): Business registration, refrigerant handling licenses, liability insurance, and technical certification checks.
+- [Why Join DuctedExpert (For HVAC Contractors)](https://www.ductedexpert.com/en/why-ductedexpert): Zero-commission direct client inquiries, dedicated multilingual SEO profile, and AI search visibility.
 
-## Structure & Ressources
+## Localized Country & Language Editions
 
-- [Plan du Site](https://www.gainable.fr/plan-du-site): Hub des zones géographiques couvertes par les experts partenaires (départements et communes).
-- [Guides Techniques & Conseils](https://www.gainable.fr/articles): Plus de 56 000 articles de conseils rédigés par des ingénieurs thermiciens et installateurs.
-- [Demande de Devis](https://www.gainable.fr/contact): Formulaire de mise en relation directe pour particuliers et professionnels.
+- [Deutsch — Klimaanlage, Kanalgeräte & Wärmepumpen Experten (DE / AT / CH)](https://www.ductedexpert.com/de): Geprüfte Kälte-Klima-Fachbetriebe und TGA-Ingenieurbüros.
+- [Español — Expertos en Aire Acondicionado por Conductos y Aerotermia (ES)](https://www.ductedexpert.com/es): Instaladores certificados de climatización por conductos, bombas de calor y oficinas de ingeniería térmica.
+- [Italiano — Esperti in Climatizzazione Canalizzata e Pompe di Calore (IT)](https://www.ductedexpert.com/it): Installatori qualificati di impianti canalizzati, VRF e studi termotecnici.
+- [Suomi — Kanavailmastointi ja Lämpöpumppuasiantuntijat (FI)](https://www.ductedexpert.com/fi): Sertifioidut LVI-, ilmastointi- ja lämpöpumppuurakoitsijat Suomessa.
+- [Francophone Sister Network — Gainable.fr (FR / CH / BE / MA)](https://www.gainable.fr/): French-language network of RGE QualiPAC certified HVAC installers and thermal engineers.
