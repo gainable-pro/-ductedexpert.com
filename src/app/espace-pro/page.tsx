@@ -132,8 +132,8 @@ export default function EspaceProPage() {
                                         <span className="text-sm text-slate-500 font-normal">/ an HT</span>
                                     </div>
                                     <div className="mt-1">
-                                        <span className="text-[10px] font-black text-amber-900 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded-md uppercase tracking-wider">
-                                            🔥 Tarif privilège (-350 € de remise)
+                                        <span className="text-[10px] font-bold text-amber-900 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded uppercase tracking-wider">
+                                            Tarif privilège (-350 € de remise)
                                         </span>
                                     </div>
                                     <div className="text-xs text-slate-500 mt-2 font-medium">
@@ -141,8 +141,8 @@ export default function EspaceProPage() {
                                         Résiliation 1 mois avant la date d'anniversaire.
                                     </div>
                                 </div>
-                                <div className="text-sm font-bold text-white mb-4 bg-[#D59B2B] inline-block px-3 py-1 rounded-sm shadow-sm">
-                                    🟨 Expert Gainable certifié
+                                <div className="text-xs font-semibold text-white mb-4 bg-[#1F2D3D] border-l-2 border-[#D59B2B] inline-block px-3 py-1 rounded-r">
+                                    Expert Gainable certifié
                                 </div>
                                 <p className="text-slate-500 text-sm">
                                     L'offre de référence pour les installateurs clim/gainable. Visibilité maximale.
@@ -296,7 +296,7 @@ export default function EspaceProPage() {
                                     <Check className="w-5 h-5 text-[#D59B2B]" /> Des demandes mieux qualifiées
                                 </h3>
                                 <p className="text-slate-600 mb-2">Pour éviter les contacts curieux, le client renseigne la surface, le nombre de pièces, l’adresse, l’email, le numéro de téléphone.</p>
-                                <p className="font-medium text-[#1F2D3D] text-sm mt-2">👉 Objectif : réduire les demandes non sérieuses et fournir aux artisans des clients réellement motivés.</p>
+                                <p className="font-medium text-[#1F2D3D] text-sm mt-2">Objectif : réduire les demandes non sérieuses et fournir aux artisans des clients réellement motivés.</p>
                             </div>
 
                             {/* Feature 4: Professionnels valorisés */}

@@ -53,134 +53,137 @@ export default function CommercialLogin() {
 
     return (
         <div className="min-h-screen flex flex-col md:flex-row bg-white">
-            {/* Left Side: Visual & Marketing (60%) */}
-            <div className="hidden md:flex md:w-[60%] relative bg-slate-900 overflow-hidden">
+            {/* Left Side: Brand & Positioning (55%) */}
+            <div className="hidden md:flex md:w-[55%] relative bg-[#162230] overflow-hidden">
                 <div className="absolute inset-0 z-0">
-                    <img 
-                        src="https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&q=80&w=1600" 
-                        alt="Business Opportunity" 
-                        className="w-full h-full object-cover opacity-40 grayscale hover:grayscale-0 transition-all duration-1000"
+                    <img
+                        src="https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&q=80&w=1600"
+                        alt="DuctedExpert International Sales Network"
+                        className="w-full h-full object-cover opacity-25 grayscale"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-tr from-slate-900 via-slate-900/60 to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-tr from-[#162230] via-[#162230]/85 to-[#162230]/40" />
                 </div>
 
-                <div className="relative z-10 p-16 flex flex-col justify-between w-full">
+                <div className="relative z-10 p-14 lg:p-16 flex flex-col justify-between w-full">
                     <div>
-                        <Link href="/" className="flex items-center gap-2 text-white font-black text-2xl tracking-tighter mb-12">
+                        <Link href="/" className="inline-flex items-center gap-2 text-white font-bold text-xl tracking-tight mb-14">
                             <span className="text-[#D59B2B]">DUCTED</span>EXPERT.COM
+                            <span className="text-[11px] font-semibold uppercase tracking-widest text-slate-400 border-l border-white/15 pl-2.5 ml-1">
+                                Sales CRM
+                            </span>
                         </Link>
-                        
-                        <div className="max-w-xl">
-                            <h2 className="text-5xl lg:text-7xl font-black text-white mb-8 tracking-tighter leading-tight">
-                                Your Freedom, <br />
-                                <span className="text-[#D59B2B]">Your Success.</span>
-                            </h2>
-                            <p className="text-xl text-slate-300 mb-10 leading-relaxed">
-                                Join the international network of independent sales consultants and build a high-growth HVAC SaaS business.
-                            </p>
 
-                            <div className="grid grid-cols-2 gap-8">
-                                <div className="space-y-2">
-                                    <div className="w-10 h-10 bg-[#D59B2B]/20 rounded-xl flex items-center justify-center">
-                                        <TrendingUp className="text-[#D59B2B] w-6 h-6" />
-                                    </div>
-                                    <h4 className="font-bold text-white uppercase text-xs tracking-widest">Uncapped Revenue</h4>
-                                    <p className="text-slate-400 text-sm">Earn recurring high commissions based on your deals.</p>
+                        <div className="max-w-lg border-l-2 border-[#D59B2B] pl-6">
+                            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#D59B2B] mb-3">
+                                International HVAC Consultant Network
+                            </p>
+                            <h2 className="text-4xl lg:text-5xl font-bold text-white mb-6 tracking-tight leading-[1.12]">
+                                Grow your portfolio with full autonomy.
+                            </h2>
+                            <p className="text-base text-slate-300 leading-relaxed">
+                                Join the international network of independent HVAC consultants and manage prospects, product demos, and recurring commissions from one workspace.
+                            </p>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-6 mt-12 pt-8 border-t border-white/10 max-w-lg">
+                            <div className="space-y-1.5">
+                                <div className="flex items-center gap-2 text-[#D59B2B]">
+                                    <TrendingUp className="w-4 h-4" />
+                                    <h4 className="font-semibold text-white text-sm">Uncapped revenue</h4>
                                 </div>
-                                <div className="space-y-2">
-                                    <div className="w-10 h-10 bg-[#D59B2B]/20 rounded-xl flex items-center justify-center">
-                                        <Heart className="text-[#D59B2B] w-6 h-6" />
-                                    </div>
-                                    <h4 className="font-bold text-white uppercase text-xs tracking-widest">Total Autonomy</h4>
-                                    <p className="text-slate-400 text-sm">No micromanagement. You own your time and client portfolio.</p>
+                                <p className="text-slate-400 text-xs leading-relaxed">
+                                    Transparent recurring commissions tied directly to your performance.
+                                </p>
+                            </div>
+                            <div className="space-y-1.5">
+                                <div className="flex items-center gap-2 text-[#D59B2B]">
+                                    <ShieldCheck className="w-4 h-4" />
+                                    <h4 className="font-semibold text-white text-sm">Full autonomy</h4>
                                 </div>
+                                <p className="text-slate-400 text-xs leading-relaxed">
+                                    Dedicated CRM, field playbook, and live pipeline tracking.
+                                </p>
                             </div>
                         </div>
                     </div>
 
-                    <div className="flex items-center gap-6">
-                        <div className="flex -space-x-3">
-                            {[1, 2, 3, 4].map(i => (
-                                <div key={i} className="w-10 h-10 rounded-full border-2 border-slate-900 bg-slate-800 flex items-center justify-center overflow-hidden">
-                                    <img src={`https://i.pravatar.cc/100?img=${i+10}`} alt="Consultant" />
-                                </div>
-                            ))}
-                        </div>
-                        <p className="text-sm text-slate-400 font-medium">
-                            Already over <span className="text-white font-bold">25 consultants</span> operating internationally.
-                        </p>
-                    </div>
+                    <p className="text-xs text-slate-400">
+                        International consultant portal — reserved for authorized DuctedExpert partners.
+                    </p>
                 </div>
             </div>
 
-            {/* Right Side: Login Form (40%) */}
-            <div className="flex-1 flex flex-col justify-center px-8 lg:px-16 py-12 bg-white relative">
+            {/* Right Side: Login Form (45%) */}
+            <div className="flex-1 flex flex-col justify-center px-6 sm:px-10 lg:px-16 py-12 bg-white relative">
                 {/* Mobile Header */}
-                <div className="md:hidden mb-12">
-                    <Link href="/" className="text-2xl font-black tracking-tighter">
+                <div className="md:hidden mb-10">
+                    <Link href="/" className="text-xl font-bold tracking-tight text-[#1F2D3D]">
                         <span className="text-[#D59B2B]">DUCTED</span>EXPERT.COM
                     </Link>
                 </div>
 
-                <div className="max-w-md w-full mx-auto">
-                    <div className="mb-10">
-                        <h1 className="text-3xl font-black text-slate-900 mb-2 tracking-tight">Sales CRM Portal</h1>
-                        <p className="text-slate-500 font-medium">Sign in to manage your prospects and client pipeline.</p>
+                <div className="max-w-sm w-full mx-auto">
+                    <div className="mb-8">
+                        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#D59B2B] mb-1.5">
+                            CRM Sign In
+                        </p>
+                        <h1 className="text-2xl font-bold text-[#1F2D3D] tracking-tight">Sales CRM Portal</h1>
+                        <p className="text-sm text-slate-500 mt-1">Sign in to manage your prospects and client pipeline.</p>
                     </div>
 
                     {error && (
-                        <div className="bg-red-50 text-red-600 p-4 rounded-2xl mb-8 text-sm font-bold border border-red-100 flex items-center gap-3">
-                            <div className="w-2 h-2 bg-red-600 rounded-full animate-pulse" />
+                        <div className="bg-red-50 text-red-700 px-4 py-3 rounded-lg mb-6 text-sm font-medium border border-red-200 flex items-center gap-2.5">
+                            <span className="w-2 h-2 bg-red-600 rounded-full shrink-0" />
                             {error}
                         </div>
                     )}
 
-                    <form onSubmit={handleLogin} className="space-y-6">
-                        <div className="space-y-2">
-                            <label className="text-sm font-black text-slate-900 uppercase tracking-widest">Business Email</label>
+                    <form onSubmit={handleLogin} className="space-y-5">
+                        <div className="space-y-1.5">
+                            <label className="text-xs font-semibold text-slate-700 uppercase tracking-wider">Business Email</label>
                             <div className="relative group">
-                                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                                    <User className="h-5 w-5 text-slate-300 group-focus-within:text-[#D59B2B] transition-colors" />
+                                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                                    <User className="h-4 w-4 text-slate-400 group-focus-within:text-[#D59B2B] transition-colors" />
                                 </div>
                                 <input
                                     type="email"
                                     required
                                     value={email}
                                     onChange={(e) => setEmail(e.target.value)}
-                                    className="block w-full pl-12 pr-4 py-4 bg-slate-50 border-2 border-transparent rounded-2xl focus:bg-white focus:border-[#D59B2B] outline-none transition-all text-slate-900 font-medium"
+                                    className="block w-full pl-10 pr-4 py-3 bg-white border border-slate-300 rounded-lg focus:border-[#D59B2B] focus:ring-2 focus:ring-[#D59B2B]/15 outline-none transition-all text-sm text-slate-900"
                                     placeholder="john.doe@ductedexpert.com"
                                 />
                             </div>
                         </div>
 
-                        <div className="space-y-2">
-                            <label className="text-sm font-black text-slate-900 uppercase tracking-widest">Password</label>
+                        <div className="space-y-1.5">
+                            <label className="text-xs font-semibold text-slate-700 uppercase tracking-wider">Password</label>
                             <div className="relative group">
-                                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                                    <Lock className="h-5 w-5 text-slate-300 group-focus-within:text-[#D59B2B] transition-colors" />
+                                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                                    <Lock className="h-4 w-4 text-slate-400 group-focus-within:text-[#D59B2B] transition-colors" />
                                 </div>
                                 <input
                                     type="password"
                                     required
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
-                                    className="block w-full pl-12 pr-4 py-4 bg-slate-50 border-2 border-transparent rounded-2xl focus:bg-white focus:border-[#D59B2B] outline-none transition-all text-slate-900 font-medium"
+                                    className="block w-full pl-10 pr-4 py-3 bg-white border border-slate-300 rounded-lg focus:border-[#D59B2B] focus:ring-2 focus:ring-[#D59B2B]/15 outline-none transition-all text-sm text-slate-900"
                                     placeholder="••••••••"
                                 />
                             </div>
                         </div>
 
-                        <div className="flex items-center justify-between">
-                            <label className="flex items-center gap-2 cursor-pointer group">
+                        <div className="flex items-center justify-between pt-1">
+                            <label className="flex items-center gap-2 cursor-pointer">
                                 <input
                                     type="checkbox"
                                     checked={rememberMe}
                                     onChange={(e) => setRememberMe(e.target.checked)}
-                                    className="h-5 w-5 rounded-lg border-2 border-slate-200 text-[#D59B2B] focus:ring-0 transition-all"
+                                    className="h-4 w-4 rounded border-slate-300 text-[#D59B2B] focus:ring-[#D59B2B]/20"
                                 />
-                                <span className="text-sm font-bold text-slate-600 group-hover:text-slate-900 transition-colors">Remember me</span>
+                                <span className="text-sm text-slate-600">Remember me</span>
                             </label>
-                            <Link href="/contact" className="text-sm font-bold text-[#D59B2B] hover:underline">
+                            <Link href="/contact" className="text-sm font-medium text-[#D59B2B] hover:underline">
                                 Forgot password?
                             </Link>
                         </div>
@@ -188,25 +191,22 @@ export default function CommercialLogin() {
                         <button
                             type="submit"
                             disabled={loading}
-                            className="w-full flex justify-center items-center gap-3 py-5 px-6 rounded-2xl shadow-2xl text-lg font-black text-white bg-[#1F2D3D] hover:bg-slate-800 active:scale-[0.98] transition-all disabled:opacity-50"
+                            className="w-full flex justify-center items-center gap-2 py-3 px-5 rounded-lg shadow-xs text-sm font-semibold text-white bg-[#1F2D3D] hover:bg-[#162230] transition-colors disabled:opacity-50 cursor-pointer"
                         >
-                            {loading ? <Loader2 className="h-6 w-6 animate-spin" /> : <ArrowRight className="h-6 w-6" />}
-                            {loading ? "SIGNING IN..." : "SIGN IN"}
+                            {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />}
+                            {loading ? "Signing in..." : "Sign in"}
                         </button>
                     </form>
 
-                    <div className="mt-12 pt-8 border-t border-slate-100">
-                        <p className="text-center text-slate-500 font-medium">
+                    <div className="mt-8 pt-6 border-t border-slate-200/80 text-center space-y-4">
+                        <p className="text-sm text-slate-500">
                             Not a consultant yet?{" "}
-                            <Link href="/carrieres" className="text-[#D59B2B] font-black hover:underline ml-1">
-                                Join the team &rarr;
+                            <Link href="/carrieres" className="text-[#D59B2B] font-semibold hover:underline">
+                                Join the team
                             </Link>
                         </p>
-                    </div>
-
-                    <div className="mt-12 text-center">
-                        <Link href="/" className="text-slate-400 hover:text-slate-900 transition-colors inline-flex items-center gap-2 text-sm font-bold">
-                            <ChevronLeft className="w-4 h-4" /> Back to public website
+                        <Link href="/" className="text-slate-400 hover:text-[#1F2D3D] transition-colors inline-flex items-center gap-1.5 text-xs font-medium">
+                            <ChevronLeft className="w-3.5 h-3.5" /> Back to public website
                         </Link>
                     </div>
                 </div>
