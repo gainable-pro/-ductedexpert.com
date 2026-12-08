@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Montserrat } from "next/font/google";
+import { Plus_Jakarta_Sans, Inter } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
@@ -11,10 +11,16 @@ import { LanguageProvider } from "@/components/layout/language-provider";
 import { getServerLocale } from "@/lib/server-locale";
 import { getAlternatesUrls, getDictionary, LOCALE_LABELS } from "@/lib/i18n";
 
-const montserrat = Montserrat({
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  variable: "--font-display",
+  weight: ["500", "600", "700", "800"],
+});
+
+const inter = Inter({
   subsets: ["latin"],
   variable: "--font-montserrat",
-  weight: ["100", "200", "300", "400", "500", "600", "700", "800", "900"],
+  weight: ["400", "500", "600", "700"],
 });
 
 export const viewport = {
@@ -92,7 +98,7 @@ export default async function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
         <OrganizationJsonLd />
       </head>
-      <body className={`${montserrat.variable} font-sans`}>
+      <body className={`${inter.variable} ${plusJakarta.variable} font-sans`}>
         <LanguageProvider initialLocale={locale}>
           <Header />
           <main className="min-h-screen">

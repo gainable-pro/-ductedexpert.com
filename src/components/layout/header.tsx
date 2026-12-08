@@ -196,12 +196,12 @@ export function Header() {
     }
 
     return (
-        <header className="sticky top-0 z-50 w-full bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/60 border-b border-slate-100">
-            <div className="container mx-auto flex py-0 items-center justify-between gap-2 px-3 sm:px-4">
+        <header className="sticky top-0 z-50 w-full bg-white border-b border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+            <div className="container mx-auto flex h-16 md:h-20 items-center justify-between gap-4 px-3 sm:px-4">
                 {/* Logo */}
                 <Link
                     href={withLocalePath("/", locale)}
-                    className="relative h-14 w-40 sm:h-16 sm:w-52 md:h-20 md:w-64 shrink min-w-0 block transition-all"
+                    className="relative h-12 w-40 sm:h-14 sm:w-48 md:h-16 md:w-56 shrink-0 block transition-opacity hover:opacity-90"
                     aria-label="DuctedExpert.com - The Platform for HVAC Experts"
                 >
                     <Image
@@ -214,40 +214,40 @@ export function Header() {
                 </Link>
 
                 {/* Desktop Nav: Experts, Air Conditioning, Engineering Office, Verified Expert, Why Us */}
-                <nav className="hidden lg:flex items-center gap-6 text-base font-medium text-slate-700">
+                <nav className="hidden lg:flex items-center gap-6">
                     <Link
                         href={getLocalizedUrl('home', locale)}
-                        className="text-sm font-semibold text-slate-700 hover:text-[#D59B2B] transition-colors"
+                        className="text-[13.5px] font-medium text-slate-600 hover:text-[#1F2D3D] transition-colors"
                     >
                         {t.nav.experts}
                     </Link>
                     <Link
                         href={getLocalizedUrl('airConditioning', locale)}
-                        className="text-sm font-semibold text-slate-700 hover:text-[#D59B2B] transition-colors"
+                        className="text-[13.5px] font-medium text-slate-600 hover:text-[#1F2D3D] transition-colors"
                     >
                         {t.nav.climatisation}
                     </Link>
                     <Link
                         href={getLocalizedUrl('engineeringOffice', locale)}
-                        className="text-sm font-semibold text-slate-700 hover:text-[#D59B2B] transition-colors"
+                        className="text-[13.5px] font-medium text-slate-600 hover:text-[#1F2D3D] transition-colors"
                     >
                         {t.nav.bureauEtude}
                     </Link>
                     <Link
                         href={getLocalizedUrl('verifiedExpert', locale)}
-                        className="text-sm font-medium text-slate-600 hover:text-[#D59B2B] transition-colors"
+                        className="text-[13.5px] font-medium text-slate-600 hover:text-[#1F2D3D] transition-colors"
                     >
                         {t.nav.verifiedExpert}
                     </Link>
                     <Link
                         href={getLocalizedUrl('whyDuctedExpert', locale)}
-                        className="text-sm font-medium text-slate-600 hover:text-[#D59B2B] transition-colors"
+                        className="text-[13.5px] font-medium text-slate-600 hover:text-[#D59B2B] transition-colors"
                     >
                         {t.nav.whyUs}
                     </Link>
                     <Link
                         href={getLocalizedUrl('contact', locale)}
-                        className="text-sm font-medium text-slate-600 hover:text-[#D59B2B] transition-colors"
+                        className="text-[13.5px] font-medium text-slate-600 hover:text-[#D59B2B] transition-colors"
                     >
                         {t.nav.contact}
                     </Link>

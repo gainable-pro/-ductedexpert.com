@@ -1,7 +1,8 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: var(--font-montserrat), "Inter", sans-serif;
+  --font-sans: var(--font-montserrat), "Inter", system-ui, sans-serif;
+  --font-display: var(--font-display), var(--font-montserrat), system-ui, sans-serif;
   --font-cairo: "Cairo", sans-serif;
   --font-tajawal: "Tajawal", sans-serif;
 
@@ -41,6 +42,7 @@
   h4,
   h5,
   h6 {
+    font-family: var(--font-display);
     @apply font-bold tracking-tight text-primary-dark;
   }
 }

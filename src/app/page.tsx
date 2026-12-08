@@ -5,6 +5,8 @@ import { getExperts } from '@/lib/experts';
 import { JsonLd, ItemListJsonLd } from '@/components/seo/JsonLd';
 import { getServerLocale } from '@/lib/server-locale';
 import { getAlternatesUrls, getDictionary } from '@/lib/i18n';
+import { ShieldCheck, Award, Globe2 } from 'lucide-react';
+import { HomeFaqAccordion } from '@/components/features/home-faq-accordion';
 
 export const dynamic = 'force-dynamic';
 
@@ -103,65 +105,71 @@ export default async function SearchPage({
             <SearchPageClient initialExperts={initialExperts} initialView={initialView} />
 
             {/* BLOC GEO / AEO (International Search & AI Overview Optimization) */}
-            <section className="bg-[#1F2D3D] text-white py-12 border-b border-slate-800">
-                <div className="container mx-auto px-4 max-w-4xl">
-                    <div className="bg-slate-800/80 rounded-2xl p-6 md:p-8 border border-slate-700 shadow-xl">
-                        <div className="flex items-center gap-3 mb-4 text-[#D59B2B]">
-                            <span className="bg-[#D59B2B]/20 text-[#D59B2B] text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full border border-[#D59B2B]/30">
-                                {dict.home.geoBadge}
-                            </span>
-                        </div>
-                        <h2 className="text-2xl md:text-3xl font-bold mb-4 text-white">
+            <section className="bg-[#162230] text-white py-14 md:py-16 border-y border-slate-800/80">
+                <div className="container mx-auto px-4 max-w-5xl">
+                    <div className="border-l-2 rtl:border-l-0 rtl:border-r-2 border-[#D59B2B] pl-5 md:pl-7 rtl:pl-0 rtl:pr-5 md:rtl:pr-7 mb-10">
+                        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#D59B2B] mb-2">
+                            {dict.home.geoBadge}
+                        </p>
+                        <h2 className="text-2xl md:text-3xl font-bold mb-4 text-white leading-snug">
                             {dict.home.geoTitle}
                         </h2>
-                        <p className="text-slate-200 text-base md:text-lg leading-relaxed mb-6">
+                        <p className="text-slate-300 text-sm md:text-base leading-relaxed max-w-3xl">
                             {dict.home.geoText}
                         </p>
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-slate-700/80 text-sm text-slate-300">
-                            <div className="flex items-center gap-2">
-                                <span className="text-[#D59B2B] font-bold">✓</span>
-                                <span>{dict.home.geoCheck1}</span>
-                            </div>
-                            <div className="flex items-center gap-2">
-                                <span className="text-[#D59B2B] font-bold">✓</span>
-                                <span>{dict.home.geoCheck2}</span>
-                            </div>
-                            <div className="flex items-center gap-2">
-                                <span className="text-[#D59B2B] font-bold">✓</span>
-                                <span>{dict.home.geoCheck3}</span>
-                            </div>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-8 border-t border-white/10">
+                        <div className="flex items-start gap-3.5">
+                            <ShieldCheck className="w-5 h-5 text-[#D59B2B] shrink-0 mt-0.5" />
+                            <span className="text-sm font-medium text-slate-200">{dict.home.geoCheck1}</span>
+                        </div>
+                        <div className="flex items-start gap-3.5">
+                            <Award className="w-5 h-5 text-[#D59B2B] shrink-0 mt-0.5" />
+                            <span className="text-sm font-medium text-slate-200">{dict.home.geoCheck2}</span>
+                        </div>
+                        <div className="flex items-start gap-3.5">
+                            <Globe2 className="w-5 h-5 text-[#D59B2B] shrink-0 mt-0.5" />
+                            <span className="text-sm font-medium text-slate-200">{dict.home.geoCheck3}</span>
                         </div>
                     </div>
                 </div>
             </section>
 
             {/* International SEO Content Section */}
-            <section className="bg-white py-16 border-t border-slate-100">
-                <div className="container mx-auto px-4 max-w-4xl text-center">
-                    <h1 className="text-3xl md:text-4xl font-bold text-[#1F2D3D] mb-8">
-                        {dict.home.seoMainTitle}
-                    </h1>
+            <section className="bg-white py-16 md:py-20 border-b border-slate-100">
+                <div className="container mx-auto px-4 max-w-5xl">
+                    <div className="max-w-3xl mx-auto text-center mb-12">
+                        <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-[#1F2D3D] leading-tight">
+                            {dict.home.seoMainTitle}
+                        </h1>
+                    </div>
 
-                    <div className="grid md:grid-cols-2 gap-8 text-left mb-12">
-                        <div>
-                            <h2 className="text-xl font-bold text-[#D59B2B] mb-3">{dict.home.seoBlock1Title}</h2>
-                            <p className="text-slate-600 mb-6">
+                    <div className="grid md:grid-cols-2 gap-x-12 gap-y-10">
+                        <div className="border-t border-slate-200 pt-5">
+                            <span className="text-xs font-bold tracking-widest text-[#D59B2B] uppercase">01</span>
+                            <h2 className="text-lg font-bold text-[#1F2D3D] mt-1.5 mb-2.5">{dict.home.seoBlock1Title}</h2>
+                            <p className="text-slate-600 text-sm md:text-[15px] leading-relaxed">
                                 {dict.home.seoBlock1Text}
                             </p>
-
-                            <h2 className="text-xl font-bold text-[#D59B2B] mb-3">{dict.home.seoBlock2Title}</h2>
-                            <p className="text-slate-600">
+                        </div>
+                        <div className="border-t border-slate-200 pt-5">
+                            <span className="text-xs font-bold tracking-widest text-[#D59B2B] uppercase">02</span>
+                            <h2 className="text-lg font-bold text-[#1F2D3D] mt-1.5 mb-2.5">{dict.home.seoBlock2Title}</h2>
+                            <p className="text-slate-600 text-sm md:text-[15px] leading-relaxed">
                                 {dict.home.seoBlock2Text}
                             </p>
                         </div>
-                        <div>
-                            <h2 className="text-xl font-bold text-[#D59B2B] mb-3">{dict.home.seoBlock3Title}</h2>
-                            <p className="text-slate-600 mb-6">
+                        <div className="border-t border-slate-200 pt-5">
+                            <span className="text-xs font-bold tracking-widest text-[#D59B2B] uppercase">03</span>
+                            <h2 className="text-lg font-bold text-[#1F2D3D] mt-1.5 mb-2.5">{dict.home.seoBlock3Title}</h2>
+                            <p className="text-slate-600 text-sm md:text-[15px] leading-relaxed">
                                 {dict.home.seoBlock3Text}
                             </p>
-
-                            <h2 className="text-xl font-bold text-[#D59B2B] mb-3">{dict.home.seoBlock4Title}</h2>
-                            <p className="text-slate-600">
+                        </div>
+                        <div className="border-t border-slate-200 pt-5">
+                            <span className="text-xs font-bold tracking-widest text-[#D59B2B] uppercase">04</span>
+                            <h2 className="text-lg font-bold text-[#1F2D3D] mt-1.5 mb-2.5">{dict.home.seoBlock4Title}</h2>
+                            <p className="text-slate-600 text-sm md:text-[15px] leading-relaxed">
                                 {dict.home.seoBlock4Text}
                             </p>
                         </div>
@@ -170,23 +178,12 @@ export default async function SearchPage({
             </section>
 
             {/* FAQ Section */}
-            <section className="py-16 bg-slate-50 border-t border-slate-100">
+            <section className="py-16 md:py-20 bg-white">
                 <div className="container mx-auto px-4 max-w-4xl">
                     <h2 className="text-2xl md:text-3xl font-bold text-[#1F2D3D] text-center mb-10">
                         {dict.home.faqTitle}
                     </h2>
-                    <div className="space-y-6">
-                        {faqItems.map((item, idx) => (
-                            <div key={idx} className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
-                                <h3 className="text-lg font-semibold text-[#1F2D3D] mb-2 flex items-center gap-2">
-                                    <span className="text-[#D59B2B] font-bold">Q.</span> {item.question}
-                                </h3>
-                                <p className="text-slate-600 leading-relaxed text-sm md:text-base">
-                                    {item.answer}
-                                </p>
-                            </div>
-                        ))}
-                    </div>
+                    <HomeFaqAccordion items={faqItems} />
                 </div>
             </section>
         </div>

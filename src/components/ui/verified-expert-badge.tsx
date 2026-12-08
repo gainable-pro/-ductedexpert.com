@@ -66,7 +66,7 @@ export function VerifiedExpertBadge({ size = "md", className = "" }: VerifiedExp
                 viewBox="0 0 460 155"
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"
-                className="w-full h-auto overflow-visible"
+                className="w-full h-auto overflow-visible transition-transform duration-300 group-hover:scale-[1.03]"
                 style={{ direction: "ltr" }}
                 role="img"
                 aria-label={`${txt.line1} ${txt.line2} ${txt.line3}`}
@@ -79,38 +79,8 @@ export function VerifiedExpertBadge({ size = "md", className = "" }: VerifiedExp
                     </linearGradient>
 
                     <filter id="goldGlow" x="-20%" y="-20%" width="140%" height="140%">
-                        <feDropShadow dx="0" dy="1" stdDeviation="2" floodColor="#F59E0B" floodOpacity="0.35" />
+                        <feDropShadow dx="0" dy="1" stdDeviation="1.5" floodColor="#D59B2B" floodOpacity="0.25" />
                     </filter>
-
-                    <style>{`
-                        @keyframes textHeartbeat {
-                            0%, 100% {
-                                transform: scale(1);
-                                filter: drop-shadow(0 0 0 rgba(213, 155, 43, 0));
-                            }
-                            14% {
-                                transform: scale(1.045);
-                                filter: drop-shadow(0 2px 8px rgba(213, 155, 43, 0.45));
-                            }
-                            28% {
-                                transform: scale(1.015);
-                                filter: drop-shadow(0 0 0 rgba(213, 155, 43, 0));
-                            }
-                            42% {
-                                transform: scale(1.035);
-                                filter: drop-shadow(0 2px 6px rgba(213, 155, 43, 0.35));
-                            }
-                            56% {
-                                transform: scale(1);
-                                filter: drop-shadow(0 0 0 rgba(213, 155, 43, 0));
-                            }
-                        }
-                        .ducted-text-heartbeat {
-                            transform-box: fill-box;
-                            transform-origin: center center;
-                            animation: textHeartbeat 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-                        }
-                    `}</style>
                 </defs>
 
                 {/* ================= OFFICIAL DUCTEDEXPERT "D" EMBLEM (LEFT) ================= */}
@@ -126,8 +96,8 @@ export function VerifiedExpertBadge({ size = "md", className = "" }: VerifiedExp
                     />
                 </g>
 
-                {/* ================= ANIMATED TEXT & CHECKMARK ================= */}
-                <g className="ducted-text-heartbeat">
+                {/* ================= TEXT & CHECKMARK ================= */}
+                <g>
                     <text
                         x="142"
                         y="61"
