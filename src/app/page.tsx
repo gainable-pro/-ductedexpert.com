@@ -93,11 +93,18 @@ export default async function SearchPage({
             <ItemListJsonLd
                 name={dict.home.nearbyExperts}
                 description={dict.home.metaDesc}
-                items={initialExperts.map(expert => ({
+                locale={locale}
+                items={initialExperts.slice(0, 20).map(expert => ({
                     name: expert.name,
                     slug: expert.slug,
                     city: expert.city,
+                    postalCode: (expert as any).postalCode,
+                    streetAddress: (expert as any).streetAddress,
                     country: expert.country || 'FR',
+                    image: expert.coverPhoto || expert.logoUrl,
+                    telephone: expert.telephone,
+                    lat: expert.lat,
+                    lng: expert.lng,
                     expertTypes: expert.expertTypes,
                     isLabeled: expert.isLabeled
                 }))}

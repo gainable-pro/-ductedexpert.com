@@ -5,7 +5,8 @@ import { CITIES_100 } from "@/data/cities-100";
 import { CITIES_EXTENDED } from "@/data/cities-extended";
 import { slugify } from '@/lib/utils';
 import { prisma, withDbRetry } from '@/lib/prisma';
-import { ItemListJsonLd } from '@/components/seo/JsonLd';
+import { ItemListJsonLd, JsonLd } from '@/components/seo/JsonLd';
+import { getServerLocale } from '@/lib/server-locale';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,6 +19,7 @@ export const metadata: Metadata = {
 };
 
 export default async function DirectoryPage() {
+    const locale = await getServerLocale();
     const ALL_CITIES = [...CITIES_100, ...CITIES_EXTENDED];
     
     // Group cities by region
@@ -34,14 +36,26 @@ export default async function DirectoryPage() {
     try {
         activeExperts = await withDbRetry(() =>
             prisma.expert.findMany({
-                where: { status: 'active' },
+                where: {
+                    status: 'active',
+                    slug: { notIn: ['gainable-fr', 'redaction-gainable', 'bureau-etude-gainable'] },
+                },
+                orderBy: [{ is_labeled: 'desc' }, { created_at: 'desc' }],
                 take: 12,
                 select: {
                     slug: true,
                     nom_entreprise: true,
                     ville: true,
+                    code_postal: true,
+                    adresse: true,
+                    pays: true,
+                    telephone: true,
+                    lat: true,
+                    lng: true,
+                    logo_url: true,
                     expert_type: true,
-                    is_labeled: true
+                    is_labeled: true,
+                    photos: { take: 1, select: { photo_url: true } },
                 }
             })
         );
@@ -49,15 +63,34 @@ export default async function DirectoryPage() {
         activeExperts = [];
     }
 
+    const breadcrumbSchema = {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `https://www.ductedexpert.com/${locale}` },
+            { '@type': 'ListItem', position: 2, name: 'HVAC & Ducted Installers Directory', item: `https://www.ductedexpert.com/${locale}/find-installer` },
+        ],
+    };
+
     return (
         <div className="bg-slate-50 min-h-screen pb-20">
+            <JsonLd data={breadcrumbSchema} />
             <ItemListJsonLd
-                name="Annuaire Installateurs Climatisation Gainable RGE"
-                description="Liste des installateurs certifiés et qualifiés CVC répertoriés sur DuctedExpert.com"
+                name="Verified Ducted Air Conditioning & Heat Pump Installers Directory"
+                description="Official directory of vetted and certified HVAC contractors, heat pump installers, and thermal engineering offices on DuctedExpert.com"
+                locale={locale}
                 items={activeExperts.map(e => ({
                     name: e.nom_entreprise,
                     slug: e.slug,
                     city: e.ville,
+                    postalCode: e.code_postal,
+                    streetAddress: e.adresse,
+                    country: e.pays,
+                    image: e.photos?.[0]?.photo_url || e.logo_url || undefined,
+                    telephone: e.telephone,
+                    lat: e.lat,
+                    lng: e.lng,
+                    expertTypes: [e.expert_type],
                     isLabeled: e.is_labeled
                 }))}
             />

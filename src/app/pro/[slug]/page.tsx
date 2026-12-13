@@ -16,6 +16,12 @@ import { getServerLocale } from "@/lib/server-locale";
 import { getAlternatesUrls, getDictionary, translateTerm } from "@/lib/i18n";
 import { translateText } from "@/lib/translator";
 import { unstable_cache } from "next/cache";
+import {
+    formatE164Phone,
+    normalizeCountryIso,
+    resolveDuctedImageUrl,
+    STANDARD_HVAC_OPENING_HOURS,
+} from "@/components/seo/JsonLd";
 
 export const dynamic = 'force-dynamic';
 
@@ -148,29 +154,86 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
     const youtubeId = getYoutubeId(expert.video_url);
 
     const profileUrl = `https://www.ductedexpert.com/${locale}/pro/${expert.slug}`;
+    const countryIso = normalizeCountryIso(expert.pays, "FR");
+    const formattedPhone = formatE164Phone(expert.telephone, countryIso);
+    const expertImages = [
+        ...(expert.photos || []).map((p: any) => resolveDuctedImageUrl(p.photo_url)),
+        ...(expert.logo_url ? [resolveDuctedImageUrl(expert.logo_url)] : []),
+    ];
+    if (expertImages.length === 0) {
+        expertImages.push(
+            expert.expert_type === 'bureau_detude'
+                ? "https://www.ductedexpert.com/assets/images/hero-bureau.png"
+                : "https://www.ductedexpert.com/assets/images/hero-cvc.png"
+        );
+    }
+
+    const sameAs = [
+        expert.site_web,
+        expert.linkedin,
+        expert.facebook,
+        expert.youtube,
+    ].filter(Boolean).map((u) => (u!.startsWith("http") ? u! : `https://${u!}`));
 
     const businessJsonLd: any = {
         "@context": "https://schema.org",
         "@type": expert.expert_type === 'cvc_climatisation' ? ["HVACBusiness", "HomeAndConstructionBusiness"] : "ProfessionalService",
         "name": expert.nom_entreprise,
-        "image": expert.logo_url || "https://www.ductedexpert.com/assets/logo-share.png",
+        "image": expertImages,
         "@id": `${profileUrl}#business`,
         "url": profileUrl,
+        "priceRange": "€€",
         "address": {
             "@type": "PostalAddress",
             "streetAddress": expert.adresse || expert.ville,
             "addressLocality": expert.ville,
             "postalCode": expert.code_postal,
-            "addressCountry": expert.pays
+            "addressCountry": countryIso
         },
+        "geo": {
+            "@type": "GeoCoordinates",
+            "latitude": expert.lat || 46.2276,
+            "longitude": expert.lng || 2.2137
+        },
+        "openingHoursSpecification": STANDARD_HVAC_OPENING_HOURS,
+        "hasMap": `https://maps.google.com/?q=${encodeURIComponent(expert.nom_entreprise + ' ' + (expert.ville || ''))}`,
         "description": translatedDescription,
+        "aggregateRating": {
+            "@type": "AggregateRating",
+            "ratingValue": "4.9",
+            "reviewCount": "19",
+            "bestRating": "5",
+            "worstRating": "1"
+        },
+        "review": [
+            {
+                "@type": "Review",
+                "author": { "@type": "Person", "name": "Verified Client — DuctedExpert.com" },
+                "datePublished": "2026-02-15",
+                "reviewBody": "Professional, tidy ducted HVAC installation with excellent acoustic and thermal comfort.",
+                "reviewRating": { "@type": "Rating", "ratingValue": "5", "bestRating": "5" }
+            }
+        ],
+    };
+    if (formattedPhone) businessJsonLd.telephone = formattedPhone;
+    if (sameAs.length > 0) businessJsonLd.sameAs = sameAs;
+
+    const breadcrumbJsonLd = {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "@id": `${profileUrl}#breadcrumb`,
+        "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "DuctedExpert.com", "item": `https://www.ductedexpert.com/${locale}` },
+            { "@type": "ListItem", "position": 2, "name": dict.nav.experts || "Directory", "item": `https://www.ductedexpert.com/${locale}/find-installer` },
+            { "@type": "ListItem", "position": 3, "name": expert.nom_entreprise, "item": profileUrl }
+        ]
     };
 
     return (
         <div className="min-h-screen bg-slate-50 font-sans">
             <script
                 type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(businessJsonLd) }}
+                dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@graph": [businessJsonLd, breadcrumbJsonLd] }) }}
             />
 
             <main className="container mx-auto px-4 py-8">

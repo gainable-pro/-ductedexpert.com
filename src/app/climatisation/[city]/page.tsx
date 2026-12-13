@@ -14,6 +14,7 @@ import fs from 'fs';
 import path from 'path';
 import { InternalLinking } from "@/components/features/seo/internal-linking";
 import { unstable_cache } from "next/cache";
+import { ItemListJsonLd, normalizeCountryIso } from "@/components/seo/JsonLd";
 
 // Force SSG for these pages (24h ISR to protect Supabase Disk IO)
 export const dynamic = 'force-static';
@@ -37,9 +38,16 @@ const getCachedDuctedCitySeoPool = unstable_cache(
                 nom_entreprise: true,
                 ville: true,
                 code_postal: true,
+                adresse: true,
+                pays: true,
+                telephone: true,
+                lat: true,
+                lng: true,
+                is_labeled: true,
                 logo_url: true,
                 slug: true,
                 expert_type: true,
+                photos: { take: 1, select: { photo_url: true } },
                 certifications: { select: { value: true } },
             },
         });
@@ -67,7 +75,7 @@ const getCachedDuctedCitySeoPool = unstable_cache(
 
         return { experts, artisanArticles };
     },
-    ['ducted-city-seo-pool-v3'],
+    ['ducted-city-seo-pool-v4'],
     { revalidate: 3600 }
 );
 
@@ -309,6 +317,7 @@ export default async function CityPage({ params }: PageProps) {
     };
 
     let localExperts: any[] = [];
+    let carouselExperts: any[] = [];
     let totalDeptExperts = 0;
     let globalExpertsCount = 50;
     let relatedArticles: any[] = [];
@@ -326,6 +335,18 @@ export default async function CityPage({ params }: PageProps) {
         );
 
         localExperts = deptMatches.slice(0, 3);
+        const cityIso = city.country || 'FR';
+        const countryMatches = allActiveExperts.filter(
+            (e) =>
+                normalizeCountryIso(e.pays, 'FR') === cityIso &&
+                !deptMatches.some((d) => d.slug === e.slug)
+        );
+        const remainingMatches = allActiveExperts.filter(
+            (e) =>
+                !deptMatches.some((d) => d.slug === e.slug) &&
+                !countryMatches.some((c) => c.slug === e.slug)
+        );
+        carouselExperts = [...deptMatches, ...countryMatches, ...remainingMatches].slice(0, 6);
         totalDeptExperts = city.department
             ? allActiveExperts.filter((e) => (e.code_postal || '').startsWith(city.department)).length
             : deptMatches.length;
@@ -367,39 +388,13 @@ export default async function CityPage({ params }: PageProps) {
         console.warn(`City page DB query warning for ${city.name} during build:`, e);
     }
 
-    // Google DMA Structured Data Carousel (ItemList + HVACBusiness)
-    if (localExperts.length > 0) {
-        (jsonLd["@graph"] as any[]).push({
-            "@type": "ItemList",
-            "name": `Installateurs de climatisation recommandés à ${city.name}`,
-            "numberOfItems": localExperts.length,
-            "itemListElement": localExperts.map((exp, idx) => ({
-                "@type": "ListItem",
-                "position": idx + 1,
-                "name": exp.nom_entreprise,
-                "url": `https://www.ductedexpert.com/pro/${exp.slug}`,
-                "item": {
-                    "@type": "HVACBusiness",
-                    "name": exp.nom_entreprise,
-                    "url": `https://www.ductedexpert.com/pro/${exp.slug}`,
-                    "image": exp.logo_url || "https://www.ductedexpert.com/ductedexpert-logo.png",
-                    "address": {
-                        "@type": "PostalAddress",
-                        "addressLocality": exp.ville,
-                        "addressCountry": city.country || "FR"
-                    }
-                }
-            }))
-        });
-    }
-
     const breadcrumbJsonLd = {
         "@context": "https://schema.org",
         "@type": "BreadcrumbList",
         "itemListElement": [
-            { "@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://www.ductedexpert.com" },
-            { "@type": "ListItem", "position": 2, "name": "Climatisation", "item": "https://www.ductedexpert.com/climatisation" },
-            { "@type": "ListItem", "position": 3, "name": `Climatisation ${city.name}`, "item": `https://www.ductedexpert.com/climatisation/${city.slug}` }
+            { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.ductedexpert.com" },
+            { "@type": "ListItem", "position": 2, "name": "Directory", "item": "https://www.ductedexpert.com/find-installer" },
+            { "@type": "ListItem", "position": 3, "name": `HVAC ${city.name}`, "item": `https://www.ductedexpert.com/climatisation/${city.slug}` }
         ]
     };
 
@@ -418,6 +413,26 @@ export default async function CityPage({ params }: PageProps) {
     return (
         <div className="bg-slate-50 min-h-screen font-sans">
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([jsonLd, breadcrumbJsonLd]) }} />
+            {carouselExperts.length >= 3 && (
+                <ItemListJsonLd
+                    name={`Verified HVAC & Ducted Air Conditioning Installers in ${city.name}`}
+                    description={`Recommended certified HVAC contractors and reversible heat pump specialists serving ${city.name}.`}
+                    items={carouselExperts.map((exp) => ({
+                        name: exp.nom_entreprise,
+                        slug: exp.slug,
+                        city: exp.ville,
+                        postalCode: exp.code_postal,
+                        streetAddress: exp.adresse,
+                        country: exp.pays || city.country || 'FR',
+                        image: exp.photos?.[0]?.photo_url || exp.logo_url || undefined,
+                        telephone: exp.telephone,
+                        lat: exp.lat,
+                        lng: exp.lng,
+                        expertTypes: [exp.expert_type],
+                        isLabeled: exp.is_labeled,
+                    }))}
+                />
+            )}
 
             <section className="relative h-[500px] lg:h-[600px] flex items-center justify-center overflow-hidden">
                 <div className="absolute inset-0 z-0">

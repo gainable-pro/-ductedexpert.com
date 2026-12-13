@@ -21,6 +21,7 @@ import {
 import { ContactWizard } from '@/components/features/contact/contact-wizard';
 import { Button } from '@/components/ui/button';
 import { VerifiedExpertBadge } from '@/components/ui/verified-expert-badge';
+import { ItemListJsonLd } from '@/components/seo/JsonLd';
 
 export const dynamic = 'force-dynamic';
 export const dynamicParams = true;
@@ -293,13 +294,52 @@ export default async function CityHvacPage({ params }: PageProps) {
                 slug: true,
                 nom_entreprise: true,
                 ville: true,
+                code_postal: true,
+                adresse: true,
+                pays: true,
+                lat: true,
+                lng: true,
                 telephone: true,
                 logo_url: true,
                 is_labeled: true,
-                expert_type: true
+                expert_type: true,
+                photos: { take: 1, select: { photo_url: true } },
             }
         })
     );
+
+    let carouselPros = [...localPros];
+    if (carouselPros.length < 3) {
+        const existingIds = carouselPros.map((p) => p.id);
+        const fallbackPros = await withDbRetry(() =>
+            prisma.expert.findMany({
+                where: {
+                    status: 'active',
+                    slug: { notIn: ['gainable-fr', 'redaction-gainable', 'bureau-etude-gainable'] },
+                    ...(existingIds.length > 0 ? { id: { notIn: existingIds } } : {}),
+                },
+                orderBy: [{ is_labeled: 'desc' }, { created_at: 'desc' }],
+                take: 4 - carouselPros.length,
+                select: {
+                    id: true,
+                    slug: true,
+                    nom_entreprise: true,
+                    ville: true,
+                    code_postal: true,
+                    adresse: true,
+                    pays: true,
+                    lat: true,
+                    lng: true,
+                    telephone: true,
+                    logo_url: true,
+                    is_labeled: true,
+                    expert_type: true,
+                    photos: { take: 1, select: { photo_url: true } },
+                },
+            })
+        );
+        carouselPros = [...carouselPros, ...fallbackPros];
+    }
 
     const isRtl = locale === 'ar';
     const currentUrl = `https://www.ductedexpert.com/${locale}/hvac/${country.slug}/${city.slug}`;
@@ -379,6 +419,27 @@ export default async function CityHvacPage({ params }: PageProps) {
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify([breadcrumbSchema, serviceSchema, faqSchema]) }}
             />
+            {carouselPros.length >= 3 && (
+                <ItemListJsonLd
+                    name={`Verified Ducted HVAC & Heat Pump Installers in ${city.name}`}
+                    description={`Directory of vetted HVAC contractors and ducted air conditioning specialists serving ${city.name}, ${countryName}.`}
+                    locale={locale}
+                    items={carouselPros.map((exp) => ({
+                        name: exp.nom_entreprise,
+                        slug: exp.slug,
+                        city: exp.ville,
+                        postalCode: exp.code_postal,
+                        streetAddress: exp.adresse,
+                        country: exp.pays || country.code,
+                        image: exp.photos?.[0]?.photo_url || exp.logo_url || undefined,
+                        telephone: exp.telephone,
+                        lat: exp.lat,
+                        lng: exp.lng,
+                        expertTypes: [exp.expert_type],
+                        isLabeled: exp.is_labeled,
+                    }))}
+                />
+            )}
 
             {/* HERO SECTION */}
             <header className="relative bg-gradient-to-br from-[#1F2D3D] via-[#1a2533] to-[#0f1722] text-white pt-14 pb-20 px-6 overflow-hidden border-b border-slate-800">
