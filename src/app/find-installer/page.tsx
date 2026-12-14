@@ -1,13 +1,22 @@
 import TrouverInstallateurPage from '../trouver-installateur/page';
 import { Metadata } from 'next';
+import { getServerLocale } from '@/lib/server-locale';
+import { getDictionary, getLocalizedAlternates, getLocalizedUrl } from '@/lib/i18n';
 
-export const metadata: Metadata = {
-    title: "Find a Certified HVAC & Ducted Air Conditioning Installer | DuctedExpert.com",
-    description: "Search and connect with vetted and certified ducted heat pump & air conditioning contractors near you.",
-    alternates: {
-        canonical: "https://www.ductedexpert.com/find-installer",
-    },
-};
+export async function generateMetadata(): Promise<Metadata> {
+    const locale = await getServerLocale();
+    const dict = getDictionary(locale);
+    const canonicalUrl = `https://www.ductedexpert.com${getLocalizedUrl('findInstaller', locale)}`;
+
+    return {
+        title: `${dict.nav.experts} | DuctedExpert.com`,
+        description: dict.home.metaDesc,
+        alternates: {
+            canonical: canonicalUrl,
+            languages: getLocalizedAlternates('findInstaller'),
+        },
+    };
+}
 
 export default function FindInstallerPage() {
     return <TrouverInstallateurPage />;

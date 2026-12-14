@@ -39,7 +39,6 @@ export default function robots(): MetadataRoute.Robots {
                     '/admin',
                     '/_next/data/',
                     '/*?dpl=*',
-                    '/*?*',
                 ],
             },
             {

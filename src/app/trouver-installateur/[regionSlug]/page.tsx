@@ -13,9 +13,7 @@ interface PageProps {
     params: Promise<{ regionSlug: string }>;
 }
 
-export async function generateStaticParams() {
-    return [];
-}
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
     const { regionSlug } = await params;
@@ -26,10 +24,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     const regionName = citiesInRegion[0].region;
 
     return {
-        title: `Trouvez votre Installateur Climatisation & Pompe à Chaleur en ${regionName}`,
+        title: `Trouvez votre Installateur Climatisation & Pompe à Chaleur en ${regionName} | DuctedExpert.com`,
         description: `Comparez les meilleurs artisans et installateurs certifiés DuctedExpert pour votre projet de climatisation ou de chauffage en ${regionName}. Obtenez un devis local gratuit.`,
         alternates: {
-            canonical: `https://www.gainable.fr/trouver-installateur/${regionSlug}`,
+            canonical: `https://www.ductedexpert.com/trouver-installateur/${regionSlug}`,
         }
     };
 }

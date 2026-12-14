@@ -1,4 +1,6 @@
 import { Metadata } from 'next';
+import { getServerLocale } from '@/lib/server-locale';
+import { getAlternatesUrls } from '@/lib/i18n';
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -25,17 +27,21 @@ import { DemoBookingWidget } from "@/components/features/demo/DemoBookingWidget"
 import { StickyMobileCta } from "@/components/features/demo/StickyMobileCta";
 import { MetaPixel } from "@/components/analytics/MetaPixel";
 
-export const metadata: Metadata = {
-    title: "Démonstration Pro DuctedExpert.com | Réservez votre créneau en direct",
-    description: "Découvrez en 15 minutes comment rejoindre la plateforme internationale en climatisation gainable et génie climatique. Zéro commission, contacts directs et qualifiés.",
-    robots: {
-        index: false,
-        follow: false,
-    },
-    alternates: {
-        canonical: "https://www.ductedexpert.com/demo",
-    },
-};
+export async function generateMetadata(): Promise<Metadata> {
+    const locale = await getServerLocale();
+    return {
+        title: "Book a Live Pro Demo | DuctedExpert.com",
+        description: "Discover in 15 minutes how to join the international platform for verified ducted HVAC and heat pump specialists. 0% commission, direct qualified leads.",
+        robots: {
+            index: true,
+            follow: true,
+        },
+        alternates: {
+            canonical: `https://www.ductedexpert.com/${locale}/demo`,
+            languages: getAlternatesUrls('/demo'),
+        },
+    };
+}
 
 export default function DemoPage() {
     return (

@@ -74,12 +74,8 @@ export async function GET(
                 `  <url><loc>${BASE_URL}/entreprise/${a.expert.slug}/articles/${a.slug}</loc><lastmod>${a.updatedAt.toISOString()}</lastmod><changefreq>weekly</changefreq><priority>0.90</priority></url>`
             );
 
-            // 3. Catalogue Products
-            const rawCatalog = await import('@/data/sonepar_catalog.json').then(m => m.default || m);
-            const toSlug = (sku: string) => sku.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-            const productUrls = (rawCatalog as any[]).map(p =>
-                `  <url><loc>${BASE_URL}/materiel/${toSlug(p.manufacturerSku)}</loc><lastmod>${nowStr}</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>`
-            );
+            // 3. Catalogue Products (/materiel route is gainable.fr-only; excluded here to prevent 404s in GSC)
+            const productUrls: string[] = [];
 
             // 4. Cities (Deduplicated)
             const { CITIES_100 } = await import('@/data/cities-100');
