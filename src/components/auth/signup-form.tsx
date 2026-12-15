@@ -1,23 +1,33 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
+import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Eye, EyeOff, Building2, Briefcase, CheckCircle2, Lock, ArrowRight } from "lucide-react";
 import {
-    EXPERT_TECHNOLOGIES,
-    EXPERT_INTERVENTIONS_CLIM,
-    EXPERT_INTERVENTIONS_ETUDE,
-    EXPERT_BRANDS,
-    EXPERT_BATIMENTS,
-    EXPERT_CERTIFICATIONS
-} from "@/lib/constants";
+    Eye,
+    EyeOff,
+    Building2,
+    Briefcase,
+    CheckCircle2,
+    Lock,
+    ArrowRight,
+    PhoneCall,
+    Mail,
+} from "lucide-react";
 import { useLanguage } from "@/components/layout/language-provider";
 import { INTERNATIONAL_COUNTRIES, translateTerm, withLocalePath } from "@/lib/i18n";
+
+const LOCALE_DEFAULT_COUNTRY: Record<string, string> = {
+    en: "United Kingdom",
+    de: "Germany",
+    fi: "Finland",
+    es: "Spain",
+    it: "Italy",
+    ar: "United Arab Emirates",
+};
 
 export function SignUpForm() {
     const { locale, t } = useLanguage();
@@ -31,32 +41,29 @@ export function SignUpForm() {
         telephone: "",
         password: "",
         confirmPassword: "",
-        website: "",
-        linkedin: "",
-        description: "",
         showPassword: false,
         nomEntreprise: "",
         adresse: "",
         codePostal: "",
         ville: "",
-        codeApe: "",
         siret: "",
         tvaNumber: "",
-        pays: "United Kingdom",
-        promoCode: ""
+        pays: LOCALE_DEFAULT_COUNTRY[locale] || "United Kingdom",
+        promoCode: "",
     });
-
-    // Multi-value States (stored using canonical DB strings for 100% compatibility with shared database)
-    const [technologies, setTechnologies] = useState<string[]>([]);
-    const [interventionsClim, setInterventionsClim] = useState<string[]>([]);
-    const [interventionsEtude, setInterventionsEtude] = useState<string[]>([]);
-    const [batiments, setBatiments] = useState<string[]>([]);
-    const [marques, setMarques] = useState<string[]>([]);
-    const [certifications, setCertifications] = useState<string[]>([]);
 
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isSuccess, setIsSuccess] = useState(false);
     const [showErrors, setShowErrors] = useState(false);
+    const [paymentCanceledBanner, setPaymentCanceledBanner] = useState(false);
+
+    useEffect(() => {
+        const defaultCountry = LOCALE_DEFAULT_COUNTRY[locale];
+        if (defaultCountry && !formData.nomEntreprise && !formData.ville) {
+            setFormData(prev => ({ ...prev, pays: defaultCountry }));
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [locale]);
 
     useEffect(() => {
         if (selectedPlan && formRef.current) {
@@ -68,18 +75,13 @@ export function SignUpForm() {
             if (refParam) {
                 setFormData(prev => ({ ...prev, promoCode: refParam.toUpperCase() }));
             }
+            if (params.get("payment_canceled") === "1" || params.get("canceled") === "true") {
+                setPaymentCanceledBanner(true);
+            }
         }
     }, [selectedPlan]);
 
-    const toggleSelection = (list: string[], setList: (val: string[]) => void, item: string) => {
-        if (list.includes(item)) {
-            setList(list.filter(i => i !== item));
-        } else {
-            setList([...list, item]);
-        }
-    };
-
-    const handleCommonChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const handleCommonChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
         setFormData(prev => ({ ...prev, [name]: value }));
     };
@@ -87,7 +89,7 @@ export function SignUpForm() {
     const handleRegister = async () => {
         if (!selectedPlan) return;
 
-        // No SIRET / APE verification required! Just basic contact + company name/city/description
+        // Fast 2-step validation (same process as Gainable.fr — advisor calls afterwards to write presentation & technical filters)
         if (
             !formData.representativeName ||
             !formData.email ||
@@ -96,9 +98,7 @@ export function SignUpForm() {
             !formData.confirmPassword ||
             !formData.nomEntreprise ||
             !formData.adresse ||
-            !formData.codePostal ||
-            !formData.ville ||
-            !formData.description
+            !formData.ville
         ) {
             setShowErrors(true);
             alert(t.signup.requiredFieldsAlert);
@@ -113,22 +113,27 @@ export function SignUpForm() {
         setShowErrors(false);
         setIsSubmitting(true);
 
+        const autoDescription = `${formData.nomEntreprise}${formData.ville ? ` — ${formData.ville}` : ""}${formData.pays ? `, ${formData.pays}` : ""}.`;
+
         const payload = {
             ...formData,
+            description: autoDescription,
             expertType: selectedPlan,
-            technologies: selectedPlan === 'societe' ? technologies : [],
-            interventionsClim: selectedPlan === 'societe' ? interventionsClim : [],
-            interventionsEtude: selectedPlan === 'bureau_etude' ? interventionsEtude : [],
-            batiments,
-            marques: selectedPlan === 'societe' ? marques : [],
-            certifications: selectedPlan === 'societe' ? certifications : []
+            billingInterval,
+            locale,
+            technologies: [],
+            interventionsClim: [],
+            interventionsEtude: [],
+            batiments: [],
+            marques: [],
+            certifications: [],
         };
 
         try {
             const res = await fetch("/api/auth/register", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(payload)
+                body: JSON.stringify(payload),
             });
 
             const data = await res.json();
@@ -139,62 +144,86 @@ export function SignUpForm() {
                 return;
             }
 
-            const { expertId } = data;
-
-            // Free plan -> Engineering Office
-            if (selectedPlan === 'bureau_etude') {
-                setIsSuccess(true);
-                setIsSubmitting(false);
+            // CASE 1: Paid plan -> Redirect directly to Stripe Checkout (account + confirmation email finalized upon payment)
+            if (data.mode === "STRIPE_CHECKOUT" && data.checkoutUrl) {
+                window.location.href = data.checkoutUrl;
                 return;
             }
 
-            // Paid plan -> Stripe Checkout (same Stripe account & price IDs as Gainable.fr)
-            try {
-                const checkoutRes = await fetch("/api/stripe/checkout", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        planId: 'cvc',
-                        interval: billingInterval,
-                        expertId: expertId,
-                        email: formData.email,
-                        promoCode: formData.promoCode
-                    })
-                });
-
-                const checkoutData = await checkoutRes.json();
-
-                if (checkoutRes.ok && checkoutData.url) {
-                    window.location.href = checkoutData.url;
-                } else {
-                    console.error("Stripe Error:", checkoutData);
-                    alert("Error redirecting to Stripe checkout. Your account was created.");
-                    setIsSubmitting(false);
-                }
-            } catch (stripeError) {
-                console.error("Stripe Fetch Error:", stripeError);
-                alert("Payment service connection error.");
-                setIsSubmitting(false);
+            // CASE 2: Free plan (Engineering Office) -> Account created + localized email sent + auto-logged in!
+            setIsSuccess(true);
+            setIsSubmitting(false);
+            if (typeof window !== "undefined") {
+                window.scrollTo({ top: 0, behavior: "smooth" });
             }
         } catch (error) {
             console.error(error);
-            alert("An unexpected error occurred.");
+            alert("An unexpected connection error occurred.");
             setIsSubmitting(false);
         }
     };
 
     if (isSuccess) {
         return (
-            <div className="p-12 text-center max-w-2xl mx-auto">
-                <div className="w-20 h-20 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-6">
+            <div className="p-8 md:p-12 text-center max-w-2xl mx-auto bg-white rounded-3xl shadow-xl border border-slate-100 my-8">
+                <div className="flex justify-center mb-6">
+                    <Image
+                        src="/ductedexpert-logo.png"
+                        alt="DuctedExpert.com"
+                        width={210}
+                        height={60}
+                        className="h-12 md:h-14 w-auto object-contain"
+                        priority
+                    />
+                </div>
+
+                <div className="w-20 h-20 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-5">
                     <CheckCircle2 className="w-10 h-10" />
                 </div>
-                <h2 className="text-3xl font-bold text-[#1F2D3D] mb-4">{t.signup.successTitle}</h2>
-                <p className="text-slate-600 mb-8 text-lg">
+
+                <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold mb-4">
+                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                    {t.signup.autoConnectedBadge}
+                </div>
+
+                <h2 className="text-2xl md:text-3xl font-bold text-[#1F2D3D] mb-4">
+                    {t.signup.successTitle}
+                </h2>
+
+                <p className="text-slate-600 mb-6 text-base md:text-lg leading-relaxed">
                     {t.signup.successText}
+                    {formData.nomEntreprise ? ` (${formData.nomEntreprise})` : ""}
                 </p>
-                <div className="flex justify-center gap-4">
-                    <Button variant="outline" onClick={() => window.location.href = withLocalePath('/', locale)}>
+
+                <div className="bg-slate-50 border border-slate-200 rounded-2xl p-5 mb-8 text-left rtl:text-right space-y-3 text-sm text-slate-700">
+                    <div className="flex items-start gap-2.5">
+                        <Mail className="w-5 h-5 text-[#D59B2B] shrink-0 mt-0.5" />
+                        <p>
+                            <strong className="text-[#1F2D3D]">{t.signup.confirmationEmailSentTitle}</strong>{" "}
+                            {t.signup.confirmationEmailSentText}
+                            {formData.email ? (
+                                <span className="font-semibold text-[#1F2D3D]"> ({formData.email})</span>
+                            ) : null}
+                        </p>
+                    </div>
+                    <p className="pt-2 border-t border-slate-200/80">
+                        <strong className="text-[#1F2D3D]">{t.signup.nextStepBold}</strong>{" "}
+                        {t.signup.nextStepText}
+                    </p>
+                </div>
+
+                <div className="flex flex-col sm:flex-row justify-center gap-3">
+                    <Button
+                        className="bg-[#D59B2B] hover:bg-[#b88622] text-white font-bold px-8 py-6 text-base rounded-xl shadow-lg"
+                        onClick={() => (window.location.href = "/dashboard")}
+                    >
+                        {t.signup.goToProSpaceBtn}
+                    </Button>
+                    <Button
+                        variant="outline"
+                        className="py-6 rounded-xl"
+                        onClick={() => (window.location.href = withLocalePath("/", locale))}
+                    >
                         {t.signup.backHomeBtn}
                     </Button>
                 </div>
@@ -231,6 +260,17 @@ export function SignUpForm() {
         <div className="w-full bg-gradient-to-b from-slate-50/50 via-white to-slate-50/35">
             {/* --- SECTION 1: PLAN SELECTION (2 Cards: Engineering Office & HVAC Company) --- */}
             <div className="max-w-5xl mx-auto px-4 py-12 mb-12">
+                {paymentCanceledBanner && (
+                    <div className="max-w-3xl mx-auto mb-10 p-5 rounded-2xl bg-amber-50 border border-amber-300 text-amber-950 shadow-sm text-left rtl:text-right">
+                        <div className="font-bold text-base mb-1">
+                            {t.signup.paymentCanceledTitle}
+                        </div>
+                        <p className="text-sm text-amber-900 leading-relaxed">
+                            {t.signup.paymentCanceledText}
+                        </p>
+                    </div>
+                )}
+
                 <div className="text-center max-w-3xl mx-auto mb-14">
                     <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-xs font-black mb-4 uppercase tracking-wider shadow-xs">
                         <span>{t.signup.promoBanner}</span>
@@ -305,13 +345,13 @@ export function SignUpForm() {
                     {/* CARD 2: HVAC / CLIMATISATION EXPERT COMPANY */}
                     <div
                         onClick={() => setSelectedPlan('societe')}
-                        className={`cursor-pointer rounded-3xl p-8 border-2 transition-all duration-300 relative flex flex-col h-full shadow-xl ${
+                        className={`cursor-pointer rounded-3xl p-8 border-2 transition-all duration-300 relative flex flex-col h-full transform md:-translate-y-4 shadow-xl ${
                             selectedPlan === 'societe'
-                                ? 'border-[#D59B2B] ring-4 ring-[#D59B2B]/20 bg-gradient-to-b from-amber-50/30 via-white to-white'
-                                : 'border-[#D59B2B]/60 hover:shadow-2xl hover:border-[#D59B2B] bg-white'
+                                ? 'border-[#D59B2B] ring-4 ring-[#D59B2B]/20 bg-gradient-to-b from-amber-50/30 via-white to-white hover:-translate-y-5'
+                                : 'border-[#D59B2B]/60 hover:shadow-2xl hover:border-[#D59B2B] hover:-translate-y-5 bg-white'
                         }`}
                     >
-                        <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-gradient-to-r from-[#D59B2B] to-[#b58221] text-white px-4 py-1.5 rounded-full text-xs font-black tracking-wider uppercase shadow-md">
+                        <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-gradient-to-r from-[#D59B2B] to-[#b58221] text-white px-4 py-1.5 rounded-full text-xs font-black tracking-wider uppercase shadow-md animate-pulse">
                             {t.signup.recommendedBadge}
                         </div>
                         <div className="mb-6 mt-2">
@@ -348,14 +388,45 @@ export function SignUpForm() {
                                         {billingInterval === 'yearly' ? '1 550 €' : '160 €'}
                                     </span>
                                 </div>
-                                <div className="flex items-center gap-2 mt-1">
+                                <div className="flex items-center gap-2 mt-1 flex-wrap">
                                     <span className="text-xs text-slate-500 font-medium">
                                         {billingInterval === 'yearly' ? t.signup.perYearExclTax : t.signup.perMonthExclTax}
                                     </span>
-                                    <span className="text-[10px] font-black text-amber-900 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded-md uppercase tracking-wider">
-                                        🔥 {t.signup.privilegeRate}
+                                    <span className="text-[10px] font-black text-amber-900 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded-md uppercase tracking-wider flex items-center gap-1">
+                                        <span>🔥</span> {t.signup.privilegeRate}
                                     </span>
                                 </div>
+                            </div>
+
+                            {/* Flash Promo Box */}
+                            <div className="mt-3.5 p-3 rounded-2xl bg-gradient-to-r from-amber-500/10 via-amber-400/15 to-amber-500/10 border border-amber-300/90 text-left rtl:text-right relative overflow-hidden">
+                                <div className="flex items-center gap-1.5">
+                                    <span className="flex h-2 w-2 relative shrink-0">
+                                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+                                        <span className="relative inline-flex rounded-full h-2 w-2 bg-[#D59B2B]"></span>
+                                    </span>
+                                    <span className="text-[11px] font-black text-amber-900 uppercase tracking-wide">
+                                        ⚡ {t.signup.partnerOfferBadge}
+                                    </span>
+                                </div>
+                                <div className="text-[11px] font-bold text-amber-800 mt-1">
+                                    {t.signup.partnerOfferSubtitle}
+                                </div>
+                                <p className="text-[11px] text-slate-600 mt-0.5 leading-snug">
+                                    {t.signup.partnerOfferTextBefore}
+                                    <strong>{t.signup.partnerOfferDiscountBold}</strong>
+                                    {t.signup.partnerOfferTextMiddle}
+                                    <strong>{t.signup.partnerOfferBaseRateBold}</strong>.
+                                </p>
+                            </div>
+
+                            {/* Commitment Note */}
+                            <div className="mt-3 text-[11px] leading-relaxed text-slate-500 bg-amber-50/10 p-3 rounded-xl border border-amber-200/20 text-left rtl:text-right">
+                                <span className="text-[#D59B2B] font-bold">
+                                    {billingInterval === 'monthly' ? t.signup.commitmentTitleMonthly : t.signup.commitmentTitleYearly}
+                                </span>
+                                <br />
+                                {billingInterval === 'monthly' ? t.signup.commitmentCancelMonthly : t.signup.commitmentCancelYearly}
                             </div>
                         </div>
 
@@ -375,26 +446,49 @@ export function SignUpForm() {
                                 ? 'bg-gradient-to-r from-[#D59B2B] to-[#b58221] text-white shadow-lg shadow-[#D59B2B]/20'
                                 : 'bg-[#1F2D3D] text-white hover:bg-slate-800 hover:shadow-lg'
                         }`}>
-                            {selectedPlan === 'societe' ? t.signup.selectedBtn : t.signup.selectOfferBtn}
+                            {selectedPlan === 'societe' ? t.signup.selectedBtn : t.signup.selectExpertOfferBtn}
                         </div>
                     </div>
                 </div>
             </div>
 
-            {/* --- SECTION 2: REGISTRATION FORM + SUMMARY --- */}
+            {/* --- SECTION 2: FAST 2-STEP REGISTRATION FORM + SUMMARY (Same process as Gainable.fr) --- */}
             {selectedPlan && (
                 <div ref={formRef} className="max-w-7xl mx-auto px-4 pb-20 animate-in fade-in slide-in-from-bottom-4 duration-500">
                     <div className="grid lg:grid-cols-12 gap-12">
 
-                        {/* LEFT COLUMN: THE FORM */}
+                        {/* LEFT COLUMN: THE FORM IN 2 QUICK STEPS */}
                         <div className="lg:col-span-7 space-y-8">
 
-                            {/* BLOCK 1: CONTACT DETAILS */}
+                            {/* BANNER: FAST 2-STEP REGISTRATION + DEDICATED ADVISOR */}
+                            <div className="bg-gradient-to-r from-[#1F2D3D] to-slate-800 text-white p-5 md:p-6 rounded-2xl shadow-md border border-slate-700 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                                <div className="w-12 h-12 rounded-xl bg-[#D59B2B]/20 border border-[#D59B2B]/40 flex items-center justify-center shrink-0">
+                                    <PhoneCall className="w-6 h-6 text-[#D59B2B]" />
+                                </div>
+                                <div className="space-y-1 text-left rtl:text-right">
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <span className="bg-[#D59B2B] text-white text-[11px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full">
+                                            {t.signup.fast2StepBadge}
+                                        </span>
+                                    </div>
+                                    <p className="text-sm text-slate-200 leading-relaxed pt-0.5">
+                                        {t.signup.fast2StepText}
+                                    </p>
+                                </div>
+                            </div>
+
+                            {/* STEP 1 / 2: CONTACT DETAILS */}
                             <div className="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-100">
-                                <h2 className="text-2xl font-bold text-[#1F2D3D] mb-6 flex items-center gap-2">
-                                    <span className="w-8 h-8 rounded-full bg-[#1F2D3D] text-white flex items-center justify-center text-sm">1</span>
-                                    {t.signup.step1Title}
-                                </h2>
+                                <div className="flex items-center justify-between mb-6 gap-2">
+                                    <h2 className="text-2xl font-bold text-[#1F2D3D] flex items-center gap-2.5">
+                                        <span className="w-8 h-8 rounded-full bg-[#1F2D3D] text-white flex items-center justify-center text-sm font-bold shrink-0">1</span>
+                                        {t.signup.step1Title}
+                                    </h2>
+                                    <span className="text-xs font-bold uppercase tracking-wider text-slate-400 bg-slate-100 px-3 py-1 rounded-full shrink-0">
+                                        {t.signup.step1Badge}
+                                    </span>
+                                </div>
+
                                 <div className="grid gap-5">
                                     <div className="space-y-2">
                                         <Label>{t.signup.repNameLabel} <span className="text-red-500">*</span></Label>
@@ -444,7 +538,7 @@ export function SignUpForm() {
                                                 <button
                                                     type="button"
                                                     onClick={() => setFormData(prev => ({ ...prev, showPassword: !prev.showPassword }))}
-                                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"
+                                                    className="absolute right-3 rtl:right-auto rtl:left-3 top-1/2 -translate-y-1/2 text-slate-400"
                                                 >
                                                     {formData.showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                                                 </button>
@@ -464,12 +558,17 @@ export function SignUpForm() {
                                 </div>
                             </div>
 
-                            {/* BLOCK 2: COMPANY DETAILS (OPEN INTERNATIONAL INPUT - NO VERIFICATION) */}
+                            {/* STEP 2 / 2: COMPANY DETAILS */}
                             <div className="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-100">
-                                <h2 className="text-2xl font-bold text-[#1F2D3D] mb-6 flex items-center gap-2">
-                                    <span className="w-8 h-8 rounded-full bg-[#1F2D3D] text-white flex items-center justify-center text-sm">2</span>
-                                    {t.signup.step2Title}
-                                </h2>
+                                <div className="flex items-center justify-between mb-6 gap-2">
+                                    <h2 className="text-2xl font-bold text-[#1F2D3D] flex items-center gap-2.5">
+                                        <span className="w-8 h-8 rounded-full bg-[#1F2D3D] text-white flex items-center justify-center text-sm font-bold shrink-0">2</span>
+                                        {t.signup.step2Title}
+                                    </h2>
+                                    <span className="text-xs font-bold uppercase tracking-wider text-[#D59B2B] bg-amber-50 border border-amber-200 px-3 py-1 rounded-full shrink-0">
+                                        {t.signup.step2Badge}
+                                    </span>
+                                </div>
 
                                 <div className="space-y-5">
                                     <div className="grid md:grid-cols-2 gap-4">
@@ -530,183 +629,58 @@ export function SignUpForm() {
                                     </div>
 
                                     <div className="grid grid-cols-2 gap-4">
-                                        <Input
-                                            name="codePostal"
-                                            placeholder={`${t.signup.postalCodePlaceholder} *`}
-                                            value={formData.codePostal}
-                                            onChange={handleCommonChange}
-                                            className={showErrors && !formData.codePostal ? "border-red-500" : ""}
-                                        />
-                                        <Input
-                                            name="ville"
-                                            placeholder={`${t.signup.cityPlaceholder} *`}
-                                            value={formData.ville}
-                                            onChange={handleCommonChange}
-                                            className={showErrors && !formData.ville ? "border-red-500" : ""}
-                                        />
-                                    </div>
-
-                                    <div className="space-y-2">
-                                        <Label>{t.signup.descriptionLabel} <span className="text-red-500">*</span></Label>
-                                        <Textarea
-                                            name="description"
-                                            value={formData.description}
-                                            onChange={handleCommonChange}
-                                            placeholder={t.signup.descriptionPlaceholder}
-                                            className={`h-24 ${showErrors && !formData.description ? "border-red-500" : ""}`}
-                                        />
-                                    </div>
-                                </div>
-                            </div>
-
-                            {/* BLOCK 3: TECHNICAL EXPERTISE (Multilingual Labels -> Canonical DB Values) */}
-                            <div className="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-100">
-                                <h2 className="text-2xl font-bold text-[#1F2D3D] mb-6 flex items-center gap-2">
-                                    <span className="w-8 h-8 rounded-full bg-[#1F2D3D] text-white flex items-center justify-center text-sm">3</span>
-                                    {t.signup.step3Title}
-                                </h2>
-                                <div className="space-y-6">
-                                    {/* Building types */}
-                                    <div>
-                                        <h3 className="font-semibold mb-3">{t.signup.buildingsHeading}</h3>
-                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                            {EXPERT_BATIMENTS.map(canonicalId => (
-                                                <div key={canonicalId} className="flex items-center space-x-2">
-                                                    <Checkbox
-                                                        id={`bat-${canonicalId}`}
-                                                        checked={batiments.includes(canonicalId)}
-                                                        onCheckedChange={() => toggleSelection(batiments, setBatiments, canonicalId)}
-                                                    />
-                                                    <label htmlFor={`bat-${canonicalId}`} className="text-sm cursor-pointer">
-                                                        {translateTerm(canonicalId, locale)}
-                                                    </label>
-                                                </div>
-                                            ))}
+                                        <div className="space-y-1">
+                                            <Label className="text-xs text-slate-500">{t.signup.postalCodePlaceholder}</Label>
+                                            <Input
+                                                name="codePostal"
+                                                placeholder={t.signup.postalCodePlaceholder}
+                                                value={formData.codePostal}
+                                                onChange={handleCommonChange}
+                                            />
+                                        </div>
+                                        <div className="space-y-1">
+                                            <Label className="text-xs text-slate-500">{t.signup.cityPlaceholder} <span className="text-red-500">*</span></Label>
+                                            <Input
+                                                name="ville"
+                                                placeholder={t.signup.cityPlaceholder}
+                                                value={formData.ville}
+                                                onChange={handleCommonChange}
+                                                className={showErrors && !formData.ville ? "border-red-500" : ""}
+                                            />
                                         </div>
                                     </div>
 
-                                    {/* HVAC Company fields */}
-                                    {selectedPlan === 'societe' && (
-                                        <div className="space-y-6 pt-4 border-t border-slate-100">
-                                            <div>
-                                                <h3 className="font-semibold mb-3">{t.signup.technologiesHeading}</h3>
-                                                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-                                                    {EXPERT_TECHNOLOGIES.map(canonicalId => (
-                                                        <div key={canonicalId} className="flex items-center space-x-2">
-                                                            <Checkbox
-                                                                id={`tech-${canonicalId}`}
-                                                                checked={technologies.includes(canonicalId)}
-                                                                onCheckedChange={() => toggleSelection(technologies, setTechnologies, canonicalId)}
-                                                            />
-                                                            <label htmlFor={`tech-${canonicalId}`} className="text-sm cursor-pointer">
-                                                                {translateTerm(canonicalId, locale)}
-                                                            </label>
-                                                        </div>
-                                                    ))}
-                                                </div>
-                                            </div>
-
-                                            <div>
-                                                <h3 className="font-semibold mb-3">{t.signup.interventionsHeading}</h3>
-                                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                                    {EXPERT_INTERVENTIONS_CLIM.map(canonicalId => (
-                                                        <div key={canonicalId} className="flex items-center space-x-2">
-                                                            <Checkbox
-                                                                id={`iclim-${canonicalId}`}
-                                                                checked={interventionsClim.includes(canonicalId)}
-                                                                onCheckedChange={() => toggleSelection(interventionsClim, setInterventionsClim, canonicalId)}
-                                                            />
-                                                            <label htmlFor={`iclim-${canonicalId}`} className="text-sm cursor-pointer">
-                                                                {translateTerm(canonicalId, locale)}
-                                                            </label>
-                                                        </div>
-                                                    ))}
-                                                </div>
-                                            </div>
-
-                                            <div>
-                                                <h3 className="font-semibold mb-3">{t.signup.brandsHeading}</h3>
-                                                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                                                    {EXPERT_BRANDS.map(canonicalId => (
-                                                        <div key={canonicalId} className="flex items-center space-x-2">
-                                                            <Checkbox
-                                                                id={`brand-${canonicalId}`}
-                                                                checked={marques.includes(canonicalId)}
-                                                                onCheckedChange={() => toggleSelection(marques, setMarques, canonicalId)}
-                                                            />
-                                                            <label htmlFor={`brand-${canonicalId}`} className="text-sm cursor-pointer">
-                                                                {translateTerm(canonicalId, locale)}
-                                                            </label>
-                                                        </div>
-                                                    ))}
-                                                </div>
-                                            </div>
-
-                                            <div>
-                                                <h3 className="font-semibold mb-3">{t.signup.certificationsHeading}</h3>
-                                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                                    {EXPERT_CERTIFICATIONS.map(canonicalId => (
-                                                        <div key={canonicalId} className="flex items-center space-x-2">
-                                                            <Checkbox
-                                                                id={`cert-${canonicalId}`}
-                                                                checked={certifications.includes(canonicalId)}
-                                                                onCheckedChange={() => toggleSelection(certifications, setCertifications, canonicalId)}
-                                                            />
-                                                            <label htmlFor={`cert-${canonicalId}`} className="text-sm cursor-pointer">
-                                                                {translateTerm(canonicalId, locale)}
-                                                            </label>
-                                                        </div>
-                                                    ))}
-                                                </div>
-                                            </div>
-                                        </div>
-                                    )}
-
-                                    {/* Engineering Office fields */}
-                                    {selectedPlan === 'bureau_etude' && (
-                                        <div className="space-y-6 pt-4 border-t border-slate-100">
-                                            <div>
-                                                <h3 className="font-semibold mb-3">{t.signup.interventionsHeading}</h3>
-                                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                                    {EXPERT_INTERVENTIONS_ETUDE.map(canonicalId => (
-                                                        <div key={canonicalId} className="flex items-center space-x-2">
-                                                            <Checkbox
-                                                                id={`ietude-${canonicalId}`}
-                                                                checked={interventionsEtude.includes(canonicalId)}
-                                                                onCheckedChange={() => toggleSelection(interventionsEtude, setInterventionsEtude, canonicalId)}
-                                                            />
-                                                            <label htmlFor={`ietude-${canonicalId}`} className="text-sm cursor-pointer">
-                                                                {translateTerm(canonicalId, locale)}
-                                                            </label>
-                                                        </div>
-                                                    ))}
-                                                </div>
-                                            </div>
-                                        </div>
-                                    )}
+                                    {/* Reassuring Dedicated Advisor Callout (Replaces Company Description & Step 3) */}
+                                    <div className="p-4 rounded-xl bg-amber-50/80 border border-amber-200/90 flex items-start gap-3 text-left rtl:text-right">
+                                        <PhoneCall className="w-5 h-5 text-[#D59B2B] shrink-0 mt-0.5" />
+                                        <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                                            <strong className="text-[#1F2D3D]">{t.signup.advisorBoxBold}</strong>{" "}
+                                            {t.signup.advisorBoxText}
+                                        </p>
+                                    </div>
                                 </div>
                             </div>
                         </div>
 
-                        {/* RIGHT COLUMN: STICKY SIDEBAR */}
+                        {/* RIGHT COLUMN: STICKY ORDER SUMMARY */}
                         <div className="lg:col-span-5">
                             <div className="sticky top-24">
                                 <div className="bg-[#1F2D3D] text-white rounded-2xl shadow-xl overflow-hidden">
                                     <div className="p-6 md:p-8">
-                                        <h3 className="text-xl font-bold mb-6 flex items-center gap-2">
+                                        <h3 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
                                             <Lock className="w-5 h-5 text-[#D59B2B]" />
                                             {t.signup.summaryTitle}
                                         </h3>
 
                                         <div className="space-y-6">
                                             <div className="pb-6 border-b border-slate-700">
-                                                <div className="flex justify-between items-start mb-4">
+                                                <div className="flex justify-between items-start gap-3 mb-4">
                                                     <div>
                                                         <div className="text-slate-400 text-sm mb-1">{t.signup.selectedPlanLabel}</div>
                                                         <div className="font-bold text-lg text-[#D59B2B]">{getPlanName(selectedPlan)}</div>
                                                     </div>
-                                                    <div className="text-right">
-                                                        <div className="font-bold text-xl">{getPlanPrice(selectedPlan)}</div>
+                                                    <div className="text-right rtl:text-left shrink-0">
+                                                        <div className="font-bold text-xl text-white">{getPlanPrice(selectedPlan)}</div>
                                                     </div>
                                                 </div>
 
@@ -714,7 +688,7 @@ export function SignUpForm() {
                                                     const prices = getTTCPrice(selectedPlan)!;
                                                     return (
                                                         <div className="bg-slate-800/60 rounded-xl p-4 text-sm space-y-2">
-                                                            <div className="flex justify-between text-slate-400">
+                                                            <div className="flex justify-between text-slate-300">
                                                                 <span>{t.signup.subtotalExclTax}</span>
                                                                 <span>{prices.ht}</span>
                                                             </div>
@@ -742,6 +716,10 @@ export function SignUpForm() {
                                                 </li>
                                                 <li className="flex gap-3 text-sm text-slate-300">
                                                     <CheckCircle2 className="w-5 h-5 text-[#D59B2B] shrink-0" />
+                                                    <span>{t.signup.advisorCallIncluded}</span>
+                                                </li>
+                                                <li className="flex gap-3 text-sm text-slate-300">
+                                                    <CheckCircle2 className="w-5 h-5 text-[#D59B2B] shrink-0" />
                                                     <span>{t.signup.techSupportIncluded}</span>
                                                 </li>
                                             </ul>
@@ -751,7 +729,7 @@ export function SignUpForm() {
                                                 <div className="flex gap-2">
                                                     <Input
                                                         name="promoCode"
-                                                        placeholder="PROMO"
+                                                        placeholder="PROMO -5% / -10%"
                                                         value={formData.promoCode}
                                                         onChange={(e) => setFormData(prev => ({ ...prev, promoCode: e.target.value.toUpperCase() }))}
                                                         className="bg-slate-800 border-slate-600 text-white font-mono text-sm uppercase tracking-wider"
@@ -768,12 +746,13 @@ export function SignUpForm() {
                                                     {isSubmitting ? "..." : (
                                                         <span className="flex items-center gap-2">
                                                             {selectedPlan === 'bureau_etude' ? t.signup.submitFreeBtn : t.signup.submitPayBtn}
-                                                            <ArrowRight className="w-5 h-5" />
+                                                            <ArrowRight className="w-5 h-5 rtl:rotate-180" />
                                                         </span>
                                                     )}
                                                 </Button>
                                                 <p className="text-center text-xs text-slate-400 mt-4 flex items-center justify-center gap-2">
-                                                    <Lock className="w-3 h-3" /> {t.signup.secureStripeNote}
+                                                    <Lock className="w-3 h-3" />{" "}
+                                                    {selectedPlan === 'bureau_etude' ? t.signup.noCardImmediateNote : t.signup.secureStripeNote}
                                                 </p>
                                             </div>
                                         </div>

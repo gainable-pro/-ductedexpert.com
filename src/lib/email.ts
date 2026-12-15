@@ -8,12 +8,16 @@ export async function sendEmail({
     to,
     subject,
     html,
-    text
+    text,
+    forceFrom,
+    replyTo
 }: {
     to: string | string[];
     subject: string;
     html: string;
     text?: string;
+    forceFrom?: string;
+    replyTo?: string;
 }) {
     const resendApiKey = process.env.RESEND_API_KEY;
 
@@ -24,50 +28,42 @@ export async function sendEmail({
 
     const resend = new Resend(resendApiKey);
 
-    try {
-        const primaryFrom = process.env.RESEND_FROM_EMAIL || 'Gainable.fr <contact@gainable.fr>';
-        const result = await resend.emails.send({
-            from: primaryFrom,
-            to,
-            subject,
-            html,
-            text
-        });
+    const candidates = [
+        forceFrom,
+        "DuctedExpert.com <contact@ductedexpert.com>",
+        "DuctedExpert.com <contact@gainable.fr>",
+        "DuctedExpert.com <conseil@gainable.ch>",
+        process.env.RESEND_FROM_EMAIL ? `DuctedExpert.com <${process.env.RESEND_FROM_EMAIL.replace(/^.*<|>$/g, "").trim()}>` : undefined,
+        "DuctedExpert.com <noreply@gainable.ch>",
+        "DuctedExpert.com <onboarding@resend.dev>",
+    ].filter((v, idx, arr): v is string => Boolean(v) && arr.indexOf(v) === idx);
 
-        if (result.error) {
-            console.error("Resend Primary Email Error:", result.error);
-            // Fallback 1: noreply@gainable.fr
-            const fallbackResult = await resend.emails.send({
-                from: 'Gainable.fr <noreply@gainable.fr>',
+    let lastError = "Unknown Resend error";
+
+    for (const sender of candidates) {
+        try {
+            const result = await resend.emails.send({
+                from: sender,
                 to,
                 subject,
                 html,
-                text
+                text,
+                ...(replyTo ? { replyTo } : {}),
             });
-            if (fallbackResult.error) {
-                console.error("Resend Fallback 1 Error:", fallbackResult.error);
-                // Fallback 2: onboarding@resend.dev (Resend Sandbox)
-                const sandboxResult = await resend.emails.send({
-                    from: 'Gainable.fr <onboarding@resend.dev>',
-                    to,
-                    subject,
-                    html,
-                    text
-                });
-                if (sandboxResult.error) {
-                    console.error("Resend Sandbox Error:", sandboxResult.error);
-                    return { success: false, error: result.error.message || JSON.stringify(result.error) };
-                }
-                return { success: true, data: sandboxResult.data };
-            }
-            return { success: true, data: fallbackResult.data };
-        }
 
-        return { success: true, data: result.data };
-    } catch (error: any) {
-        console.error("Resend Exception:", error);
-        return { success: false, error: error?.message || String(error) };
+            if (!result.error) {
+                return { success: true, data: result.data, senderUsed: sender };
+            }
+
+            lastError = result.error.message || JSON.stringify(result.error);
+            console.warn(`[Resend] Sender "${sender}" rejected (${lastError}), trying next fallback...`);
+        } catch (err: any) {
+            lastError = err?.message || String(err);
+            console.warn(`[Resend] Exception with sender "${sender}":`, lastError);
+        }
     }
+
+    return { success: false, error: lastError };
 }
 
 // Specific Email: Expert Verified Label

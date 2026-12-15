@@ -3,6 +3,7 @@ import { stripe } from "@/lib/stripe";
 import { prisma } from "@/lib/prisma"; // Shared instance
 import { headers } from "next/headers";
 import Stripe from "stripe";
+import { completePaidRegistrationFromSession } from "@/lib/registration-flow";
 
 // Remove local instantiation logic
 
@@ -31,10 +32,18 @@ export async function POST(req: NextRequest) {
         // 1. Checkout Completed -> Activate Expert + Link Customer
         // ----------------------------------------------------
         if (event.type === "checkout.session.completed") {
-            const expertId = session.metadata?.expertId;
+            const registrationAttemptId = session.metadata?.registrationAttemptId;
+            let expertId = session.metadata?.expertId;
             const prospectId = session.metadata?.prospectId;
             const commercialId = session.metadata?.commercialId;
             const subscriptionId = session.subscription as string;
+
+            if (registrationAttemptId) {
+                const completed = await completePaidRegistrationFromSession(session);
+                if (completed?.expert?.id) {
+                    expertId = completed.expert.id;
+                }
+            }
 
             // Handle Commercial Prospect Sale
             if (prospectId && commercialId) {
