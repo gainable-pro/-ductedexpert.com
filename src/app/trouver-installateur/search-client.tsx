@@ -94,6 +94,10 @@ function SearchPageContent({ initialExperts, initialView }: { initialExperts: an
     const [selectedTechs, setSelectedTechs] = useState<string[]>(getListParam('technologies'));
     const [selectedBatiments, setSelectedBatiments] = useState<string[]>(getListParam('batiments'));
 
+    const INITIAL_BATCH = 12;
+    const SCROLL_BATCH = 16;
+    const [visibleCount, setVisibleCount] = useState(INITIAL_BATCH);
+    const loadMoreRef = useRef<HTMLDivElement | null>(null);
     const [experts, setExperts] = useState<any[]>(initialExperts);
     const [isLoading, setIsLoading] = useState(false);
 
@@ -117,8 +121,10 @@ function SearchPageContent({ initialExperts, initialView }: { initialExperts: an
         try {
             const params = new URLSearchParams();
 
+            const testCountry = searchParams?.get('testCountry');
             const testLat = searchParams?.get('testLat');
             const testLng = searchParams?.get('testLng');
+            if (testCountry) params.append('testCountry', testCountry);
             if (testLat) params.append('testLat', testLat);
             if (testLng) params.append('testLng', testLng);
 
@@ -156,6 +162,7 @@ function SearchPageContent({ initialExperts, initialView }: { initialExperts: an
             if (res.ok) {
                 const data = await res.json();
                 setExperts(data);
+                setVisibleCount(INITIAL_BATCH);
             }
         } catch (error) {
             console.error("Error fetching experts:", error);
@@ -163,6 +170,21 @@ function SearchPageContent({ initialExperts, initialView }: { initialExperts: an
             setIsLoading(false);
         }
     };
+
+    useEffect(() => {
+        const sentinel = loadMoreRef.current;
+        if (!sentinel || visibleCount >= experts.length) return;
+        const observer = new IntersectionObserver(
+            (entries) => {
+                if (entries[0]?.isIntersecting) {
+                    setVisibleCount((prev) => Math.min(prev + SCROLL_BATCH, experts.length));
+                }
+            },
+            { rootMargin: "800px 0px" }
+        );
+        observer.observe(sentinel);
+        return () => observer.disconnect();
+    }, [visibleCount, experts.length]);
 
     const isFirstRender = useRef(true);
 
@@ -366,7 +388,7 @@ function SearchPageContent({ initialExperts, initialView }: { initialExperts: an
                             {isLoading ? (
                                 <p>{t.home.loadingExperts}</p>
                             ) : experts.length > 0 ? (
-                                experts.map(pro => (
+                                experts.slice(0, visibleCount).map(pro => (
                                     <ProCard
                                         key={pro.id}
                                         id={pro.id}
@@ -402,6 +424,9 @@ function SearchPageContent({ initialExperts, initialView }: { initialExperts: an
                                 <NoResultsForm location={locationFilter} country={countryFilter} />
                             )}
                         </div>
+                        {visibleCount < experts.length && (
+                            <div ref={loadMoreRef} className="h-8 w-full" aria-hidden="true" />
+                        )}
                     </main>
 
                     {/* --- RIGHT: MAP (Sticky) --- */}

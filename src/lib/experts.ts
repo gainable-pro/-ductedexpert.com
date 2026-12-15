@@ -2,22 +2,17 @@ import { Prisma, ExpertType } from "@prisma/client";
 import { unstable_cache } from "next/cache";
 import { prisma } from "./prisma";
 import { normalizeCountryIso } from "@/components/seo/JsonLd";
+import { sortDuctedExpertsByIpGeo } from "./geo-sort";
 
-const SYSTEM_SLUGS = ['gainable-fr', 'redaction-gainable', 'bureau-etude-gainable'];
+const SYSTEM_SLUGS = ['gainable-fr', 'redaction-gainable', 'gainable-redaction', 'bureau-etude-gainable'];
 
-function isFrenchDomesticRecord(expert: { slug?: string | null; pays?: string | null; expert_type?: string | null }): boolean {
+function isExcludedSystemOrDpeRecord(expert: { slug?: string | null; expert_type?: string | null }): boolean {
     if (expert.expert_type === 'diagnostics_dpe') return true;
     const slug = (expert.slug || '').toLowerCase();
-    if (
-        SYSTEM_SLUGS.includes(slug) ||
-        slug.startsWith('climatisation-pompe-a-chaleur-') ||
-        slug.startsWith('bureau-etude-thermique-') ||
-        slug.startsWith('diagnostic-immobilier-')
-    ) {
+    if (SYSTEM_SLUGS.includes(slug) || slug.startsWith('diagnostic-immobilier-')) {
         return true;
     }
-    const iso = normalizeCountryIso(expert.pays, 'FR');
-    return iso === 'FR';
+    return false;
 }
 
 const getAllActiveInternationalExpertsCached = unstable_cache(
@@ -27,10 +22,6 @@ const getAllActiveInternationalExpertsCached = unstable_cache(
                 status: { equals: 'active', mode: 'insensitive' },
                 slug: { notIn: SYSTEM_SLUGS },
                 expert_type: { in: [ExpertType.cvc_climatisation, ExpertType.bureau_detude] },
-                NOT: [
-                    { pays: { equals: 'France', mode: 'insensitive' } },
-                    { pays: { equals: 'FR', mode: 'insensitive' } },
-                ],
             },
             include: {
                 technologies: true,
@@ -43,9 +34,9 @@ const getAllActiveInternationalExpertsCached = unstable_cache(
                 },
             },
         });
-        return rows.filter((e) => !isFrenchDomesticRecord(e));
+        return rows.filter((e) => !isExcludedSystemOrDpeRecord(e));
     },
-    ["ductedexpert-intl-active-experts-v4"],
+    ["ductedexpert-intl-active-experts-v6"],
     { revalidate: 300, tags: ["active-experts"] }
 );
 
@@ -61,6 +52,7 @@ export type ExpertFilters = {
     lng?: number;
     ipLat?: number;
     ipLng?: number;
+    ipCountry?: string;
 };
 
 function getDistance(lat1: number, lon1: number, lat2: number, lon2: number) {
@@ -76,19 +68,10 @@ function getDistance(lat1: number, lon1: number, lat2: number, lon2: number) {
 
 export async function getExperts(filters: ExpertFilters) {
     try {
-        // Strictly reject France queries on DuctedExpert (French market is exclusively served by gainable.fr)
-        if (filters.country && normalizeCountryIso(filters.country, 'GB') === 'FR') {
-            return [];
-        }
-
         const where: Prisma.ExpertWhereInput = {
             status: { equals: 'active', mode: 'insensitive' },
             slug: { notIn: SYSTEM_SLUGS },
             expert_type: { in: [ExpertType.cvc_climatisation, ExpertType.bureau_detude] },
-            NOT: [
-                { pays: { equals: 'France', mode: 'insensitive' } },
-                { pays: { equals: 'FR', mode: 'insensitive' } },
-            ],
         };
 
         if (filters.q) {
@@ -165,7 +148,7 @@ export async function getExperts(filters: ExpertFilters) {
 
         const filterDuctedPool = (pool: any[]) =>
             pool.filter((e) => {
-                if (isFrenchDomesticRecord(e)) return false;
+                if (isExcludedSystemOrDpeRecord(e)) return false;
                 if (filters.q) {
                     const qLow = filters.q.toLowerCase();
                     if (
@@ -181,8 +164,12 @@ export async function getExperts(filters: ExpertFilters) {
                         return false;
                     }
                 }
-                if (filters.country && !(e.pays || "").toLowerCase().includes(filters.country.toLowerCase())) {
-                    return false;
+                if (filters.country) {
+                    const wantedIso = normalizeCountryIso(filters.country, 'GB');
+                    const empIso = normalizeCountryIso(e.pays, 'FR');
+                    if (empIso !== wantedIso && !(e.pays || "").toLowerCase().includes(filters.country.toLowerCase())) {
+                        return false;
+                    }
                 }
                 if (filters.types && filters.types.length > 0) {
                     const mapped: string[] = [];
@@ -246,21 +233,12 @@ export async function getExperts(filters: ExpertFilters) {
                 if (!bHasCoords) return -1;
                 return getDistance(searchLat, searchLng, aLat, aLng) - getDistance(searchLat, searchLng, bLat, bLng);
             });
-        } else if (hasIpCoords) {
-            const ipLat = filters.ipLat!;
-            const ipLng = filters.ipLng!;
-
-            experts.sort((a, b) => {
-                const aLat = a.lat || 0;
-                const aLng = a.lng || 0;
-                const bLat = b.lat || 0;
-                const bLng = b.lng || 0;
-                const aHasCoords = aLat !== 0 && aLng !== 0;
-                const bHasCoords = bLat !== 0 && bLng !== 0;
-                if (!aHasCoords && !bHasCoords) return 0;
-                if (!aHasCoords) return 1;
-                if (!bHasCoords) return -1;
-                return getDistance(ipLat, ipLng, aLat, aLng) - getDistance(ipLat, ipLng, bLat, bLng);
+        } else {
+            experts = sortDuctedExpertsByIpGeo(experts, {
+                ipCountry: filters.ipCountry,
+                ipLat: filters.ipLat,
+                ipLng: filters.ipLng,
+                nearbyRadiusKm: 150,
             });
         }
 

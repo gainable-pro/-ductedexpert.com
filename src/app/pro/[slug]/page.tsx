@@ -98,22 +98,27 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
         }
 
         const countryIso = normalizeCountryIso(expert.pays, 'FR');
-        const isFrenchProfile = countryIso === 'FR';
+        const isGainableCanonicalProfile =
+            countryIso === 'FR' ||
+            expert.slug.startsWith('climatisation-pompe-a-chaleur-') ||
+            expert.slug.startsWith('bureau-etude-thermique-');
         const typeTranslated = translateTerm(expert.expert_type, locale);
         const translatedDescription = await translateText(expert.description, locale, "expert_description");
-        const title = `${expert.nom_entreprise} — ${typeTranslated} in ${expert.ville} | DuctedExpert`;
+        const title = `${expert.nom_entreprise} — ${typeTranslated} (${expert.ville}) | DuctedExpert`;
         const description = translatedDescription
             ? translatedDescription.slice(0, 155)
-            : `${expert.nom_entreprise} — ${typeTranslated} in ${expert.ville}. ${dict.home.freeQuote}.`;
+            : `${expert.nom_entreprise} — ${typeTranslated} (${expert.ville}). ${dict.home.freeQuote}.`;
         const canonical = `https://www.ductedexpert.com/${locale}/pro/${expert.slug}`;
 
         return {
             title,
             description,
-            alternates: {
-                canonical,
-                languages: getAlternatesUrls(`/pro/${expert.slug}`),
-            },
+            alternates: isGainableCanonicalProfile
+                ? { canonical }
+                : {
+                      canonical,
+                      languages: getAlternatesUrls(`/pro/${expert.slug}`),
+                  },
             openGraph: {
                 title,
                 description,
@@ -121,8 +126,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
                 siteName: 'DuctedExpert',
                 type: 'profile',
             },
-            robots: isFrenchProfile
-                ? { index: false, follow: false }
+            robots: isGainableCanonicalProfile
+                ? { index: false, follow: true }
                 : { index: true, follow: true },
         };
     } catch {

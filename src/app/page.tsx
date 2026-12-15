@@ -45,13 +45,25 @@ export default async function SearchPage({
 
     const latStr = headerList.get("x-vercel-ip-latitude");
     const lngStr = headerList.get("x-vercel-ip-longitude");
+    const ipCountry = ((resolvedParams.testCountry as string) || headerList.get("x-vercel-ip-country") || "").toUpperCase();
     const testLat = resolvedParams.testLat ? parseFloat(resolvedParams.testLat as string) : undefined;
     const testLng = resolvedParams.testLng ? parseFloat(resolvedParams.testLng as string) : undefined;
 
     const ipLat = testLat || (latStr ? parseFloat(latStr) : undefined);
     const ipLng = testLng || (lngStr ? parseFloat(lngStr) : undefined);
 
-    const initialView = { center: [51.5074, -0.1278], zoom: 4 };
+    const countryMapCenters: Record<string, { center: number[]; zoom: number }> = {
+        ES: { center: [40.4168, -3.7038], zoom: 6 },
+        IT: { center: [42.5, 12.5], zoom: 6 },
+        DE: { center: [51.1657, 10.4515], zoom: 6 },
+        CH: { center: [46.8182, 8.2275], zoom: 7 },
+        BE: { center: [50.5039, 4.4699], zoom: 7 },
+        MA: { center: [32.8, -6.8], zoom: 6 },
+        FR: { center: [46.6033, 1.8883], zoom: 6 },
+        GB: { center: [53.5, -2.0], zoom: 6 },
+        FI: { center: [62.0, 25.0], zoom: 5 },
+    };
+    const initialView = countryMapCenters[ipCountry] || { center: [46.8, 7.5], zoom: 4 };
 
     const activeCity = (resolvedParams.city as string)?.trim() || "";
 
@@ -65,6 +77,7 @@ export default async function SearchPage({
         interventions: (resolvedParams.interventions as string)?.split(",").filter(Boolean) || [],
         ipLat,
         ipLng,
+        ipCountry,
     };
 
     const filterParam = resolvedParams.filter as string;
@@ -74,7 +87,25 @@ export default async function SearchPage({
         filters.types.push('societe', 'bureau');
     }
 
-    const initialExperts = await getExperts(filters);
+    const allFetchedExperts = await getExperts(filters);
+    // Keep client payload lean (strip long description text) so homepage HTML stays fast & lightweight even with 200+ pros
+    const initialExperts = allFetchedExperts.map((exp) => ({
+        id: exp.id,
+        slug: exp.slug,
+        name: exp.name,
+        city: exp.city,
+        country: exp.country,
+        expertTypes: exp.expertTypes,
+        interventions: exp.interventions,
+        technologies: exp.technologies,
+        marques: exp.marques,
+        logoUrl: exp.logoUrl,
+        coverPhoto: (exp as any).coverPhoto || null,
+        telephone: exp.telephone,
+        lat: exp.lat,
+        lng: exp.lng,
+        isLabeled: exp.isLabeled,
+    }));
     const faqItems = dict.home.faq;
 
     return (

@@ -174,14 +174,11 @@ function isPurgedFrenchOrTrapPath(pathname: string): boolean {
         return true;
     }
 
-    // Purge leaked French gainable.fr domestic artisan & system /pro/* profiles
+    // Purge leaked French DPE & system /pro/* profiles while allowing active HVAC/Engineering pros on map & listing
     if (
         subPath === '/pro/gainable-fr' ||
         subPath === '/pro/redaction-gainable' ||
         subPath === '/pro/bureau-etude-gainable' ||
-        subPath.startsWith('/pro/air-g-energie') ||
-        subPath.startsWith('/pro/climatisation-pompe-a-chaleur-') ||
-        subPath.startsWith('/pro/bureau-etude-thermique-') ||
         subPath.startsWith('/pro/diagnostic-immobilier-')
     ) {
         return true;
