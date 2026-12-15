@@ -658,18 +658,20 @@ export function translateTerm(term: string, locale: Locale): string {
 }
 
 export const INTERNATIONAL_COUNTRIES = [
+    { value: "France", code: "fr", flag: "🇫🇷" },
     { value: "United Kingdom", code: "gb", flag: "🇬🇧" },
     { value: "United States", code: "us", flag: "🇺🇸" },
     { value: "Canada", code: "ca", flag: "🇨🇦" },
     { value: "Germany", code: "de", flag: "🇩🇪" },
     { value: "Switzerland", code: "ch", flag: "🇨🇭" },
+    { value: "Belgium", code: "be", flag: "🇧🇪" },
     { value: "Spain", code: "es", flag: "🇪🇸" },
     { value: "Italy", code: "it", flag: "🇮🇹" },
     { value: "Finland", code: "fi", flag: "🇫🇮" },
+    { value: "Morocco", code: "ma", flag: "🇲🇦" },
     { value: "Saudi Arabia", code: "sa", flag: "🇸🇦" },
     { value: "United Arab Emirates", code: "ae", flag: "🇦🇪" },
     { value: "Qatar", code: "qa", flag: "🇶🇦" },
-    { value: "Morocco", code: "ma", flag: "🇲🇦" },
     { value: "Australia", code: "au", flag: "🇦🇺" },
 ];
 

@@ -64,8 +64,8 @@ export function sortDuctedExpertsByIpGeo<
 
     const tier1Nearby: Array<{ item: T; distKm: number; jitter: number }> = [];
     const tier2SameCountry: T[] = [];
-    const tier3OtherIntl: T[] = [];
-    const tier4FranceFallback: T[] = [];
+    const tier3FrancePriority: T[] = [];
+    const tier4OtherIntl: T[] = [];
 
     for (const item of pool) {
         const iso = normalizeCountryIso(item.country ?? item.pays, "FR");
@@ -83,10 +83,10 @@ export function sortDuctedExpertsByIpGeo<
 
         if (hasSameCountry && iso === reqIso) {
             tier2SameCountry.push(item);
-        } else if (iso !== "FR") {
-            tier3OtherIntl.push(item);
+        } else if (iso === "FR") {
+            tier3FrancePriority.push(item);
         } else {
-            tier4FranceFallback.push(item);
+            tier4OtherIntl.push(item);
         }
     }
 
@@ -100,7 +100,7 @@ export function sortDuctedExpertsByIpGeo<
     return [
         ...tier1Nearby.map((x) => x.item),
         ...shuffleArray(tier2SameCountry),
-        ...shuffleArray(tier3OtherIntl),
-        ...shuffleArray(tier4FranceFallback),
+        ...shuffleArray(tier3FrancePriority),
+        ...shuffleArray(tier4OtherIntl),
     ];
 }

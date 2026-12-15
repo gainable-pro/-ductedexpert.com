@@ -95,7 +95,35 @@ export async function getExperts(filters: ExpertFilters) {
         }
 
         if (filters.country) {
-            where.pays = { contains: filters.country, mode: 'insensitive' };
+            const wantedIso = normalizeCountryIso(filters.country, 'GB');
+            const countryVariantsMap: Record<string, string[]> = {
+                FR: ['France', 'FR'],
+                DE: ['Germany', 'Allemagne', 'Deutschland', 'DE'],
+                ES: ['Spain', 'Espagne', 'España', 'ES'],
+                IT: ['Italy', 'Italie', 'Italia', 'IT'],
+                MA: ['Morocco', 'Maroc', 'MA'],
+                CH: ['Switzerland', 'Suisse', 'Schweiz', 'CH'],
+                BE: ['Belgium', 'Belgique', 'BE'],
+                FI: ['Finland', 'Finlande', 'Suomi', 'FI'],
+                GB: ['United Kingdom', 'UK', 'GB'],
+                US: ['United States', 'USA', 'US'],
+                CA: ['Canada', 'CA'],
+            };
+            const variants = countryVariantsMap[wantedIso];
+            if (variants) {
+                where.AND = [
+                    ...(where.AND ? (Array.isArray(where.AND) ? where.AND : [where.AND]) : []),
+                    {
+                        OR: variants.map((v) => ({
+                            pays: v.length === 2
+                                ? { equals: v, mode: 'insensitive' as const }
+                                : { contains: v, mode: 'insensitive' as const },
+                        })),
+                    },
+                ];
+            } else {
+                where.pays = { contains: filters.country, mode: 'insensitive' };
+            }
         }
 
         if (filters.types && filters.types.length > 0) {
