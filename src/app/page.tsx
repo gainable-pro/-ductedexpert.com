@@ -62,6 +62,8 @@ export default async function SearchPage({
         FR: { center: [46.6033, 1.8883], zoom: 6 },
         GB: { center: [53.5, -2.0], zoom: 6 },
         FI: { center: [62.0, 25.0], zoom: 5 },
+        US: { center: [39.5, -98.35], zoom: 4 },
+        CA: { center: [49.5, -96.0], zoom: 4 },
     };
     const initialView = countryMapCenters[ipCountry] || { center: [46.8, 7.5], zoom: 4 };
 
