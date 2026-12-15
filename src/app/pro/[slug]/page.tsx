@@ -102,23 +102,38 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
             countryIso === 'FR' ||
             expert.slug.startsWith('climatisation-pompe-a-chaleur-') ||
             expert.slug.startsWith('bureau-etude-thermique-');
+        const nativeLocale =
+            countryIso === 'DE'
+                ? 'de'
+                : countryIso === 'ES'
+                  ? 'es'
+                  : countryIso === 'IT'
+                    ? 'it'
+                    : countryIso === 'FI'
+                      ? 'fi'
+                      : ['SA', 'AE', 'QA', 'MA'].includes(countryIso)
+                        ? 'ar'
+                        : 'en';
+        const isNativeLocaleView = locale === nativeLocale;
         const typeTranslated = translateTerm(expert.expert_type, locale);
         const translatedDescription = await translateText(expert.description, locale, "expert_description");
-        const title = `${expert.nom_entreprise} — ${typeTranslated} (${expert.ville}) | DuctedExpert`;
-        const description = translatedDescription
-            ? translatedDescription.slice(0, 155)
-            : `${expert.nom_entreprise} — ${typeTranslated} (${expert.ville}). ${dict.home.freeQuote}.`;
-        const canonical = `https://www.ductedexpert.com/${locale}/pro/${expert.slug}`;
+        const title =
+            isNativeLocaleView && expert.metaTitle
+                ? expert.metaTitle.replace(/\s*\|\s*DuctedExpert\s*$/i, '') + ' | DuctedExpert'
+                : `${expert.nom_entreprise} — ${typeTranslated} (${expert.ville}) | DuctedExpert`;
+        const description =
+            isNativeLocaleView && expert.metaDesc
+                ? expert.metaDesc.slice(0, 158)
+                : translatedDescription
+                  ? translatedDescription.slice(0, 155)
+                  : `${expert.nom_entreprise} — ${typeTranslated} (${expert.ville}). ${dict.home.freeQuote}.`;
+        const canonical = `https://www.ductedexpert.com/${nativeLocale}/pro/${expert.slug}`;
+        const shouldIndex = !isGainableCanonicalProfile && isNativeLocaleView;
 
         return {
             title,
             description,
-            alternates: isGainableCanonicalProfile
-                ? { canonical }
-                : {
-                      canonical,
-                      languages: getAlternatesUrls(`/pro/${expert.slug}`),
-                  },
+            alternates: { canonical },
             openGraph: {
                 title,
                 description,
@@ -126,9 +141,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
                 siteName: 'DuctedExpert',
                 type: 'profile',
             },
-            robots: isGainableCanonicalProfile
-                ? { index: false, follow: true }
-                : { index: true, follow: true },
+            robots: shouldIndex
+                ? { index: true, follow: true }
+                : { index: false, follow: true },
         };
     } catch {
         return {
