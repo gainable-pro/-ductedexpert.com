@@ -134,60 +134,27 @@ export default async function SearchPage({
                 />
             )}
 
-            {/* VISIBLE ABOVE-THE-FOLD H1 HERO — LIGHT BRAND PALETTE */}
-            <section className="bg-gradient-to-r from-slate-50/90 via-white to-[#FFFDF7] border-b border-slate-200/80 py-5 md:py-6 px-4">
-                <div className="container mx-auto max-w-6xl">
-                    <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
-                        <div className="space-y-1.5 max-w-3xl border-l-[3px] rtl:border-l-0 rtl:border-r-[3px] border-[#D59B2B] pl-3.5 rtl:pl-0 rtl:pr-3.5">
-                            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#D59B2B]">
-                                {dict.home.geoBadge}
-                            </p>
-                            <h1 className="text-lg sm:text-xl md:text-2xl font-bold text-[#1F2D3D] leading-snug tracking-tight">
-                                {dict.home.seoMainTitle}
-                            </h1>
-                            <p className="text-xs sm:text-sm text-slate-500 leading-relaxed">
-                                {dict.home.metaDesc}
-                            </p>
-                        </div>
-
-                        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-                            <Link
-                                href={getLocalizedUrl('findInstaller', locale)}
-                                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#D59B2B] hover:bg-[#b88622] text-white text-xs sm:text-sm font-bold transition-colors shadow-xs"
-                            >
-                                <span>{dict.footer.findInstaller}</span>
-                                <ArrowRight className={`w-4 h-4 ${locale === 'ar' ? 'rotate-180' : ''}`} />
-                            </Link>
-                            <Link
-                                href={withLocalePath('/inscription', locale)}
-                                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 hover:border-[#D59B2B]/50 text-[#1F2D3D] text-xs sm:text-sm font-semibold transition-colors"
-                            >
-                                <span>{dict.nav.proSpace}</span>
-                            </Link>
-                        </div>
+            {/* VISIBLE ABOVE-THE-FOLD H1 BANNER — LIGHT BRAND PALETTE (ALIGNED WITH GAINABLE) */}
+            <section className="bg-gradient-to-r from-slate-50/90 via-white to-[#FFFDF7] border-b border-slate-200/80 py-3.5 md:py-4">
+                <div className="container mx-auto px-4 flex flex-col md:flex-row md:items-center md:justify-between gap-2.5">
+                    <div className="border-l-[3px] rtl:border-l-0 rtl:border-r-[3px] border-[#D59B2B] pl-3.5 rtl:pl-0 rtl:pr-3.5">
+                        <h1 className="text-base sm:text-lg md:text-xl font-bold text-[#1F2D3D] leading-snug tracking-tight">
+                            {dict.home.seoMainTitle}
+                        </h1>
+                        <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+                            {dict.home.metaDesc}
+                        </p>
                     </div>
-
-                    {/* Quick Country Hub Pills */}
-                    <div className="flex flex-wrap items-center gap-2 pt-3.5 mt-4 border-t border-slate-200/70">
-                        {INTERNATIONAL_MARKETS.map((m) => {
-                            const targetLoc = (getMarketIndexableLocales(m).includes(locale) ? locale : 'en') as Locale;
-                            return (
-                                <Link
-                                    key={m.slug}
-                                    href={withLocalePath(`/hvac/${m.slug}`, targetLoc)}
-                                    className="px-2.5 py-1 rounded-lg bg-slate-50 hover:bg-[#FFF8ED] border border-slate-200/80 hover:border-[#D59B2B]/50 text-xs font-medium text-slate-600 hover:text-[#B88622] transition-colors"
-                                >
-                                    {m.name[locale] || m.name.en}
-                                </Link>
-                            );
-                        })}
+                    <div className="hidden lg:flex items-center gap-2 shrink-0 text-xs font-semibold text-[#B88622] bg-[#FFF8ED] border border-[#D59B2B]/35 px-3.5 py-1.5 rounded-full shadow-2xs">
+                        <ShieldCheck className="w-4 h-4 text-[#D59B2B]" />
+                        <span>{dict.home.geoCheck1}</span>
                     </div>
                 </div>
             </section>
 
             <SearchPageClient initialExperts={initialExperts} initialView={initialView} />
 
-            {/* GEO / AEO OVERVIEW */}
+            {/* GEO / AEO OVERVIEW + INTERNATIONAL COUNTRY HUB LINKS */}
             <section className="bg-[#162230] text-white py-14 md:py-16 border-y border-slate-800/80">
                 <div className="container mx-auto px-4 max-w-5xl">
                     <div className="border-l-2 rtl:border-l-0 rtl:border-r-2 border-[#D59B2B] pl-5 md:pl-7 rtl:pl-0 rtl:pr-5 md:rtl:pr-7 mb-10">
@@ -214,6 +181,20 @@ export default async function SearchPage({
                             <Globe2 className="w-5 h-5 text-[#D59B2B] shrink-0 mt-0.5" />
                             <span className="text-sm font-medium text-slate-200">{dict.home.geoCheck3}</span>
                         </div>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2 pt-8 mt-8 border-t border-white/10">
+                        {INTERNATIONAL_MARKETS.map((m) => {
+                            const targetLoc = (getMarketIndexableLocales(m).includes(locale) ? locale : 'en') as Locale;
+                            return (
+                                <Link
+                                    key={m.slug}
+                                    href={withLocalePath(`/hvac/${m.slug}`, targetLoc)}
+                                    className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-[#D59B2B]/20 border border-white/10 hover:border-[#D59B2B]/50 text-xs font-medium text-slate-300 hover:text-white transition-colors"
+                                >
+                                    {m.name[locale] || m.name.en}
+                                </Link>
+                            );
+                        })}
                     </div>
                 </div>
             </section>
