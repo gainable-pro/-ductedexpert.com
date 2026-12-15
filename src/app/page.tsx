@@ -101,18 +101,18 @@ export default async function SearchPage({
                 />
             )}
 
-            {/* VISIBLE ABOVE-THE-FOLD H1 HERO */}
-            <section className="bg-gradient-to-r from-[#1F2D3D] via-[#192533] to-[#121c27] text-white border-b border-slate-800 py-8 md:py-10 px-4">
+            {/* VISIBLE ABOVE-THE-FOLD H1 HERO — LIGHT BRAND PALETTE */}
+            <section className="bg-gradient-to-r from-slate-50/90 via-white to-[#FFFDF7] border-b border-slate-200/80 py-5 md:py-6 px-4">
                 <div className="container mx-auto max-w-6xl">
-                    <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-                        <div className="space-y-2.5 max-w-3xl">
-                            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#D59B2B]">
+                    <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+                        <div className="space-y-1.5 max-w-3xl border-l-[3px] rtl:border-l-0 rtl:border-r-[3px] border-[#D59B2B] pl-3.5 rtl:pl-0 rtl:pr-3.5">
+                            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#D59B2B]">
                                 {dict.home.geoBadge}
                             </p>
-                            <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-white leading-tight">
+                            <h1 className="text-lg sm:text-xl md:text-2xl font-bold text-[#1F2D3D] leading-snug tracking-tight">
                                 {dict.home.seoMainTitle}
                             </h1>
-                            <p className="text-sm md:text-base text-slate-300 leading-relaxed">
+                            <p className="text-xs sm:text-sm text-slate-500 leading-relaxed">
                                 {dict.home.metaDesc}
                             </p>
                         </div>
@@ -120,14 +120,14 @@ export default async function SearchPage({
                         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
                             <Link
                                 href={getLocalizedUrl('findInstaller', locale)}
-                                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#D59B2B] hover:bg-[#b88622] text-white text-xs sm:text-sm font-bold transition-colors shadow-md"
+                                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#D59B2B] hover:bg-[#b88622] text-white text-xs sm:text-sm font-bold transition-colors shadow-xs"
                             >
                                 <span>{dict.footer.findInstaller}</span>
                                 <ArrowRight className={`w-4 h-4 ${locale === 'ar' ? 'rotate-180' : ''}`} />
                             </Link>
                             <Link
                                 href={withLocalePath('/inscription', locale)}
-                                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white text-xs sm:text-sm font-semibold transition-colors"
+                                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 hover:border-[#D59B2B]/50 text-[#1F2D3D] text-xs sm:text-sm font-semibold transition-colors"
                             >
                                 <span>{dict.nav.proSpace}</span>
                             </Link>
@@ -135,14 +135,14 @@ export default async function SearchPage({
                     </div>
 
                     {/* Quick Country Hub Pills */}
-                    <div className="flex flex-wrap items-center gap-2 pt-5 mt-5 border-t border-white/10">
+                    <div className="flex flex-wrap items-center gap-2 pt-3.5 mt-4 border-t border-slate-200/70">
                         {INTERNATIONAL_MARKETS.map((m) => {
                             const targetLoc = (getMarketIndexableLocales(m).includes(locale) ? locale : 'en') as Locale;
                             return (
                                 <Link
                                     key={m.slug}
                                     href={withLocalePath(`/hvac/${m.slug}`, targetLoc)}
-                                    className="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-[#D59B2B]/20 border border-white/10 hover:border-[#D59B2B]/50 text-xs font-medium text-slate-200 hover:text-white transition-colors"
+                                    className="px-2.5 py-1 rounded-lg bg-slate-50 hover:bg-[#FFF8ED] border border-slate-200/80 hover:border-[#D59B2B]/50 text-xs font-medium text-slate-600 hover:text-[#B88622] transition-colors"
                                 >
                                     {m.name[locale] || m.name.en}
                                 </Link>
