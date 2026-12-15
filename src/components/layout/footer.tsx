@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLanguage } from "@/components/layout/language-provider";
-import { LOCALE_LABELS, SUPPORTED_LOCALES, getLocalizedUrl, findRouteByPath, withLocalePath } from "@/lib/i18n";
+import { LOCALE_LABELS, Locale, SUPPORTED_LOCALES, getLocalizedUrl, findRouteByPath, withLocalePath } from "@/lib/i18n";
 import { CountryFlag } from "@/components/ui/country-flag";
-import { INTERNATIONAL_MARKETS } from "@/data/international-markets";
+import { INTERNATIONAL_MARKETS, getMarketCountry, getMarketIndexableLocales } from "@/data/international-markets";
 
 export function Footer() {
     const { locale, t } = useLanguage();
@@ -18,9 +18,13 @@ export function Footer() {
                 {/* International SEO Language Links (100% self-domain, zero external cross-links) */}
                 <div className="flex justify-center items-center flex-wrap gap-2.5 pb-10 mb-10 border-b border-slate-800/80 text-xs font-medium">
                     {SUPPORTED_LOCALES.map((loc) => {
+                        const hvacMatch = pathname.match(/\/hvac\/([^/]+)/);
+                        const hvacCountry = hvacMatch ? getMarketCountry(hvacMatch[1]) : undefined;
                         const targetUrl = routeMatch?.routeKey
                             ? getLocalizedUrl(routeMatch.routeKey, loc)
-                            : withLocalePath(pathname, loc);
+                            : hvacCountry && !getMarketIndexableLocales(hvacCountry).includes(loc)
+                              ? getLocalizedUrl('home', loc)
+                              : withLocalePath(pathname, loc);
                         return (
                             <Link
                                 key={loc}
@@ -147,15 +151,18 @@ export function Footer() {
 
                 {/* International Country Hubs Links */}
                 <div className="py-6 border-b border-slate-800/80 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-slate-400">
-                    {INTERNATIONAL_MARKETS.map((m) => (
-                        <Link
-                            key={m.slug}
-                            href={withLocalePath(`/hvac/${m.slug}`, locale)}
-                            className="hover:text-[#D59B2B] transition-colors"
-                        >
-                            {m.name[locale] || m.name.en}
-                        </Link>
-                    ))}
+                    {INTERNATIONAL_MARKETS.map((m) => {
+                        const targetLoc = (getMarketIndexableLocales(m).includes(locale) ? locale : 'en') as Locale;
+                        return (
+                            <Link
+                                key={m.slug}
+                                href={withLocalePath(`/hvac/${m.slug}`, targetLoc)}
+                                className="hover:text-[#D59B2B] transition-colors"
+                            >
+                                {m.name[locale] || m.name.en}
+                            </Link>
+                        );
+                    })}
                 </div>
 
                 {/* Bottom bar (no public /admin link) */}

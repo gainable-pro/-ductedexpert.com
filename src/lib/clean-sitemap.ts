@@ -1,6 +1,6 @@
 import { prisma, withDbRetry } from '@/lib/prisma';
 import { SUPPORTED_LOCALES, LOCALIZED_ROUTES, RouteKey } from '@/lib/i18n';
-import { INTERNATIONAL_MARKETS } from '@/data/international-markets';
+import { INTERNATIONAL_MARKETS, getMarketIndexableLocales } from '@/data/international-markets';
 import { normalizeCountryIso } from '@/components/seo/JsonLd';
 
 const BASE_URL = 'https://www.ductedexpert.com';
@@ -40,9 +40,9 @@ export async function generateCleanSitemapXml(): Promise<string> {
         }
     }
 
-    // 2. International Country Hub pages across all 6 languages (12 countries x 6 = 72 URLs -> 126 total clean URLs)
+    // 2. International Country Hub pages restricted to each country's natural language(s) + English (22 clean URLs)
     for (const country of INTERNATIONAL_MARKETS) {
-        for (const loc of SUPPORTED_LOCALES) {
+        for (const loc of getMarketIndexableLocales(country)) {
             entries.push(
                 `  <url>\n    <loc>${BASE_URL}/${loc}/hvac/${country.slug}</loc>\n    <lastmod>${STABLE_LASTMOD}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.85</priority>\n  </url>`
             );
@@ -106,7 +106,7 @@ export async function generateCleanSitemapXml(): Promise<string> {
                     );
                     if (!hasCityPro) continue;
 
-                    for (const loc of SUPPORTED_LOCALES) {
+                    for (const loc of getMarketIndexableLocales(country)) {
                         entries.push(
                             `  <url>\n    <loc>${BASE_URL}/${loc}/hvac/${country.slug}/${city.slug}</loc>\n    <lastmod>${STABLE_LASTMOD}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.80</priority>\n  </url>`
                         );

@@ -766,3 +766,16 @@ export function getMarketCity(countrySlug: string, citySlug: string): { country:
     if (!city) return undefined;
     return { country, city };
 }
+
+/**
+ * Natural indexable languages for a Country/City Hub:
+ * Strictly the country's official/default locale(s) + English ("en") — eliminating
+ * artificial cross-language combinations (e.g. Finnish for Morocco or Arabic for Finland).
+ */
+export function getMarketIndexableLocales(country: MarketCountry): string[] {
+    const set = new Set<string>([country.defaultLocale, "en"]);
+    if (country.code === "CH") {
+        set.add("it");
+    }
+    return Array.from(set);
+}

@@ -2,8 +2,8 @@ import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { getServerLocale } from '@/lib/server-locale';
-import { Locale, SUPPORTED_LOCALES, withLocalePath } from '@/lib/i18n';
-import { getMarketCity, getCityDisplayName, getCityGrantInfo } from '@/data/international-markets';
+import { Locale, withLocalePath } from '@/lib/i18n';
+import { getMarketCity, getCityDisplayName, getCityGrantInfo, getMarketIndexableLocales } from '@/data/international-markets';
 import { prisma, withDbRetry } from '@/lib/prisma';
 import {
     MapPin,
@@ -355,9 +355,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     }
 
     const canonicalUrl = `https://www.ductedexpert.com/${locale}/hvac/${country.slug}/${city.slug}`;
+    const allowedLocales = getMarketIndexableLocales(country);
+    const shouldIndex = hasVerifiedLocalPros && allowedLocales.includes(locale);
 
     const languages: Record<string, string> = {};
-    for (const l of SUPPORTED_LOCALES) {
+    for (const l of allowedLocales) {
         languages[l] = `https://www.ductedexpert.com/${l}/hvac/${country.slug}/${city.slug}`;
     }
     languages['x-default'] = `https://www.ductedexpert.com/en/hvac/${country.slug}/${city.slug}`;
@@ -365,10 +367,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     return {
         title,
         description,
-        alternates: {
-            canonical: canonicalUrl,
-            languages,
-        },
+        alternates: shouldIndex
+            ? {
+                  canonical: canonicalUrl,
+                  languages,
+              }
+            : {
+                  canonical: canonicalUrl,
+              },
         openGraph: {
             title,
             description,
@@ -377,7 +383,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
             type: "website",
         },
         robots: {
-            index: hasVerifiedLocalPros,
+            index: shouldIndex,
             follow: true,
         },
     };

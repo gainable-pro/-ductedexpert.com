@@ -2,8 +2,8 @@ import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { getServerLocale } from '@/lib/server-locale';
-import { Locale, SUPPORTED_LOCALES, withLocalePath, getLocalizedUrl } from '@/lib/i18n';
-import { getMarketCountry, getCityDisplayName, INTERNATIONAL_MARKETS } from '@/data/international-markets';
+import { Locale, withLocalePath, getLocalizedUrl } from '@/lib/i18n';
+import { getMarketCountry, getCityDisplayName, getMarketIndexableLocales, INTERNATIONAL_MARKETS } from '@/data/international-markets';
 import { prisma, withDbRetry } from '@/lib/prisma';
 import {
     MapPin,
@@ -223,8 +223,11 @@ export async function generateMetadata({ params }: CountryPageProps): Promise<Me
     }
 
     const canonicalUrl = `https://www.ductedexpert.com/${locale}/hvac/${country.slug}`;
+    const allowedLocales = getMarketIndexableLocales(country);
+    const shouldIndex = allowedLocales.includes(locale);
+
     const languages: Record<string, string> = {};
-    for (const l of SUPPORTED_LOCALES) {
+    for (const l of allowedLocales) {
         languages[l] = `https://www.ductedexpert.com/${l}/hvac/${country.slug}`;
     }
     languages['x-default'] = `https://www.ductedexpert.com/en/hvac/${country.slug}`;
@@ -232,10 +235,14 @@ export async function generateMetadata({ params }: CountryPageProps): Promise<Me
     return {
         title,
         description,
-        alternates: {
-            canonical: canonicalUrl,
-            languages,
-        },
+        alternates: shouldIndex
+            ? {
+                  canonical: canonicalUrl,
+                  languages,
+              }
+            : {
+                  canonical: canonicalUrl,
+              },
         openGraph: {
             title,
             description,
@@ -244,7 +251,7 @@ export async function generateMetadata({ params }: CountryPageProps): Promise<Me
             type: "website",
         },
         robots: {
-            index: true,
+            index: shouldIndex,
             follow: true,
         },
     };
@@ -543,19 +550,22 @@ export default async function CountryHvacHubPage({ params }: CountryPageProps) {
                         {ui.otherMarketsTitle}
                     </h2>
                     <div className="flex flex-wrap gap-2">
-                        {INTERNATIONAL_MARKETS.map((m) => (
-                            <Link
-                                key={m.slug}
-                                href={withLocalePath(`/hvac/${m.slug}`, locale)}
-                                className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-all ${
-                                    m.slug === country.slug
-                                        ? 'bg-[#1F2D3D] text-white shadow-xs'
-                                        : 'bg-white border border-slate-200 text-slate-700 hover:border-[#D59B2B] hover:text-[#D59B2B]'
-                                }`}
-                            >
-                                {m.name[locale] || m.name.en}
-                            </Link>
-                        ))}
+                        {INTERNATIONAL_MARKETS.map((m) => {
+                            const targetLoc = (getMarketIndexableLocales(m).includes(locale) ? locale : 'en') as Locale;
+                            return (
+                                <Link
+                                    key={m.slug}
+                                    href={withLocalePath(`/hvac/${m.slug}`, targetLoc)}
+                                    className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-all ${
+                                        m.slug === country.slug
+                                            ? 'bg-[#1F2D3D] text-white shadow-xs'
+                                            : 'bg-white border border-slate-200 text-slate-700 hover:border-[#D59B2B] hover:text-[#D59B2B]'
+                                    }`}
+                                >
+                                    {m.name[locale] || m.name.en}
+                                </Link>
+                            );
+                        })}
                     </div>
                 </section>
             </main>

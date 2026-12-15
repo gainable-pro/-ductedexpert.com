@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { MapPin, ShieldCheck, ArrowRight, Wrench } from 'lucide-react';
 import { getServerLocale } from '@/lib/server-locale';
 import { Locale, getLocalizedAlternates, getLocalizedUrl, withLocalePath } from '@/lib/i18n';
-import { INTERNATIONAL_MARKETS, getCityDisplayName } from '@/data/international-markets';
+import { INTERNATIONAL_MARKETS, getCityDisplayName, getMarketIndexableLocales } from '@/data/international-markets';
 import { prisma, withDbRetry } from '@/lib/prisma';
 import { ItemListJsonLd, JsonLd, normalizeCountryIso } from '@/components/seo/JsonLd';
 import { ContactWizard } from '@/components/features/contact/contact-wizard';
@@ -293,18 +293,19 @@ export default async function FindInstallerPage() {
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                         {INTERNATIONAL_MARKETS.map((country) => {
                             const cName = country.name[locale] || country.name.en;
+                            const targetLoc = (getMarketIndexableLocales(country).includes(locale) ? locale : 'en') as Locale;
                             return (
                                 <div key={country.slug} className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 flex flex-col justify-between">
                                     <div>
                                         <h3 className="text-xl font-bold text-[#1F2D3D] border-b border-slate-100 pb-3 mb-4 flex items-center justify-between gap-2">
                                             <Link
-                                                href={withLocalePath(`/hvac/${country.slug}`, locale)}
+                                                href={withLocalePath(`/hvac/${country.slug}`, targetLoc)}
                                                 className="hover:text-[#D59B2B] transition-colors"
                                             >
                                                 {cName}
                                             </Link>
                                             <Link
-                                                href={withLocalePath(`/hvac/${country.slug}`, locale)}
+                                                href={withLocalePath(`/hvac/${country.slug}`, targetLoc)}
                                                 className="text-xs text-[#D59B2B] font-bold hover:underline shrink-0"
                                             >
                                                 {copy.viewCountryHub}
@@ -314,10 +315,10 @@ export default async function FindInstallerPage() {
                                             {country.cities.slice(0, 10).map((c) => (
                                                 <Link
                                                     key={c.slug}
-                                                    href={withLocalePath(`/hvac/${country.slug}/${c.slug}`, locale)}
+                                                    href={withLocalePath(`/hvac/${country.slug}/${c.slug}`, targetLoc)}
                                                     className="text-xs bg-slate-50 hover:bg-[#FFF8ED] text-slate-700 hover:text-[#D59B2B] px-3 py-1.5 rounded-lg border border-slate-200/70 transition-colors"
                                                 >
-                                                    {getCityDisplayName(c, locale)}
+                                                    {getCityDisplayName(c, targetLoc)}
                                                 </Link>
                                             ))}
                                         </div>

@@ -5,10 +5,10 @@ import SearchPageClient from '@/app/trouver-installateur/search-client';
 import { getExperts } from '@/lib/experts';
 import { ItemListJsonLd } from '@/components/seo/JsonLd';
 import { getServerLocale } from '@/lib/server-locale';
-import { getAlternatesUrls, getDictionary, getLocalizedUrl, withLocalePath } from '@/lib/i18n';
+import { Locale, getAlternatesUrls, getDictionary, getLocalizedUrl, withLocalePath } from '@/lib/i18n';
 import { ShieldCheck, Award, Globe2, ArrowRight } from 'lucide-react';
 import { HomeFaqAccordion } from '@/components/features/home-faq-accordion';
-import { INTERNATIONAL_MARKETS } from '@/data/international-markets';
+import { INTERNATIONAL_MARKETS, getMarketIndexableLocales } from '@/data/international-markets';
 
 export const dynamic = 'force-dynamic';
 
@@ -136,15 +136,18 @@ export default async function SearchPage({
 
                     {/* Quick Country Hub Pills */}
                     <div className="flex flex-wrap items-center gap-2 pt-5 mt-5 border-t border-white/10">
-                        {INTERNATIONAL_MARKETS.map((m) => (
-                            <Link
-                                key={m.slug}
-                                href={withLocalePath(`/hvac/${m.slug}`, locale)}
-                                className="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-[#D59B2B]/20 border border-white/10 hover:border-[#D59B2B]/50 text-xs font-medium text-slate-200 hover:text-white transition-colors"
-                            >
-                                {m.name[locale] || m.name.en}
-                            </Link>
-                        ))}
+                        {INTERNATIONAL_MARKETS.map((m) => {
+                            const targetLoc = (getMarketIndexableLocales(m).includes(locale) ? locale : 'en') as Locale;
+                            return (
+                                <Link
+                                    key={m.slug}
+                                    href={withLocalePath(`/hvac/${m.slug}`, targetLoc)}
+                                    className="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-[#D59B2B]/20 border border-white/10 hover:border-[#D59B2B]/50 text-xs font-medium text-slate-200 hover:text-white transition-colors"
+                                >
+                                    {m.name[locale] || m.name.en}
+                                </Link>
+                            );
+                        })}
                     </div>
                 </div>
             </section>
