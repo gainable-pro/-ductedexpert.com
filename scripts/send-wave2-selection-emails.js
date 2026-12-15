@@ -500,6 +500,7 @@ function buildEmailDocument(cohortKey, item, options = { includeFrenchTranslatio
     const testArg = (args.find((a) => a.startsWith("--test=")) || "").split("=")[1];
     const cohortArg = ((args.find((a) => a.startsWith("--cohort=")) || "").split("=")[1] || "ALL").toUpperCase();
     const scheduleArg = (args.find((a) => a.startsWith("--schedule=")) || "").split("=")[1];
+    const staggerDateArg = (args.find((a) => a.startsWith("--stagger-date=")) || "").split("=")[1]; // e.g. 2026-12-16
     const sendNow = args.includes("--send-now");
 
     const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, "utf8"));
@@ -572,7 +573,7 @@ function buildEmailDocument(cohortKey, item, options = { includeFrenchTranslatio
         return;
     }
 
-    if (!sendNow && !scheduleArg) {
+    if (!sendNow && !scheduleArg && !staggerDateArg) {
         console.log("ℹ️ Mode APERÇU uniquement (aucun email envoyé aux 233 entreprises).");
         return;
     }
@@ -610,7 +611,33 @@ function buildEmailDocument(cohortKey, item, options = { includeFrenchTranslatio
             html: mail.html,
             text: mail.text,
         };
-        if (scheduleArg) payload.scheduledAt = scheduleArg;
+        let effectiveScheduledAt = scheduleArg || null;
+        if (staggerDateArg) {
+            // Compute per-cohort staggered window in CET (+01:00) so emails drip gently all day during local business hours:
+            // FI (25): 10:00 -> 11:40 CET (1 email every 4 min)
+            // BE (32): 10:02 -> 12:37 CET (1 email every ~4.8 min)
+            // CA_FR (53): 14:00 -> 17:32 CET = 08:00 -> 11:32 Montreal (1 email every 4 min)
+            // CA_EN (23): 15:02 -> 16:57 CET = 09:02 -> 10:57 Toronto (1 email every 5 min)
+            // US (100): 15:30 -> 21:00 CET = 09:30 -> 15:00 EST / morning PST (1 email every 3.3 min)
+            const cohortItems = byCohort[item.cohortKey] || [];
+            const idxInCohort = Math.max(0, cohortItems.findIndex((x) => x.email === item.email));
+            const windows = {
+                FI: { startMin: 10 * 60, spanMin: 100 },
+                BE: { startMin: 10 * 60 + 2, spanMin: 155 },
+                CA_FR: { startMin: 14 * 60, spanMin: 212 },
+                CA_EN: { startMin: 15 * 60 + 2, spanMin: 115 },
+                US: { startMin: 15 * 60 + 30, spanMin: 330 },
+            };
+            const w = windows[item.cohortKey] || { startMin: 10 * 60, spanMin: 300 };
+            const totalInCohort = Math.max(1, cohortItems.length - 1);
+            const offsetMin = Math.round((idxInCohort / totalInCohort) * w.spanMin);
+            const totalMin = w.startMin + offsetMin;
+            const hh = String(Math.floor(totalMin / 60)).padStart(2, "0");
+            const mm = String(totalMin % 60).padStart(2, "0");
+            const ss = String((idxInCohort * 17) % 60).padStart(2, "0");
+            effectiveScheduledAt = `${staggerDateArg}T${hh}:${mm}:${ss}+01:00`;
+        }
+        if (effectiveScheduledAt) payload.scheduledAt = effectiveScheduledAt;
 
         const res = await resend.emails.send(payload);
         if (res.error) {
@@ -619,10 +646,10 @@ function buildEmailDocument(cohortKey, item, options = { includeFrenchTranslatio
             previousLog[em] = { status: "error", error: res.error.message, attemptedAt: new Date().toISOString() };
         } else {
             sentCount++;
-            console.log(`[${i + 1}/${targetList.length}] ✅ [${item.cohortKey}] ${rotatingFrom} -> ${em} (${item.companyName}) [ID: ${res.data?.id}]`);
+            console.log(`[${i + 1}/${targetList.length}] ✅ [${item.cohortKey}] ${effectiveScheduledAt || "NOW"} | ${rotatingFrom} -> ${em} (${item.companyName}) [ID: ${res.data?.id}]`);
             previousLog[em] = {
-                status: scheduleArg ? "scheduled" : "sent",
-                scheduledAt: scheduleArg || null,
+                status: effectiveScheduledAt ? "scheduled" : "sent",
+                scheduledAt: effectiveScheduledAt || null,
                 cohortKey: item.cohortKey,
                 from: rotatingFrom,
                 resendId: res.data?.id,
