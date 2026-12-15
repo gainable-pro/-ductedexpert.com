@@ -1,15 +1,36 @@
 import { Prisma, ExpertType } from "@prisma/client";
 import { unstable_cache } from "next/cache";
 import { prisma } from "./prisma";
-import activeExpertsFallback from "@/data/active-experts-fallback.json";
+import { normalizeCountryIso } from "@/components/seo/JsonLd";
 
-const getAllActiveDuctedExpertsCached = unstable_cache(
+const SYSTEM_SLUGS = ['gainable-fr', 'redaction-gainable', 'bureau-etude-gainable'];
+
+function isFrenchDomesticRecord(expert: { slug?: string | null; pays?: string | null; expert_type?: string | null }): boolean {
+    if (expert.expert_type === 'diagnostics_dpe') return true;
+    const slug = (expert.slug || '').toLowerCase();
+    if (
+        SYSTEM_SLUGS.includes(slug) ||
+        slug.startsWith('climatisation-pompe-a-chaleur-') ||
+        slug.startsWith('bureau-etude-thermique-') ||
+        slug.startsWith('diagnostic-immobilier-')
+    ) {
+        return true;
+    }
+    const iso = normalizeCountryIso(expert.pays, 'FR');
+    return iso === 'FR';
+}
+
+const getAllActiveInternationalExpertsCached = unstable_cache(
     async () => {
-        return await prisma.expert.findMany({
+        const rows = await prisma.expert.findMany({
             where: {
                 status: { equals: 'active', mode: 'insensitive' },
-                slug: { not: 'gainable-fr' },
+                slug: { notIn: SYSTEM_SLUGS },
                 expert_type: { in: [ExpertType.cvc_climatisation, ExpertType.bureau_detude] },
+                NOT: [
+                    { pays: { equals: 'France', mode: 'insensitive' } },
+                    { pays: { equals: 'FR', mode: 'insensitive' } },
+                ],
             },
             include: {
                 technologies: true,
@@ -22,8 +43,9 @@ const getAllActiveDuctedExpertsCached = unstable_cache(
                 },
             },
         });
+        return rows.filter((e) => !isFrenchDomesticRecord(e));
     },
-    ["ductedexpert-active-experts-v3"],
+    ["ductedexpert-intl-active-experts-v4"],
     { revalidate: 300, tags: ["active-experts"] }
 );
 
@@ -42,7 +64,7 @@ export type ExpertFilters = {
 };
 
 function getDistance(lat1: number, lon1: number, lat2: number, lon2: number) {
-    const R = 6371; // km
+    const R = 6371;
     const dLat = (lat2 - lat1) * Math.PI / 180;
     const dLon = (lon2 - lon1) * Math.PI / 180;
     const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
@@ -54,11 +76,19 @@ function getDistance(lat1: number, lon1: number, lat2: number, lon2: number) {
 
 export async function getExperts(filters: ExpertFilters) {
     try {
-        // Base filter: active experts, exclude real-estate diagnostics (diagnostics_dpe)
+        // Strictly reject France queries on DuctedExpert (French market is exclusively served by gainable.fr)
+        if (filters.country && normalizeCountryIso(filters.country, 'GB') === 'FR') {
+            return [];
+        }
+
         const where: Prisma.ExpertWhereInput = {
             status: { equals: 'active', mode: 'insensitive' },
-            slug: { not: 'gainable-fr' },
-            expert_type: { in: [ExpertType.cvc_climatisation, ExpertType.bureau_detude] }
+            slug: { notIn: SYSTEM_SLUGS },
+            expert_type: { in: [ExpertType.cvc_climatisation, ExpertType.bureau_detude] },
+            NOT: [
+                { pays: { equals: 'France', mode: 'insensitive' } },
+                { pays: { equals: 'FR', mode: 'insensitive' } },
+            ],
         };
 
         if (filters.q) {
@@ -135,7 +165,7 @@ export async function getExperts(filters: ExpertFilters) {
 
         const filterDuctedPool = (pool: any[]) =>
             pool.filter((e) => {
-                if (e.expert_type === "diagnostics_dpe") return false;
+                if (isFrenchDomesticRecord(e)) return false;
                 if (filters.q) {
                     const qLow = filters.q.toLowerCase();
                     if (
@@ -163,9 +193,9 @@ export async function getExperts(filters: ExpertFilters) {
                 return true;
             });
 
-        let experts: any[];
+        let experts: any[] = [];
         try {
-            experts = hasCustomQuery
+            const fetched = hasCustomQuery
                 ? await prisma.expert.findMany({
                       where,
                       include: {
@@ -179,10 +209,12 @@ export async function getExperts(filters: ExpertFilters) {
                           }
                       }
                   })
-                : filterDuctedPool([...(await getAllActiveDuctedExpertsCached())]);
+                : [...(await getAllActiveInternationalExpertsCached())];
+            experts = filterDuctedPool(fetched);
         } catch (dbErr) {
-            console.warn("DuctedExpert getExperts DB timeout — using resilient snapshot fallback:", dbErr);
-            experts = filterDuctedPool([...(activeExpertsFallback as any[])]);
+            // Never fall back to active-experts-fallback.json (100% French gainable.fr pros)!
+            console.warn("DuctedExpert getExperts DB timeout — returning empty international list:", dbErr);
+            experts = [];
         }
 
         const hasSearchCoords = filters.lat !== undefined && filters.lng !== undefined;

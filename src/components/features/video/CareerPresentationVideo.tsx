@@ -43,7 +43,7 @@ const VIDEO_CONFIG_BY_LOCALE: Record<Locale, VideoConfig> = {
     poster: "/videos/ductedexpert-presentation-poster.jpg",
   },
   ar: {
-    title: "فيديو تقديم منصة DuctedExpert & Gainable.ma",
+    title: "فيديو تقديم منصة DuctedExpert الدولية",
     subtitle: "اكتشف في الفيديو نموذج المنصة والقيمة المضافة للخبراء المعتمدين",
     videoSrc: "/videos/ductedexpert-presentation-ar.mp4",
     poster: "/videos/ductedexpert-presentation-ar-poster.jpg",

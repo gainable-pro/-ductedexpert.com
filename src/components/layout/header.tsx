@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { Globe, Menu, ChevronDown, ExternalLink } from "lucide-react";
+import { Globe, Menu, ChevronDown } from "lucide-react";
 import Image from "next/image";
 import { LoginDropdown } from "@/components/layout/login-dropdown";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle, SheetDescription } from "@/components/ui/sheet";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import * as React from "react";
 import { useLanguage } from "@/components/layout/language-provider";
 import { LOCALE_LABELS, Locale, SUPPORTED_LOCALES, stripLocalePrefix, withLocalePath, findRouteByPath, getLocalizedUrl } from "@/lib/i18n";
@@ -20,7 +20,6 @@ function LanguageSelector({ mobile = false }: { mobile?: boolean }) {
         setLocale(newLocale);
         setOpen(false);
         const stripped = stripLocalePrefix(pathname);
-        // For dashboard/admin/commercial routes, stay on same route and just update cookie/state
         if (
             stripped.startsWith('/dashboard') ||
             stripped.startsWith('/admin') ||
@@ -42,16 +41,6 @@ function LanguageSelector({ mobile = false }: { mobile?: boolean }) {
         router.push(target + search);
     };
 
-    const handleFrRedirect = () => {
-        setOpen(false);
-        window.location.href = "https://www.gainable.fr";
-    };
-
-    const handleMaRedirect = () => {
-        setOpen(false);
-        window.location.href = "https://www.gainable.ma";
-    };
-
     if (mobile) {
         return (
             <div className="flex flex-wrap items-center gap-2 py-2">
@@ -69,28 +58,6 @@ function LanguageSelector({ mobile = false }: { mobile?: boolean }) {
                         <span className="uppercase">{loc}</span>
                     </button>
                 ))}
-                {/* Maroc option redirects to gainable.ma */}
-                <button
-                    type="button"
-                    onClick={handleMaRedirect}
-                    title="Aller sur Gainable.ma (Maroc)"
-                    className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold border border-emerald-200 bg-emerald-50 text-emerald-900 hover:bg-emerald-100 transition-all shadow-sm"
-                >
-                    <span>🇲🇦</span>
-                    <span className="uppercase">MA</span>
-                    <span className="text-[10px] text-emerald-700 font-bold">↗</span>
-                </button>
-                {/* French option redirects to gainable.fr */}
-                <button
-                    type="button"
-                    onClick={handleFrRedirect}
-                    title="Aller sur Gainable.fr (France)"
-                    className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold border border-amber-200 bg-amber-50 text-amber-900 hover:bg-amber-100 transition-all shadow-sm"
-                >
-                    <span>🇫🇷</span>
-                    <span className="uppercase">FR</span>
-                    <span className="text-[10px] text-amber-700 font-bold">↗</span>
-                </button>
             </div>
         );
     }
@@ -110,7 +77,7 @@ function LanguageSelector({ mobile = false }: { mobile?: boolean }) {
             {open && (
                 <>
                     <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
-                    <div className="absolute right-0 rtl:right-auto rtl:left-0 mt-2 w-52 max-w-[calc(100vw-2rem)] bg-white rounded-xl shadow-xl border border-slate-100 py-1.5 z-50">
+                    <div className="absolute right-0 rtl:right-auto rtl:left-0 mt-2 w-48 max-w-[calc(100vw-2rem)] bg-white rounded-xl shadow-xl border border-slate-100 py-1.5 z-50">
                         <div className="px-3.5 py-1 text-[10px] uppercase font-bold text-slate-400 tracking-wider">
                             Language
                         </div>
@@ -129,38 +96,6 @@ function LanguageSelector({ mobile = false }: { mobile?: boolean }) {
                                 <span className="uppercase text-[10px] font-bold text-slate-400">{loc}</span>
                             </button>
                         ))}
-
-                        <div className="my-1 border-t border-slate-100" />
-
-                        {/* Maroc: redirects directly to gainable.ma */}
-                        <button
-                            type="button"
-                            onClick={handleMaRedirect}
-                            className="w-full flex items-center justify-between px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-emerald-50/70 hover:text-emerald-700 transition-colors"
-                        >
-                            <span className="flex items-center gap-1.5">
-                                <span>🇲🇦</span>
-                                <span>Maroc</span>
-                            </span>
-                            <span className="inline-flex items-center gap-1 text-[10px] text-emerald-700 font-bold uppercase">
-                                gainable.ma ↗
-                            </span>
-                        </button>
-
-                        {/* French: redirects directly to gainable.fr */}
-                        <button
-                            type="button"
-                            onClick={handleFrRedirect}
-                            className="w-full flex items-center justify-between px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-amber-50/70 hover:text-[#D59B2B] transition-colors"
-                        >
-                            <span className="flex items-center gap-1.5">
-                                <span>🇫🇷</span>
-                                <span>France</span>
-                            </span>
-                            <span className="inline-flex items-center gap-1 text-[10px] text-amber-700 font-bold uppercase">
-                                gainable.fr ↗
-                            </span>
-                        </button>
                     </div>
                 </>
             )}
@@ -175,17 +110,20 @@ export function Header() {
     const { locale, t } = useLanguage();
 
     const logoSrc = "/ductedexpert-logo.png";
+    const logoAlt = "DuctedExpert — Concealed Ducted Air Conditioning & VRF Central HVAC Engineering";
 
     if (isLandingPage) {
         return (
             <header className="sticky top-0 z-50 w-full bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80 border-b border-slate-100 shadow-sm">
                 <div className="container mx-auto flex py-2 items-center justify-between px-4">
-                    <Link href={withLocalePath("/", locale)} className="relative h-16 w-52 md:h-20 md:w-64 block">
+                    <Link href={withLocalePath("/", locale)} className="shrink-0 flex items-center">
                         <Image
                             src={logoSrc}
-                            alt="DuctedExpert.com - The Platform for HVAC Experts"
-                            fill
-                            className="object-contain object-left rtl:object-right"
+                            alt={logoAlt}
+                            width={224}
+                            height={64}
+                            sizes="(max-width: 768px) 180px, 224px"
+                            className="h-14 md:h-16 w-auto object-contain"
                             priority
                         />
                     </Link>
@@ -198,22 +136,24 @@ export function Header() {
     return (
         <header className="sticky top-0 z-50 w-full bg-white border-b border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
             <div className="container mx-auto flex h-16 md:h-20 items-center justify-between gap-4 px-3 sm:px-4">
-                {/* Logo */}
+                {/* Logo with explicit intrinsic width, height, and responsive sizes */}
                 <Link
                     href={withLocalePath("/", locale)}
-                    className="relative h-12 w-40 sm:h-14 sm:w-48 md:h-16 md:w-56 shrink-0 block transition-opacity hover:opacity-90"
-                    aria-label="DuctedExpert.com - The Platform for HVAC Experts"
+                    className="shrink-0 flex items-center transition-opacity hover:opacity-90"
+                    aria-label={logoAlt}
                 >
                     <Image
                         src={logoSrc}
-                        alt="DuctedExpert.com - The Platform for HVAC Experts"
-                        fill
-                        className="object-contain object-left rtl:object-right"
+                        alt={logoAlt}
+                        width={224}
+                        height={64}
+                        sizes="(max-width: 640px) 160px, (max-width: 768px) 192px, 224px"
+                        className="h-11 sm:h-12 md:h-14 w-auto object-contain"
                         priority
                     />
                 </Link>
 
-                {/* Desktop Nav: Experts, Air Conditioning, Engineering Office, Verified Expert, Why Us */}
+                {/* Desktop Nav */}
                 <nav className="hidden lg:flex items-center gap-6">
                     <Link
                         href={getLocalizedUrl('home', locale)}

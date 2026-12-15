@@ -31,14 +31,16 @@ export function LanguageProvider({
         const firstSeg = pathname.split("/").filter(Boolean)[0];
         if (isValidLocale(firstSeg) && firstSeg !== locale) {
             setLocaleState(firstSeg);
-            document.cookie = `NEXT_LOCALE=${firstSeg}; path=/; max-age=31536000; SameSite=Lax`;
+            const secureFlag = typeof window !== "undefined" && window.location.protocol === "https:" ? "; Secure" : "";
+            document.cookie = `NEXT_LOCALE=${firstSeg}; path=/; max-age=31536000; SameSite=Lax${secureFlag}`;
         }
     }, [pathname, locale]);
 
     const setLocale = (loc: Locale) => {
         setLocaleState(loc);
         if (typeof document !== "undefined") {
-            document.cookie = `NEXT_LOCALE=${loc}; path=/; max-age=31536000; SameSite=Lax`;
+            const secureFlag = typeof window !== "undefined" && window.location.protocol === "https:" ? "; Secure" : "";
+            document.cookie = `NEXT_LOCALE=${loc}; path=/; max-age=31536000; SameSite=Lax${secureFlag}`;
             document.documentElement.dir = loc === "ar" ? "rtl" : "ltr";
             document.documentElement.lang = loc;
         }

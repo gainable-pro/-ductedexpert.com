@@ -25,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
     appleWebApp: {
       capable: true,
       statusBarStyle: "default",
-      title: "DuctedExpert.com",
+      title: "DuctedExpert",
     },
     metadataBase: new URL('https://www.ductedexpert.com'),
     title: {
@@ -41,8 +41,8 @@ export async function generateMetadata(): Promise<Metadata> {
       type: 'website',
       locale: locInfo.ogLocale,
       url: `https://www.ductedexpert.com/${locale}`,
-      siteName: 'DuctedExpert.com',
-      images: [{ url: '/assets/logo-share.png', width: 1200, height: 630, alt: 'DuctedExpert.com - International Ducted Air Conditioning & Heat Pump Experts' }],
+      siteName: 'DuctedExpert',
+      images: [{ url: '/ductedexpert-logo.png', width: 1200, height: 630, alt: 'DuctedExpert — Concealed Ducted Air Conditioning & VRF Central HVAC Engineering' }],
     },
     icons: {
       icon: [
@@ -78,7 +78,7 @@ export default async function RootLayout({
   const locInfo = LOCALE_LABELS[locale];
 
   return (
-    <html lang={locInfo.htmlLang} dir={locInfo.dir || 'ltr'}>
+    <html lang={locInfo.htmlLang} dir={locInfo.dir || (locale === 'ar' ? 'rtl' : 'ltr')}>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

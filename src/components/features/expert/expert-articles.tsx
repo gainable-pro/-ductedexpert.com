@@ -89,8 +89,8 @@ export function ExpertArticles({ articles, expertSlug, expertName, locale = DEFA
                 <div className="flex overflow-x-auto snap-x snap-mandatory gap-6 pb-8 -mx-4 px-4 scrollbar-hide">
                     {articles.map((article) => (
                         <div key={article.slug} className="snap-start flex-shrink-0 w-full sm:w-[300px] md:w-[350px]">
-                            <Link href={withLocalePath(`/entreprise/${expertSlug}/articles/${article.slug}`, locale)} className="block h-full">
-                                <article className="h-full bg-white rounded-xl border border-slate-100 shadow-sm hover:shadow-md transition-shadow overflow-hidden flex flex-col">
+                            <div className="block h-full">
+                                <article className="h-full bg-white rounded-xl border border-slate-100 shadow-sm overflow-hidden flex flex-col">
                                     {/* Image */}
                                     <div className="relative h-48 w-full bg-slate-100">
                                         {article.mainImage ? (
@@ -138,7 +138,7 @@ export function ExpertArticles({ articles, expertSlug, expertName, locale = DEFA
                                         </div>
                                     </div>
                                 </article>
-                            </Link>
+                            </div>
                         </div>
                     ))}
                 </div>

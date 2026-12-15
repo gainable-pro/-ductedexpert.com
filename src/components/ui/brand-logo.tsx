@@ -1,6 +1,5 @@
 import Image from "next/image";
 
-// Map brand names to their asset filenames in /public/assets/brands/
 const BRAND_LOGOS: Record<string, string> = {
     "Daikin": "daikin.png",
     "Mitsubishi": "mitsubishi.png",
@@ -18,6 +17,8 @@ const BRAND_LOGOS: Record<string, string> = {
 };
 
 export const BrandLogo = ({ brand, size = 40 }: { brand: string; size?: number }) => {
+    const boxWidth = Math.round(size * 2.6);
+
     if (!brand || brand === "Autre") {
         return (
             <span
@@ -29,11 +30,10 @@ export const BrandLogo = ({ brand, size = 40 }: { brand: string; size?: number }
         );
     }
 
-    // Handle full URL or path if passed
     if (brand.startsWith('http') || brand.startsWith('/')) {
         return (
-            <div className="relative flex items-center justify-center px-1.5 bg-white border border-slate-200/80 rounded-md overflow-hidden" style={{ width: size * 2.6, height: size }}>
-                <img src={brand} alt="Brand logo" className="w-full h-full object-contain p-0.5" />
+            <div className="relative flex items-center justify-center px-1.5 bg-white border border-slate-200/80 rounded-md overflow-hidden" style={{ width: boxWidth, height: size }}>
+                <img src={brand} alt={`${brand} HVAC brand`} width={boxWidth} height={size} className="w-full h-full object-contain p-0.5" loading="lazy" />
             </div>
         );
     }
@@ -52,13 +52,15 @@ export const BrandLogo = ({ brand, size = 40 }: { brand: string; size?: number }
     }
 
     return (
-        <div className="relative flex items-center justify-center px-1.5 bg-white border border-slate-200/80 rounded-md" style={{ width: size * 2.6, height: size }}>
+        <div className="relative flex items-center justify-center px-1.5 bg-white border border-slate-200/80 rounded-md overflow-hidden" style={{ width: boxWidth, height: size }}>
             <Image
                 src={`/assets/brands/${logoFile}`}
-                alt={`${brand} logo`}
-                fill
-                className="object-contain p-0.5"
-                sizes={`${size * 2.6}px`}
+                alt={`${brand} concealed ducted HVAC systems`}
+                width={boxWidth}
+                height={size}
+                sizes={`${boxWidth}px`}
+                loading="lazy"
+                className="w-full h-full object-contain p-0.5"
             />
         </div>
     );

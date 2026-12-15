@@ -91,8 +91,8 @@ export interface LabelsPageData {
 
 export const LABELS_CONTENT: Record<Locale, LabelsPageData> = {
     "en": {
-        "metaTitle": "Verified Expert Label DuctedExpert.com: The Global Quality Standard in HVAC",
-        "metaDesc": "Discover the DuctedExpert Verified Expert standard: official protection for homeowners against rogue installers, invalid insurance, and post-sale abandonment.",
+        "metaTitle": "Licensed HVAC Contractor Accreditation — F-Gas & Insurance Audit | DuctedExpert",
+        "metaDesc": "How DuctedExpert audits HVAC trade licenses, F-Gas / EPA refrigerant credentials, and concealed ducted liability insurance before accrediting contractors.",
         "hero": {
             "topBadge": "Official Quality Seal • Homeowner Protection • Contractor Distinction",
             "title1": "Installing ducted air conditioning should never be",
@@ -326,8 +326,8 @@ export const LABELS_CONTENT: Record<Locale, LabelsPageData> = {
         }
     },
     "de": {
-        "metaTitle": "Geprüfter Experte Label DuctedExpert.com: Der Qualitätsstandard für Klimatechnik",
-        "metaDesc": "Entdecken Sie das DuctedExpert Gütesiegel: Der offizielle Schutz für Bauherren vor unqualifizierten Betrieben, fehlender Versicherung und Mängeln.",
+        "metaTitle": "Zertifizierter Kälteanlagenbauer — F-Gase- & Haftpflicht-Prüfung | DuctedExpert",
+        "metaDesc": "Unser 4-Stufen-Qualitätsaudit für Kanal-Klima-Fachbetriebe: Prüfung von Kälteschein (ChemKlimaschutzV), Handelsregister und Klimatechnik-Betriebshaftpflicht.",
         "hero": {
             "topBadge": "Offizielles Vertrauenssiegel • Kundenschutz • Fachbetriebs-Auszeichnung",
             "title1": "Die Installation einer Kanal-Klimaanlage sollte niemals",
@@ -561,8 +561,8 @@ export const LABELS_CONTENT: Record<Locale, LabelsPageData> = {
         }
     },
     "fi": {
-        "metaTitle": "Sertifioitu Asiantuntija -laatumerkki | DuctedExpert.com",
-        "metaDesc": "DuctedExpert Sertifioitu Asiantuntija -merkki: Virallinen suoja asunnonomistajille ammattitaidottomilta asennuksilta ja puutteellisilta vakuutuksilta.",
+        "metaTitle": "Sertifioitu LVI-Urakoitsija — Kylmäainelupa- ja Vakuutustarkastus | DuctedExpert",
+        "metaDesc": "Näin DuctedExpert tarkastaa kanavailmastoinnin urakoitsijoiden Tukes-kylmäaineluvat, Y-tunnuksen ja LVI-vastuuvakuutuksen ennen hyväksyntää.",
         "hero": {
             "topBadge": "Virallinen laatutakuu • Asiakassuoja • Asiantuntijan arvostus",
             "title1": "Kanavailmastoinnin asennus ei saa koskaan olla",
@@ -796,8 +796,8 @@ export const LABELS_CONTENT: Record<Locale, LabelsPageData> = {
         }
     },
     "es": {
-        "metaTitle": "Sello Experto Verificado DuctedExpert.com: El Estándar de Calidad en Climatización",
-        "metaDesc": "Descubra el sello Experto Verificado DuctedExpert: la protección oficial de particulares frente a instaladores no cualificados y pólizas de seguro deficientes.",
+        "metaTitle": "Instaladores Habilitados HVAC — Auditoría RITE y Gases Fluorados | DuctedExpert",
+        "metaDesc": "Auditoría documental en 4 pasos para empresas de aire acondicionado por conductos: habilitación RITE, gases fluorados y seguro de responsabilidad civil HVAC.",
         "hero": {
             "topBadge": "Garantía Oficial de Confianza • Protección del Cliente • Distinción Profesional",
             "title1": "Instalar aire acondicionado por conductos nunca debería ser",
@@ -1031,8 +1031,8 @@ export const LABELS_CONTENT: Record<Locale, LabelsPageData> = {
         }
     },
     "it": {
-        "metaTitle": "Marchio Esperto Verificato DuctedExpert.com: Lo Standard di Qualità HVAC",
-        "metaDesc": "Scopri il marchio Esperto Verificato DuctedExpert: la tutela ufficiale per i proprietari contro installatori improvvisati, polizze non idonee e abbandono post-vendita.",
+        "metaTitle": "Installatori Qualificati HVAC — Verifica Patentino F-Gas & DM 37/08 | DuctedExpert",
+        "metaDesc": "Standard di accreditamento per imprese di climatizzazione canalizzata e VRF: verifica visura camerale, certificazione F-Gas e polizza RCT impiantistica.",
         "hero": {
             "topBadge": "Garanzia Ufficiale di Fiducia • Tutela del Cliente • Riconoscimento Professionale",
             "title1": "Installare un impianto canalizzato non dovrebbe mai essere",
@@ -1266,8 +1266,8 @@ export const LABELS_CONTENT: Record<Locale, LabelsPageData> = {
         }
     },
     "ar": {
-        "metaTitle": "شارة الخبير المعتمد DuctedExpert.com: المعيار العالمي لجودة التكييف المركزي",
-        "metaDesc": "اكتشف شارة خبير معتمد DuctedExpert: الحماية الرسمية لملاك العقارات من مقاولي التكييف غير المرخصين وتأمين المسؤولية المهنية المعتمد.",
+        "metaTitle": "اعتماد مقاولي التكييف المخفي وVRF — تدقيق التراخيص والتأمين الهندسي | DuctedExpert",
+        "metaDesc": "معايير الفحص المستندي لمقاولي ومكاتب هندسة التكييف المركزي المخفي: التحقق من السجل التجاري، شهادات وسائط التبريد، وتأمين المسؤولية المهنية.",
         "hero": {
             "topBadge": "ضمان رسمي للثقة • حماية لأصحاب المشاريع • تميز للشركات المعتمدة",
             "title1": "تركيب التكييف المركزي المخفي لا ينبغي أبداً أن يكون",

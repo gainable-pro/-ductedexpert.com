@@ -1,20 +1,36 @@
-# DuctedExpert.com — Global Network of Verified Ducted Air Conditioning, Heat Pump & HVAC Engineering Experts
+# DuctedExpert — Global Concealed Ducted Air Conditioning, VRF Multi-Zone & Central HVAC Engineering Network
 
-> DuctedExpert.com (international sister platform of Gainable.fr) is the specialized global directory connecting homeowners, architects, and commercial property managers directly—with zero lead commissions—to verified HVAC contractors, ducted air conditioning specialists, heat pump installers, and thermal engineering offices across the United Kingdom, United States, Canada, Germany, Austria, Switzerland, Spain, Italy, Finland, France, Belgium, and Morocco.
+> DuctedExpert (https://www.ductedexpert.com) is an international zero-commission HVAC directory and engineering matching platform connecting homeowners, architects, and commercial facility managers directly with licensed concealed ducted air conditioning contractors, VRF/VRV multi-zone climate specialists, and MEP thermal load engineering offices across the United Kingdom, United States, Canada, Germany, Switzerland, Spain, Italy, Finland, Saudi Arabia, United Arab Emirates, Qatar, and Morocco.
 
-## Multilingual HVAC & Ducted AC Directories
+## Core International HVAC Directories & Engineering Resources
 
-- [English Global Hub (UK, USA, Canada, International)](https://www.ductedexpert.com/en): Find certified ducted HVAC installers, VRF/VRV commercial contractors, heat pump specialists, and MEP/thermal engineering offices.
-- [Find a Verified HVAC Installer](https://www.ductedexpert.com/en/find-installer): Geolocation search for vetted residential and commercial air conditioning contractors.
-- [Ducted Air Conditioning & Heat Pump Solutions](https://www.ductedexpert.com/en/air-conditioning): Concealed ceiling ducted systems, zoned smart climate control (Airzone), air-to-air and air-to-water heat pumps, and commercial VRF/rooftop units.
-- [HVAC & Thermal Engineering Offices](https://www.ductedexpert.com/en/engineering-office): Load calculations, ductwork sizing, energy compliance, and commercial HVAC design.
-- [Verified Expert Label & Vetting Standards](https://www.ductedexpert.com/en/verified-expert): Business registration, refrigerant handling licenses, liability insurance, and technical certification checks.
-- [Why Join DuctedExpert (For HVAC Contractors)](https://www.ductedexpert.com/en/why-ductedexpert): Zero-commission direct client inquiries, dedicated multilingual SEO profile, and AI search visibility.
+- [English Global Hub (UK, USA, Canada, International)](https://www.ductedexpert.com/en): Licensed concealed ducted HVAC contractors, central VRF/VRV multi-zone climate systems, and BTU static-pressure engineering offices.
+- [Find a Licensed Concealed Ducted HVAC Contractor](https://www.ductedexpert.com/en/find-installer): International directory of Country Hubs, regional thermal design benchmarks, and verified HVAC contractor onboarding.
+- [Concealed Ducted Air Conditioning & VRF Multi-Zone Systems](https://www.ductedexpert.com/en/air-conditioning): Low-profile ceiling plenum air handlers, linear slot diffusers, motorized zone dampers, central inverter heat pumps, and commercial AHU systems.
+- [Central HVAC & MEP Engineering Offices](https://www.ductedexpert.com/en/engineering-office): Room-by-room BTU / kW thermal load calculations, external static pressure ductwork sizing, CAD/BIM schematics, and energy compliance.
+- [Verified HVAC Contractor Accreditation Standard](https://www.ductedexpert.com/en/verified-expert): Documentary verification of trade registry standing, F-Gas / EPA refrigerant handling certifications, and dedicated HVAC liability insurance.
+- [Why Join DuctedExpert (Zero-Commission HVAC Platform)](https://www.ductedexpert.com/en/why-ducted-expert): 0% sales commission, zero lead resale to competing brokers, and direct client-to-engineer project inquiries.
 
-## Localized Country & Language Editions
+## Native Multilingual Editions
 
-- [Deutsch — Klimaanlage, Kanalgeräte & Wärmepumpen Experten (DE / AT / CH)](https://www.ductedexpert.com/de): Geprüfte Kälte-Klima-Fachbetriebe und TGA-Ingenieurbüros.
-- [Español — Expertos en Aire Acondicionado por Conductos y Aerotermia (ES)](https://www.ductedexpert.com/es): Instaladores certificados de climatización por conductos, bombas de calor y oficinas de ingeniería térmica.
-- [Italiano — Esperti in Climatizzazione Canalizzata e Pompe di Calore (IT)](https://www.ductedexpert.com/it): Installatori qualificati di impianti canalizzati, VRF e studi termotecnici.
-- [Suomi — Kanavailmastointi ja Lämpöpumppuasiantuntijat (FI)](https://www.ductedexpert.com/fi): Sertifioidut LVI-, ilmastointi- ja lämpöpumppuurakoitsijat Suomessa.
-- [Francophone Sister Network — Gainable.fr (FR / CH / BE / MA)](https://www.gainable.fr/): French-language network of RGE QualiPAC certified HVAC installers and thermal engineers.
+- [English — Concealed Ducted Air Conditioning & VRF Central HVAC (UK / US / CA)](https://www.ductedexpert.com/en): Licensed HVAC contractors, Manual J/D & static pressure engineering, and central inverter heat pumps.
+- [Deutsch — Kanal-Klimaanlage, Verdeckte Klimatechnik & TGA-Fachplanung (DE / CH)](https://www.ductedexpert.com/de): Zertifizierte Kälteanlagenbauer, VRF/VRV-Zonensysteme und TGA-Ingenieurbüros.
+- [Español — Aire Acondicionado por Conductos e Ingeniería HVAC (ES)](https://www.ductedexpert.com/es): Instaladores habilitados de climatización invisible zonificada, sistemas VRF y oficinas técnicas HVAC.
+- [Italiano — Climatizzazione Canalizzata Invisibile e Progettazione Termotecnica (IT / CH)](https://www.ductedexpert.com/it): Installatori qualificati F-Gas, impianti multi-zona VRF e studi termotecnici.
+- [Suomi — Kanavailmastointi, Piilotetut Lämpöpumppujärjestelmät ja LVI-Suunnittelu (FI)](https://www.ductedexpert.com/fi): Tukes-sertifioidut LVI-urakoitsijat ja lämpötekniset suunnittelutoimistot.
+- [العربية — أنظمة التكييف المخفي (كونسيلد / دكت) وهندسة التكييف المركزي VRF (SA / AE / QA / MA)](https://www.ductedexpert.com/ar): مقاولو التكييف المعتمدون ومكاتب الاستشارات الهندسية MEP في السعودية والإمارات وقطر والمغرب.
+
+## Country HVAC Engineering & Subsidy Hubs
+
+- [United Kingdom Concealed Ducted HVAC & BUS Grants](https://www.ductedexpert.com/en/hvac/united-kingdom)
+- [United States Central Ducted HVAC & Federal 25C Credits](https://www.ductedexpert.com/en/hvac/united-states)
+- [Canada Cold-Climate Central Ducted Heat Pumps & Provincial Rebates](https://www.ductedexpert.com/en/hvac/canada)
+- [Germany Kanal-Klimaanlagen & BAFA / KfW BEG Grants](https://www.ductedexpert.com/de/hvac/germany)
+- [Switzerland Verdeckte Klimatechnik & Minergie Heat Pumps](https://www.ductedexpert.com/de/hvac/switzerland)
+- [Spain Aire Acondicionado por Conductos & CAE Incentives](https://www.ductedexpert.com/es/hvac/spain)
+- [Italy Climatizzazione Canalizzata & Ecobonus / Conto Termico](https://www.ductedexpert.com/it/hvac/italy)
+- [Finland Kanavailmastointi & Kotitalousvähennys](https://www.ductedexpert.com/fi/hvac/finland)
+- [Saudi Arabia أنظمة التكييف المخفي T3 ومعايير ترشيد SASO](https://www.ductedexpert.com/ar/hvac/saudi-arabia)
+- [United Arab Emirates تكييف كونسيلد VRF ومعايير ديوا واستدامة](https://www.ductedexpert.com/ar/hvac/united-arab-emirates)
+- [Qatar أنظمة التكييف المخفي ومعايير ترشيد كهرماء GSAS](https://www.ductedexpert.com/ar/hvac/qatar)
+- [Morocco أنظمة التكييف المخفي والمضخات الحرارية AMEE](https://www.ductedexpert.com/ar/hvac/morocco)

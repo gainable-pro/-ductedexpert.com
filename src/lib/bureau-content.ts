@@ -49,8 +49,8 @@ export interface BureauPageData {
 
 export const BUREAU_CONTENT: Record<Locale, BureauPageData> = {
     en: {
-        metaTitle: "HVAC & Thermal Engineering Offices | Load Calculations & Sizing | DuctedExpert.com",
-        metaDesc: "Connect with certified HVAC thermal engineering offices for precise thermal load calculations, duct network sizing, and energy compliance studies.",
+        metaTitle: "Central HVAC Engineering & BTU Static Pressure Load Design — MEP Offices | DuctedExpert",
+        metaDesc: "Independent HVAC & MEP engineering offices for room-by-room BTU cooling/heating load calculations, static-pressure ductwork sizing, VRF schematics, and CAD/BIM design.",
         hero: {
             title1: "HVAC & THERMAL",
             title2: "ENGINEERING OFFICES",
@@ -116,8 +116,8 @@ export const BUREAU_CONTENT: Record<Locale, BureauPageData> = {
         }
     },
     de: {
-        metaTitle: "TGA- & Klimatechnik-Ingenieurbüros | Heiz-/Kühllastberechnung | DuctedExpert.com",
-        metaDesc: "Finden Sie qualifizierte Ingenieurbüros für TGA, Kühllastberechnung, Kanalnetz-Dimensionierung und Energieaudits. Direkter Kontakt ohne Vermittlungsprovision.",
+        metaTitle: "TGA-Fachplanung Klimatechnik — Kühllastberechnung & Kanalnetz-Auslegung | DuctedExpert",
+        metaDesc: "Spezialisierte TGA-Ingenieurbüros für Heiz- und Kühllastberechnung, Kanalnetz- und Statikdruck-Dimensionierung, VRF-Auslegung und CAD/BIM-Fachplanung.",
         hero: {
             title1: "INGENIEURBÜROS FÜR",
             title2: "TGA & THERMISCHE GEBÄUDESTUDIEN",
@@ -183,8 +183,8 @@ export const BUREAU_CONTENT: Record<Locale, BureauPageData> = {
         }
     },
     fi: {
-        metaTitle: "LVI- ja lämpösuunnittelutoimistot | Lämpökuormitus- ja kanavamitoitus | DuctedExpert.com",
-        metaDesc: "Löydä sertifioidut LVI- ja lämpötekniset suunnittelutoimistot. Tarkat teholaskelmat, kanavamitoitus ja energiaselvitykset suoraan asiantuntijoilta.",
+        metaTitle: "LVI-Suunnittelu & Kanavailmastoinnin Mitoitus — Insinööritoimistot | DuctedExpert",
+        metaDesc: "Riippumattomat LVI-suunnittelutoimistot kanavailmastoinnin painehäviö- ja ilmamäärämitoitukseen, jäähdytysteholaskentaan sekä CAD/BIM-toteutussuunnitteluun.",
         hero: {
             title1: "LVI- JA",
             title2: "LÄMPÖSUUNNITTELUTOIMISTOT",
@@ -250,8 +250,8 @@ export const BUREAU_CONTENT: Record<Locale, BureauPageData> = {
         }
     },
     es: {
-        metaTitle: "Oficinas Técnicas de Ingeniería Térmica y CVC | Cálculo de Cargas | DuctedExpert.com",
-        metaDesc: "Contacte con ingenierías térmicas especializadas en cálculo de cargas, dimensionamiento de conductos CVC y proyectos de eficiencia energética.",
+        metaTitle: "Ingeniería HVAC y Dimensionamiento de Conductos — Cálculo de Cargas | DuctedExpert",
+        metaDesc: "Oficinas técnicas e ingenierías HVAC para cálculo de cargas térmicas, pérdida de carga y presión estática en conductos, diseño VRF y planos CAD/BIM.",
         hero: {
             title1: "INGENIERÍA TÉRMICA",
             title2: "Y ESTUDIOS DE CLIMATIZACIÓN CVC",
@@ -317,8 +317,8 @@ export const BUREAU_CONTENT: Record<Locale, BureauPageData> = {
         }
     },
     it: {
-        metaTitle: "Studi Termotecnici e Progettazione HVAC | Calcolo Carichi Termici | DuctedExpert.com",
-        metaDesc: "Trova studi termotecnici accreditati per calcoli carichi termici, dimensionamento canali d'aria e diagnosi energetica degli edifici.",
+        metaTitle: "Progettazione Termotecnica Qualificata — Reti Aerauliche e Carichi HVAC | DuctedExpert",
+        metaDesc: "Studi di progettazione termotecnica per calcolo carichi estivi/invernali, dimensionamento prevalenza statica canali, impianti VRF e tavole esecutive CAD/BIM.",
         hero: {
             title1: "STUDI TERMOTECNICI",
             title2: "E PROGETTAZIONE IMPIANTI CVC",
@@ -384,8 +384,8 @@ export const BUREAU_CONTENT: Record<Locale, BureauPageData> = {
         }
     },
     ar: {
-        metaTitle: "مكاتب الاستشارات الهندسية الحرارية ودراسات التكييف | حساب الأحمال | DuctedExpert.com",
-        metaDesc: "تواصل مع نخبة مكاتب الاستشارات الهندسية المعتمدة لحساب الأحمال الحرارية، تصميم شبكات مجاري الهواء (الدكت)، وتدقيق كفاءة الطاقة للمباني.",
+        metaTitle: "مكاتب هندسة التكييف المركزي MEP — حساب الأحمال وتصميم شبكات الدكت | DuctedExpert",
+        metaDesc: "تواصل مع مكاتب الاستشارات الهندسية المعتمدة لحساب الأحمال الحرارية، تصميم مقاسات مجاري الهواء والضغط الاستاتيكي، ومخططات VRF التنفيذية CAD/BIM.",
         hero: {
             title1: "مكاتب الاستشارات",
             title2: "والدراسات الهندسية الحرارية CVC",

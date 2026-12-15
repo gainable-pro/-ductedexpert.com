@@ -58,8 +58,8 @@ export interface WhyPageData {
 
 export const WHY_CONTENT: Record<Locale, WhyPageData> = {
     "en": {
-        "metaTitle": "Why DuctedExpert.com Exists | Direct Connection & Trust in HVAC",
-        "metaDesc": "Discover the vision of DuctedExpert.com: a trusted, commission-free platform connecting property owners directly with verified HVAC contractors and thermal engineering offices.",
+        "metaTitle": "Zero-Commission HVAC Directory — Direct Concealed Ducted & VRF Matching | DuctedExpert",
+        "metaDesc": "Why architects, homeowners, and licensed HVAC contractors choose DuctedExpert: 0% sales commission, zero lead resale, and verified concealed climate engineering.",
         "hero": {
             "title": "Why DuctedExpert.com Exists",
             "sub1": "The problem is not a lack of professionals.",
@@ -172,8 +172,8 @@ export const WHY_CONTENT: Record<Locale, WhyPageData> = {
         }
     },
     "de": {
-        "metaTitle": "Warum DuctedExpert.com existiert | Direkter Kontakt & Vertrauen in der Klimatechnik",
-        "metaDesc": "Erfahren Sie mehr über die Vision von DuctedExpert: Eine provisionsfreie Plattform, die Bauherren direkt mit geprüften Klimatechnikern verbindet.",
+        "metaTitle": "0 % Provision Klimatechnik-Plattform — Direktkontakt ohne Lead-Händler | DuctedExpert",
+        "metaDesc": "Warum Bauherren, TGA-Planer und Kälteanlagenbauer DuctedExpert nutzen: 0 % Vermittlungsprovision, kein Lead-Weiterverkauf und geprüfte Fachbetriebe.",
         "hero": {
             "title": "Warum DuctedExpert.com existiert",
             "sub1": "Das Problem ist nicht der Mangel an Fachbetrieben.",
@@ -286,8 +286,8 @@ export const WHY_CONTENT: Record<Locale, WhyPageData> = {
         }
     },
     "fi": {
-        "metaTitle": "Miksi DuctedExpert.com on olemassa | Luottamus ja suora yhteys LVI-alalla",
-        "metaDesc": "Tutustu DuctedExpertin visioon: Välityspalkkioton alusta, joka yhdistää asunnonomistajat suoraan sertifioituihin kanavailmastoinnin asiantuntijoihin.",
+        "metaTitle": "0 % Välityspalkkioton LVI-Alusta — Suora Yhteys Kanavailmastoinnin Urakoitsijoihin | DuctedExpert",
+        "metaDesc": "Miksi kiinteistönomistajat ja LVI-ammattilaiset valitsevat DuctedExpertin: 0 % provisio, ei liidien jälleenmyyntiä ja tarkastettu tekninen osaaminen.",
         "hero": {
             "title": "Miksi DuctedExpert.com on olemassa",
             "sub1": "Ongelma ei ole ammattilaisten puute.",
@@ -400,8 +400,8 @@ export const WHY_CONTENT: Record<Locale, WhyPageData> = {
         }
     },
     "es": {
-        "metaTitle": "Por qué existe DuctedExpert.com | Confianza y Contacto Directo en Climatización",
-        "metaDesc": "Descubra la visión de DuctedExpert: Una plataforma transparente y sin comisiones que conecta a propietarios con instaladores de conductos verificados.",
+        "metaTitle": "Plataforma HVAC 0 % Comisión — Conexión Directa sin Reventa de Leads | DuctedExpert",
+        "metaDesc": "Por qué propietarios, arquitectos e instaladores de conductos eligen DuctedExpert: 0 % comisión, cero subastas de contactos y rigor técnico verificado.",
         "hero": {
             "title": "Por qué existe DuctedExpert.com",
             "sub1": "El problema no es la falta de instaladores.",
@@ -514,8 +514,8 @@ export const WHY_CONTENT: Record<Locale, WhyPageData> = {
         }
     },
     "it": {
-        "metaTitle": "Perché nasce DuctedExpert.com | Trasparenza e Contatto Diretto nel CVC",
-        "metaDesc": "Scopri la visione di DuctedExpert: Una piattaforma senza commissioni che mette in contatto diretto proprietari ed esperti di climatizzazione canalizzata.",
+        "metaTitle": "Piattaforma HVAC Zero Commissioni — Contatto Diretto senza Intermediari | DuctedExpert",
+        "metaDesc": "Perché committenti, studi termotecnici e installatori canalizzati scelgono DuctedExpert: 0 % commissioni, nessuna rivendita lead e qualifica tecnica verificata.",
         "hero": {
             "title": "Perché nasce DuctedExpert.com",
             "sub1": "Il problema non è la carenza di professionisti.",
@@ -628,8 +628,8 @@ export const WHY_CONTENT: Record<Locale, WhyPageData> = {
         }
     },
     "ar": {
-        "metaTitle": "لماذا تم تأسيس DuctedExpert.com | الشفافية والتواصل المباشر في التكييف المركزي",
-        "metaDesc": "اكتشف رؤية DuctedExpert: منصة موثوقة وبنسبة 0% عمولة تربط ملاك الفلل والمشاريع مباشرة بنخبة مقاولي التكييف والمكاتب الهندسية المعتمدة.",
+        "metaTitle": "منصة التكييف المركزي بنسبة 0% عمولة — تواصل مباشر بدون سماسرة | DuctedExpert",
+        "metaDesc": "لماذا يختار ملاك المشاريع والمكاتب الهندسية ومقاولو التكييف المخفي منصة DuctedExpert: تعاقد مباشر بنسبة 0% عمولة، بدون بيع بيانات العملاء، واعتماد فني موثق.",
         "hero": {
             "title": "لماذا تم تأسيس DuctedExpert.com",
             "sub1": "المشكلة ليست في قلة شركات التكييف.",

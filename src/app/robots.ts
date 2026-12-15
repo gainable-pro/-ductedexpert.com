@@ -23,7 +23,7 @@ export default function robots(): MetadataRoute.Robots {
                     'Applebot-Extended',
                 ],
                 allow: ['/', '/api/feeds/'],
-                disallow: ['/dashboard', '/api', '/admin'],
+                disallow: ['/dashboard', '/api', '/admin', '/commercial'],
             },
             {
                 userAgent: '*',
@@ -37,6 +37,7 @@ export default function robots(): MetadataRoute.Robots {
                     '/dashboard',
                     '/api',
                     '/admin',
+                    '/commercial',
                     '/_next/data/',
                     '/*?dpl=*',
                 ],

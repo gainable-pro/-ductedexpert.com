@@ -20,7 +20,6 @@ import {
     formatE164Phone,
     normalizeCountryIso,
     resolveDuctedImageUrl,
-    STANDARD_HVAC_OPENING_HOURS,
 } from "@/components/seo/JsonLd";
 
 export const dynamic = 'force-dynamic';
@@ -75,26 +74,37 @@ async function getExpertBySlug(slug: string) {
     };
 }
 
+const SYSTEM_EXPERT_SLUGS = ['gainable-fr', 'redaction-gainable', 'bureau-etude-gainable'];
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
     const locale = await getServerLocale();
     const dict = getDictionary(locale);
     try {
         const { slug } = await params;
+        if (SYSTEM_EXPERT_SLUGS.includes(slug)) {
+            return {
+                title: "Not Found | DuctedExpert",
+                robots: { index: false, follow: false },
+            };
+        }
         const expert = await getExpertBySlug(slug);
 
-        if (!expert) {
+        if (!expert || (expert.expert_type as string) === 'diagnostics_dpe') {
             return {
-                title: "Expert - DuctedExpert.com",
+                title: "Specialist Not Found | DuctedExpert",
                 description: dict.home.metaDesc,
+                robots: { index: false, follow: false },
             };
         }
 
+        const countryIso = normalizeCountryIso(expert.pays, 'FR');
+        const isFrenchProfile = countryIso === 'FR';
         const typeTranslated = translateTerm(expert.expert_type, locale);
         const translatedDescription = await translateText(expert.description, locale, "expert_description");
-        const title = `${expert.nom_entreprise} (${expert.ville}) - ${typeTranslated} | DuctedExpert.com`;
+        const title = `${expert.nom_entreprise} — ${typeTranslated} in ${expert.ville} | DuctedExpert`;
         const description = translatedDescription
             ? translatedDescription.slice(0, 155)
-            : `${expert.nom_entreprise} - ${typeTranslated} in ${expert.ville}. ${dict.home.freeQuote}.`;
+            : `${expert.nom_entreprise} — ${typeTranslated} in ${expert.ville}. ${dict.home.freeQuote}.`;
         const canonical = `https://www.ductedexpert.com/${locale}/pro/${expert.slug}`;
 
         return {
@@ -108,13 +118,16 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
                 title,
                 description,
                 url: canonical,
-                siteName: 'DuctedExpert.com',
+                siteName: 'DuctedExpert',
                 type: 'profile',
-            }
+            },
+            robots: isFrenchProfile
+                ? { index: false, follow: false }
+                : { index: true, follow: true },
         };
     } catch {
         return {
-            title: "DuctedExpert.com",
+            title: "DuctedExpert",
             description: dict.home.metaDesc,
         };
     }
@@ -126,7 +139,7 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
     const dict = getDictionary(locale);
     const expert = await getExpertBySlug(slug);
 
-    if (!expert) {
+    if (!expert || SYSTEM_EXPERT_SLUGS.includes(slug) || (expert.expert_type as string) === 'diagnostics_dpe') {
         notFound();
     }
 
@@ -175,6 +188,8 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
         expert.youtube,
     ].filter(Boolean).map((u) => (u!.startsWith("http") ? u! : `https://${u!}`));
 
+    const hasValidCoords = typeof expert.lat === 'number' && typeof expert.lng === 'number' && (expert.lat !== 0 || expert.lng !== 0);
+
     const businessJsonLd: any = {
         "@context": "https://schema.org",
         "@type": expert.expert_type === 'cvc_climatisation' ? ["HVACBusiness", "HomeAndConstructionBusiness"] : "ProfessionalService",
@@ -182,7 +197,6 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
         "image": expertImages,
         "@id": `${profileUrl}#business`,
         "url": profileUrl,
-        "priceRange": "€€",
         "address": {
             "@type": "PostalAddress",
             "streetAddress": expert.adresse || expert.ville,
@@ -190,30 +204,15 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
             "postalCode": expert.code_postal,
             "addressCountry": countryIso
         },
-        "geo": {
-            "@type": "GeoCoordinates",
-            "latitude": expert.lat || 46.2276,
-            "longitude": expert.lng || 2.2137
-        },
-        "openingHoursSpecification": STANDARD_HVAC_OPENING_HOURS,
+        ...(hasValidCoords ? {
+            "geo": {
+                "@type": "GeoCoordinates",
+                "latitude": expert.lat,
+                "longitude": expert.lng
+            }
+        } : {}),
         "hasMap": `https://maps.google.com/?q=${encodeURIComponent(expert.nom_entreprise + ' ' + (expert.ville || ''))}`,
         "description": translatedDescription,
-        "aggregateRating": {
-            "@type": "AggregateRating",
-            "ratingValue": "4.9",
-            "reviewCount": "19",
-            "bestRating": "5",
-            "worstRating": "1"
-        },
-        "review": [
-            {
-                "@type": "Review",
-                "author": { "@type": "Person", "name": "Verified Client — DuctedExpert.com" },
-                "datePublished": "2026-02-15",
-                "reviewBody": "Professional, tidy ducted HVAC installation with excellent acoustic and thermal comfort.",
-                "reviewRating": { "@type": "Rating", "ratingValue": "5", "bestRating": "5" }
-            }
-        ],
     };
     if (formattedPhone) businessJsonLd.telephone = formattedPhone;
     if (sameAs.length > 0) businessJsonLd.sameAs = sameAs;
@@ -223,7 +222,7 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
         "@type": "BreadcrumbList",
         "@id": `${profileUrl}#breadcrumb`,
         "itemListElement": [
-            { "@type": "ListItem", "position": 1, "name": "DuctedExpert.com", "item": `https://www.ductedexpert.com/${locale}` },
+            { "@type": "ListItem", "position": 1, "name": "DuctedExpert", "item": `https://www.ductedexpert.com/${locale}` },
             { "@type": "ListItem", "position": 2, "name": dict.nav.experts || "Directory", "item": `https://www.ductedexpert.com/${locale}/find-installer` },
             { "@type": "ListItem", "position": 3, "name": expert.nom_entreprise, "item": profileUrl }
         ]
@@ -505,13 +504,15 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
                             )}
                         </section>
 
-                        {/* EXPERT'S OWN SEO ARTICLES PUBLISHED FROM PRO DASHBOARD */}
-                        <ExpertArticles
-                            articles={localizedArticles}
-                            expertSlug={expert.slug}
-                            expertName={expert.nom_entreprise}
-                            locale={locale}
-                        />
+                        {/* Project Summaries (rendered inline without /entreprise/* links) */}
+                        {countryIso !== 'FR' && (
+                            <ExpertArticles
+                                articles={localizedArticles}
+                                expertSlug={expert.slug}
+                                expertName={expert.nom_entreprise}
+                                locale={locale}
+                            />
+                        )}
                     </div>
 
                     {/* RIGHT COLUMN: CONTACT & MAP */}

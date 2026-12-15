@@ -1,5 +1,3 @@
-import { getDepartmentFromZip } from "./departments";
-
 interface ExpertSEOData {
     nomEntreprise: string;
     ville: string;
@@ -8,19 +6,14 @@ interface ExpertSEOData {
 }
 
 export function generateExpertMetaTitle(data: ExpertSEOData): string {
-    const dept = getDepartmentFromZip(data.codePostal);
-    const zipOrDept = data.codePostal ? ` (${data.codePostal})` : dept ? ` (${dept})` : "";
     const company = data.nomEntreprise.replace(/(\([^)]+\))(\s*\1)+/gi, "$1").trim();
     const city = data.ville.trim();
+    const zip = data.codePostal ? ` (${data.codePostal})` : "";
 
-    let title = `${company} – Climatisation Gainable & Pompe à Chaleur à ${city}${zipOrDept}`;
+    let title = `${company} — Concealed Ducted HVAC & VRF Contractor in ${city}${zip} | DuctedExpert`;
 
-    if (title.length > 68) {
-        title = `${company} – Climatisation & PAC Gainable à ${city}${zipOrDept}`;
-    }
-
-    if (title.length > 68) {
-        title = `${company} — Climatisation & PAC à ${city}`;
+    if (title.length > 72) {
+        title = `${company} — Concealed Ducted HVAC in ${city} | DuctedExpert`;
     }
 
     return title;
@@ -31,11 +24,7 @@ export function generateExpertMetaDescription(data: ExpertSEOData): string {
     const city = data.ville.trim();
     const zip = data.codePostal ? ` (${data.codePostal})` : "";
 
-    let desc = `${company} à ${city}${zip} : artisan certifié en installation, entretien et dépannage de climatisation gainable et pompe à chaleur réversible. Devis gratuit.`;
-
-    if (desc.length > 160) {
-        desc = `${company} à ${city}${zip} : spécialiste climatisation réversible, gainable et pompe à chaleur. Demandez votre devis gratuit en ligne.`;
-    }
+    const desc = `${company} in ${city}${zip}: licensed concealed ducted air conditioning, VRF/VRV multi-zone climate control, and central heat pump specialist. Direct 0% commission quote.`;
 
     return desc.substring(0, 160);
 }

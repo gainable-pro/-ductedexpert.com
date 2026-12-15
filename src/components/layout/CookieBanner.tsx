@@ -5,11 +5,73 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Cookie, X } from "lucide-react";
 import { usePathname } from "next/navigation";
+import { useLanguage } from "@/components/layout/language-provider";
+import { Locale, getLocalizedUrl, stripLocalePrefix } from "@/lib/i18n";
+
+const COOKIE_COPY: Record<Locale, {
+    title: string;
+    message: string;
+    policyLink: string;
+    accept: string;
+    decline: string;
+    closeAria: string;
+}> = {
+    en: {
+        title: "Cookie Preferences",
+        message: "We use essential and analytics cookies to ensure reliable site performance.",
+        policyLink: "Cookie Policy",
+        accept: "Accept",
+        decline: "Essential Only",
+        closeAria: "Close cookie banner",
+    },
+    de: {
+        title: "Cookie-Einstellungen",
+        message: "Wir verwenden technisch notwendige und analytische Cookies für die Plattformleistung.",
+        policyLink: "Cookie-Richtlinie",
+        accept: "Akzeptieren",
+        decline: "Nur Essenzielle",
+        closeAria: "Cookie-Banner schließen",
+    },
+    es: {
+        title: "Preferencias de Cookies",
+        message: "Utilizamos cookies esenciales y analíticas para optimizar el funcionamiento del sitio.",
+        policyLink: "Política de Cookies",
+        accept: "Aceptar",
+        decline: "Solo Esenciales",
+        closeAria: "Cerrar aviso de cookies",
+    },
+    it: {
+        title: "Preferenze Cookie",
+        message: "Utilizziamo cookie tecnici e analitici per migliorare le prestazioni della piattaforma.",
+        policyLink: "Cookie Policy",
+        accept: "Accetta",
+        decline: "Solo Essenziali",
+        closeAria: "Chiudi banner cookie",
+    },
+    fi: {
+        title: "Evästeasetukset",
+        message: "Käytämme välttämättömiä ja analytiikkaevästeitä sivuston toiminnan varmistamiseksi.",
+        policyLink: "Evästekäytäntö",
+        accept: "Hyväksy",
+        decline: "Vain Välttämättömät",
+        closeAria: "Sulje evästeilmoitus",
+    },
+    ar: {
+        title: "إعدادات ملفات تعريف الارتباط",
+        message: "نستخدم ملفات تعريف الارتباط الأساسية والتحليلية لتحسين أداء المنصة وتجربة التصفح.",
+        policyLink: "سياسة ملفات الارتباط",
+        accept: "موافقة",
+        decline: "الضرورية فقط",
+        closeAria: "إغلاق",
+    },
+};
 
 export function CookieBanner() {
-    const pathname = usePathname();
-    const isLandingPage = pathname === '/demo' || pathname === '/inscription' || pathname?.startsWith('/demo');
-
+    const pathname = usePathname() || "/";
+    const stripped = stripLocalePrefix(pathname);
+    const isLandingPage = stripped === '/demo' || stripped === '/inscription' || stripped.startsWith('/demo');
+    const { locale } = useLanguage();
+    const copy = COOKIE_COPY[locale] || COOKIE_COPY.en;
 
     const [isVisible, setIsVisible] = useState(false);
 
@@ -17,7 +79,6 @@ export function CookieBanner() {
         if (isLandingPage) return;
         const consent = localStorage.getItem("cookie-consent");
         if (!consent) {
-            // Delay showing to not overwhelm the user immediately
             const timer = setTimeout(() => setIsVisible(true), 2000);
             return () => clearTimeout(timer);
         }
@@ -35,52 +96,57 @@ export function CookieBanner() {
         setIsVisible(false);
     };
 
-    if (!isVisible) return null;
-
     return (
-        <div className="fixed bottom-6 left-6 right-6 md:left-auto md:right-8 md:max-w-md z-[100] animate-in slide-in-from-bottom-5 duration-500">
-            <div className="bg-white rounded-2xl shadow-2xl border border-slate-100 p-6 relative overflow-hidden">
-                {/* Decorative background element */}
-                <div className="absolute top-0 right-0 -mt-4 -mr-4 w-24 h-24 bg-amber-50 rounded-full opacity-50 z-0" />
-
-                <div className="relative z-10">
-                    <div className="flex items-center gap-3 mb-4">
-                        <div className="w-10 h-10 bg-amber-100 rounded-full flex items-center justify-center text-amber-600">
-                            <Cookie className="w-5 h-5" />
-                        </div>
-                        <h3 className="text-lg font-bold text-slate-800">Gestion des Cookies</h3>
-                        <button
-                            onClick={() => setIsVisible(false)}
-                            className="ml-auto text-slate-400 hover:text-slate-600 transition-colors"
-                            aria-label="Fermer"
-                        >
-                            <X className="w-5 h-5" />
-                        </button>
+        <div
+            role="region"
+            aria-label={copy.title}
+            className="fixed bottom-3 left-3 right-3 sm:left-auto sm:right-5 sm:bottom-5 sm:max-w-sm z-[100] animate-in slide-in-from-bottom-4 duration-300"
+        >
+            <div className="bg-white/95 backdrop-blur-md rounded-xl shadow-xl border border-slate-200/90 px-3.5 py-3 sm:p-4">
+                <div className="flex items-start justify-between gap-2 mb-1.5">
+                    <div className="flex items-center gap-2">
+                        <Cookie className="w-4 h-4 text-[#D59B2B] shrink-0" />
+                        <span className="text-xs sm:text-sm font-bold text-slate-900">{copy.title}</span>
                     </div>
+                    <button
+                        type="button"
+                        onClick={handleDecline}
+                        className="text-slate-400 hover:text-slate-600 transition-colors p-0.5"
+                        aria-label={copy.closeAria}
+                    >
+                        <X className="w-4 h-4" />
+                    </button>
+                </div>
 
-                    <p className="text-sm text-slate-600 leading-relaxed mb-6">
-                        Nous utilisons des cookies pour améliorer votre expérience et analyser notre trafic.
-                        En cliquant sur "Tout accepter", vous consentez à notre utilisation des cookies conformément à notre{" "}
-                        <Link href="/politique-confidentialite" className="text-amber-600 hover:underline font-medium">
-                            politique de confidentialité
-                        </Link>.
-                    </p>
+                <p className="text-[11.5px] sm:text-xs text-slate-600 leading-snug mb-2.5">
+                    {copy.message}{" "}
+                    <Link
+                        href={getLocalizedUrl('cookiesPolicy', locale)}
+                        className="text-[#D59B2B] hover:underline font-semibold"
+                    >
+                        {copy.policyLink}
+                    </Link>
+                    .
+                </p>
 
-                    <div className="flex flex-col sm:flex-row gap-3">
-                        <Button
-                            onClick={handleAccept}
-                            className="bg-slate-900 hover:bg-slate-800 text-white font-bold flex-1"
-                        >
-                            Tout accepter
-                        </Button>
-                        <Button
-                            onClick={handleDecline}
-                            variant="outline"
-                            className="border-slate-200 text-slate-600 hover:bg-slate-50 flex-1"
-                        >
-                            Refuser
-                        </Button>
-                    </div>
+                <div className="flex items-center gap-2">
+                    <Button
+                        type="button"
+                        size="sm"
+                        onClick={handleAccept}
+                        className="bg-[#1F2D3D] hover:bg-slate-800 text-white text-xs font-bold h-8 px-3 flex-1"
+                    >
+                        {copy.accept}
+                    </Button>
+                    <Button
+                        type="button"
+                        size="sm"
+                        onClick={handleDecline}
+                        variant="outline"
+                        className="border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-medium h-8 px-3 flex-1"
+                    >
+                        {copy.decline}
+                    </Button>
                 </div>
             </div>
         </div>

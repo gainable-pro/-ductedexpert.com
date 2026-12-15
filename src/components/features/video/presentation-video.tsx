@@ -70,8 +70,8 @@ const VIDEO_METADATA: Record<Locale, VideoMetadata> = {
     duration: "PT1M33S",
   },
   ar: {
-    name: "Gainable.ma & DuctedExpert | المنصة الرسمية لخبراء التكييف المركزي والمخفي في المغرب",
-    description: "اكتشف كيف تربط منصة Gainable.ma أصحاب المشاريع والفلل في المغرب (الدار البيضاء، مراكش، الرباط، طنجة...) بأفضل مقاولي ومكاتب دراسات التكييف والتبريد المعتمدين.",
+    name: "DuctedExpert | المنصة الدولية لمقاولي التكييف المخفي (كونسيلد / دكت) وهندسة VRF",
+    description: "اكتشف كيف تربط منصة DuctedExpert ملاك الفلل والمشاريع التجارية بنخبة مقاولي التكييف المخفي ومكاتب الاستشارات الهندسية MEP بنسبة 0% عمولة.",
     duration: "PT1M50S",
   },
 };
@@ -276,7 +276,7 @@ export function PresentationVideo({ className = "", forceLocale }: PresentationV
           loop
           playsInline
           controls
-          preload="auto"
+          preload="metadata"
           poster={activeLocale === "ar" ? "/videos/ductedexpert-presentation-ar-poster.jpg" : "/videos/ductedexpert-presentation-poster.jpg"}
         >
           <source src={videoSrc} type="video/mp4" />

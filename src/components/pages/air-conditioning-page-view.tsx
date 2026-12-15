@@ -162,7 +162,7 @@ export function AirConditioningPageView({ locale: initialLocale }: { locale: Loc
                 ))}
               </div>
               <div className="mt-8">
-                <Link href={withLocalePath("/engineering-office", locale)}>
+                <Link href={getLocalizedUrl("engineeringOffice", locale)}>
                   <Button className="bg-[#D59B2B] hover:bg-[#b88622] text-white font-bold px-8 py-6 rounded-full text-lg shadow-lg">
                     {c.blockEngineering.btnText}
                   </Button>
@@ -256,7 +256,7 @@ export function AirConditioningPageView({ locale: initialLocale }: { locale: Loc
           </div>
 
           <div className="flex justify-center mt-8">
-            <Link href={withLocalePath("/", locale)}>
+            <Link href={getLocalizedUrl("findInstaller", locale)}>
               <Button variant="outline" className="border-2 border-[#1F2D3D] text-[#1F2D3D] hover:bg-[#1F2D3D] hover:text-white font-bold py-6 px-8 rounded-full shadow-md hover:shadow-xl transition-all h-auto text-lg flex items-center gap-2">
                 <MapPin className="w-5 h-5 text-[#D59B2B]" />
                 {c.zones.allCitiesBtn}

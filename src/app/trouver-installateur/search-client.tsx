@@ -373,7 +373,7 @@ function SearchPageContent({ initialExperts, initialView }: { initialExperts: an
                                         slug={pro.slug}
                                         {...pro}
                                         selectable={true}
-                                        priority={experts.indexOf(pro) < 4}
+                                        priority={false}
                                         isSelected={!!selectedExperts.find(e => e.id === pro.id)}
                                         onToggleSelect={() => toggleExpertSelection({
                                             id: pro.id,
@@ -399,7 +399,7 @@ function SearchPageContent({ initialExperts, initialView }: { initialExperts: an
                                     />
                                 ))
                             ) : (
-                                <NoResultsForm location={locationFilter} />
+                                <NoResultsForm location={locationFilter} country={countryFilter} />
                             )}
                         </div>
                     </main>
@@ -443,7 +443,7 @@ function SearchPageContent({ initialExperts, initialView }: { initialExperts: an
 }
 
 export default function SearchPageClient({ initialExperts = [], initialView }: { initialExperts?: any[], initialView?: { center: number[], zoom: number } }) {
-    const safeView = initialView || { center: [48.8566, 2.3522], zoom: 5 };
+    const safeView = initialView || { center: [51.5074, -0.1278], zoom: 4 };
     return (
         <Suspense fallback={<div className="min-h-screen flex items-center justify-center">Loading...</div>}>
             <SearchPageContent initialExperts={initialExperts} initialView={safeView} />

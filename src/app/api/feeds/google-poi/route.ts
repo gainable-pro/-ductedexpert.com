@@ -59,7 +59,17 @@ export async function GET(request: Request) {
     const formatParam = url.searchParams.get('format')?.toLowerCase();
     const baseUrl = 'https://www.ductedexpert.com';
 
-    const allExperts = await getCachedDuctedPoiExperts();
+    const allExperts = (await getCachedDuctedPoiExperts()).filter((e) => {
+      if ((e.expert_type as string) === 'diagnostics_dpe') return false;
+      if (
+        e.slug.startsWith('climatisation-pompe-a-chaleur-') ||
+        e.slug.startsWith('bureau-etude-thermique-') ||
+        e.slug.startsWith('diagnostic-immobilier-')
+      ) {
+        return false;
+      }
+      return normalizeCountryIso(e.pays, 'FR') !== 'FR';
+    });
     const filteredExperts =
       countryParam && countryParam !== 'ALL'
         ? allExperts.filter((e) => normalizeCountryIso(e.pays, 'FR') === countryParam)
@@ -142,19 +152,6 @@ export async function GET(request: Request) {
             : {}),
         },
         images: uniqueImages.map((imgUrl) => ({ url: imgUrl })),
-        rating: 4.9,
-        num_ratings: 19,
-        rating_scale: 5,
-        opening_hours: {
-          periods: [
-            { open_day: 'MONDAY', open_time: '08:00', close_day: 'MONDAY', close_time: '18:30' },
-            { open_day: 'TUESDAY', open_time: '08:00', close_day: 'TUESDAY', close_time: '18:30' },
-            { open_day: 'WEDNESDAY', open_time: '08:00', close_day: 'WEDNESDAY', close_time: '18:30' },
-            { open_day: 'THURSDAY', open_time: '08:00', close_day: 'THURSDAY', close_time: '18:30' },
-            { open_day: 'FRIDAY', open_time: '08:00', close_day: 'FRIDAY', close_time: '18:30' },
-            { open_day: 'SATURDAY', open_time: '09:00', close_day: 'SATURDAY', close_time: '12:30' },
-          ],
-        },
         additional_data: {
           local_data: {
             primary_category: categoryCode,

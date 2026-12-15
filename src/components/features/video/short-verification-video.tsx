@@ -227,7 +227,7 @@ export function ShortVerificationVideo({ className = "", forceLocale }: ShortVer
             loop
             playsInline
             controls
-            preload="auto"
+            preload="metadata"
             poster="/videos/ductedexpert-presentation-poster.jpg"
           >
             <source src={videoSrc} type="video/mp4" />
