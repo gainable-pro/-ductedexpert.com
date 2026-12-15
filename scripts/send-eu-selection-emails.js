@@ -392,6 +392,14 @@ function buildEmailDocument(cc, item, options = { includeFrenchTranslation: fals
     }
 
     // Mode TEST -> envoie 3 emails (ES, IT, DE) avec la copie française uniquement à contact@gainable.fr
+    const resolveSenderAddress = () => {
+        if (process.env.RESEND_FROM_EMAIL) {
+            const addr = process.env.RESEND_FROM_EMAIL.replace(/.*<|>.*/g, "").trim();
+            return `DuctedExpert.com <${addr}>`;
+        }
+        return "DuctedExpert.com <contact@gainable.fr>";
+    };
+
     if (testArg) {
         const targetCountries = ["ES", "IT", "DE"].filter((c) => countryArg === "ALL" || countryArg === c);
         for (const cc of targetCountries) {
@@ -400,7 +408,7 @@ function buildEmailDocument(cc, item, options = { includeFrenchTranslation: fals
             const mail = buildEmailDocument(cc, sample, { includeFrenchTranslation: true });
             const flag = cc === "ES" ? "🇪🇸 ES" : cc === "IT" ? "🇮🇹 IT" : "🇩🇪 DE";
             const res = await resend.emails.send({
-                from: "DuctedExpert.com <contact@gainable.fr>",
+                from: resolveSenderAddress(),
                 replyTo: "contact@gainable.fr",
                 to: [testArg.trim()],
                 subject: `[TEST ${flag} + Copie FR] ${mail.subject}`,
@@ -440,7 +448,7 @@ function buildEmailDocument(cc, item, options = { includeFrenchTranslation: fals
 
         const mail = buildEmailDocument(item.countryCode, item, { includeFrenchTranslation: false });
         const payload = {
-            from: "DuctedExpert.com <contact@gainable.fr>",
+            from: resolveSenderAddress(),
             replyTo: "contact@gainable.fr",
             to: [item.email.trim()],
             subject: mail.subject,
