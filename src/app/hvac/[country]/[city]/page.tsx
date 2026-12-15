@@ -330,9 +330,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     const displayCity = getCityDisplayName(city, locale);
     const grantInfo = getCityGrantInfo(country, city, locale);
 
-    // Quality Gate: only index city subpages when verified local pros exist in DB; otherwise noindex,follow while Country Hub ranks
-    const localPros = await fetchVerifiedCityPros(country.code, country.name.en, city.name);
-    const hasVerifiedLocalPros = localPros.length > 0;
+    const canonicalUrl = `https://www.ductedexpert.com/${locale}/hvac/${country.slug}/${city.slug}`;
+    const allowedLocales = getMarketIndexableLocales(country);
+    // Principal cities per country are indexed strictly in the country's native language(s) + English (Option A: 229 clean URLs total)
+    const shouldIndex = allowedLocales.includes(locale);
 
     let title = `Concealed Ducted Air Conditioning in ${displayCity} — VRF Design & Costs | DuctedExpert`;
     let description = `Central ducted HVAC sizing, VRF/VRV multi-zone installation costs (${country.currency.symbol}${city.priceLow.toLocaleString()}–${country.currency.symbol}${city.priceHigh.toLocaleString()}), and ${grantInfo.title} (${grantInfo.amount}) in ${displayCity}, ${countryName}.`;
@@ -353,10 +354,6 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
         title = `Kanavailmastointi & LVI-Suunnittelu ${displayCity} — VRF-Järjestelmät ja Hinnat | DuctedExpert`;
         description = `Piilotetut kanavailmastointi- ja lämpöpumppujärjestelmät kohteessa ${displayCity} (${countryName}). Hinta-arvio ${country.currency.symbol}${city.priceLow.toLocaleString()}–${country.currency.symbol}${city.priceHigh.toLocaleString()} sekä ${grantInfo.title}.`;
     }
-
-    const canonicalUrl = `https://www.ductedexpert.com/${locale}/hvac/${country.slug}/${city.slug}`;
-    const allowedLocales = getMarketIndexableLocales(country);
-    const shouldIndex = hasVerifiedLocalPros && allowedLocales.includes(locale);
 
     const languages: Record<string, string> = {};
     for (const l of allowedLocales) {

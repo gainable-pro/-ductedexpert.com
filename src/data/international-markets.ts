@@ -35,7 +35,19 @@ export function getCityDisplayName(city: MarketCity, locale: string): string {
 
 export function getCityGrantInfo(country: MarketCountry, city: MarketCity, locale: string): { title: string; amount: string } {
     const title = city.grantName?.[locale] || city.grantName?.en || country.grantName[locale] || country.grantName.en;
-    const amount = city.grantAmount || country.grantAmount;
+    let amount = city.grantAmount || country.grantAmount;
+    if (locale === "de" && amount === "up to 70%") amount = "bis zu 70 %";
+    if (locale === "de" && amount === "up to CHF 10,000") amount = "bis zu CHF 10’000";
+    if (locale === "it" && amount === "up to CHF 10,000") amount = "fino a CHF 10.000";
+    if (locale === "en") {
+        if (amount === "hasta 3.000 €") amount = "up to €3,000";
+        else if (amount === "fino al 50–65%") amount = "up to 50–65%";
+        else if (amount === "jopa 2 250 €") amount = "up to €2,250";
+        else if (country.code === "SA" && /[\u0600-\u06FF]/.test(amount)) amount = "up to 40% power savings";
+        else if (country.code === "AE" && /[\u0600-\u06FF]/.test(amount)) amount = "up to 45% cooling savings";
+        else if (country.code === "QA" && /[\u0600-\u06FF]/.test(amount)) amount = "up to 35% power savings";
+        else if (country.code === "MA" && /[\u0600-\u06FF]/.test(amount)) amount = "up to 35% energy savings";
+    }
     return { title, amount };
 }
 
@@ -443,11 +455,11 @@ export const INTERNATIONAL_MARKETS: MarketCountry[] = [
         },
         grantAmount: "up to CHF 10,000",
         cities: [
-            { slug: "zurich", name: "Zurich", localizedName: { de: "Zürich", es: "Zúrich", it: "Zurigo", ar: "زيورخ" }, region: "ZH", population: 421878, summerHighC: 25, winterLowC: -2, priceLow: 15000, priceHigh: 30000, buildingTypeTip: { de: "Exklusive Wohnresidenzen mit Minergie-A/P-Standard und akustisch entkoppelten Luftverteilsystemen.", en: "High-spec residences engineered to Minergie-A/P standards with acoustically decoupled concealed air distribution." } },
-            { slug: "geneva", name: "Geneva", localizedName: { de: "Genf", es: "Ginebra", it: "Ginevra", fi: "Geneve", ar: "جنيف" }, region: "GE", population: 203856, summerHighC: 26, winterLowC: 0, priceLow: 16000, priceHigh: 32000, buildingTypeTip: { de: "Repräsentative Immobilien am Genfersee mit verdeckter Zwischendecken-Klimatisierung und kantonaler Bewilligungsplanung.", en: "Lake Geneva luxury estates and penthouses with concealed suspended-ceiling VRF systems meeting cantonal energy rules." } },
-            { slug: "basel", name: "Basel", localizedName: { es: "Basilea", it: "Basilea", ar: "بازل" }, region: "BS", population: 173863, summerHighC: 26, winterLowC: 1, priceLow: 14500, priceHigh: 28000, buildingTypeTip: { de: "Stadtwohnungen und Gewerbebauten unter Einhaltung strenger Schweizer Lärmschutzverordnungen (LSV).", en: "Urban residences and commercial spaces engineered for strict Swiss noise-abatement compliance." } },
-            { slug: "lausanne", name: "Lausanne", localizedName: { it: "Losanna", ar: "لوزان" }, region: "VD", population: 140202, summerHighC: 25, winterLowC: 1, priceLow: 15000, priceHigh: 29000, buildingTypeTip: { de: "Moderne Hangvillen am Lac Léman mit reversiblen Kanal-Wärmepumpen und Mehrzonen-Steuerung.", en: "Lakefront villas in Vaud utilizing reversible concealed ducted heat pumps with room-by-room smart zoning." } },
-            { slug: "bern", name: "Bern", localizedName: { es: "Berna", it: "Berna", ar: "برن" }, region: "BE", population: 134506, summerHighC: 24, winterLowC: -2, priceLow: 14000, priceHigh: 27000, buildingTypeTip: { de: "Wohn- und Geschäftsimmobilien mit hocheffizienter R32/R290-Wärmepumpentechnik und verdeckter Kanalführung.", en: "Residential and institutional buildings combining low-GWP heat pumps with discrete ceiling ductwork." } },
+            { slug: "zurich", name: "Zurich", localizedName: { de: "Zürich", es: "Zúrich", it: "Zurigo", ar: "زيورخ" }, region: "ZH", population: 421878, summerHighC: 25, winterLowC: -2, priceLow: 15000, priceHigh: 30000, buildingTypeTip: { de: "Exklusive Wohnresidenzen mit Minergie-A/P-Standard und akustisch entkoppelten Luftverteilsystemen.", it: "Residenze d'alto standing progettate secondo gli standard Minergie-A/P con distribuzione aeraulica canalizzata acusticamente disaccoppiata.", en: "High-spec residences engineered to Minergie-A/P standards with acoustically decoupled concealed air distribution." } },
+            { slug: "geneva", name: "Geneva", localizedName: { de: "Genf", es: "Ginebra", it: "Ginevra", fi: "Geneve", ar: "جنيف" }, region: "GE", population: 203856, summerHighC: 26, winterLowC: 0, priceLow: 16000, priceHigh: 32000, buildingTypeTip: { de: "Repräsentative Immobilien am Genfersee mit verdeckter Zwischendecken-Klimatisierung und kantonaler Bewilligungsplanung.", it: "Proprietà di prestigio e attici sul Lago Lemano con impianti VRF canalizzati a scomparsa conformi alle normative energetiche cantonali.", en: "Lake Geneva luxury estates and penthouses with concealed suspended-ceiling VRF systems meeting cantonal energy rules." } },
+            { slug: "basel", name: "Basel", localizedName: { es: "Basilea", it: "Basilea", ar: "بازل" }, region: "BS", population: 173863, summerHighC: 26, winterLowC: 1, priceLow: 14500, priceHigh: 28000, buildingTypeTip: { de: "Stadtwohnungen und Gewerbebauten unter Einhaltung strenger Schweizer Lärmschutzverordnungen (LSV).", it: "Appartamenti urbani ed edifici direzionali progettati nel pieno rispetto dell'Ordinanza svizzera contro l'inquinamento fonico (OIF).", en: "Urban residences and commercial spaces engineered for strict Swiss noise-abatement compliance." } },
+            { slug: "lausanne", name: "Lausanne", localizedName: { it: "Losanna", ar: "لوزان" }, region: "VD", population: 140202, summerHighC: 25, winterLowC: 1, priceLow: 15000, priceHigh: 29000, buildingTypeTip: { de: "Moderne Hangvillen am Lac Léman mit reversiblen Kanal-Wärmepumpen und Mehrzonen-Steuerung.", it: "Ville moderne sul Lago Lemano dotate di pompe di calore canalizzate reversibili con zonizzazione intelligente stanza per stanza.", en: "Lakefront villas in Vaud utilizing reversible concealed ducted heat pumps with room-by-room smart zoning." } },
+            { slug: "bern", name: "Bern", localizedName: { es: "Berna", it: "Berna", ar: "برن" }, region: "BE", population: 134506, summerHighC: 24, winterLowC: -2, priceLow: 14000, priceHigh: 27000, buildingTypeTip: { de: "Wohn- und Geschäftsimmobilien mit hocheffizienter R32/R290-Wärmepumpentechnik und verdeckter Kanalführung.", it: "Immobili residenziali e istituzionali con pompe di calore ad alta efficienza R32/R290 e canalizzazioni invisibili a controsoffitto.", en: "Residential and institutional buildings combining low-GWP heat pumps with discrete ceiling ductwork." } },
         ]
     },
 
