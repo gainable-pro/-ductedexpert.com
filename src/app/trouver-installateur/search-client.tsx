@@ -2,7 +2,7 @@
 
 import { ProCard } from "@/components/features/pro-card";
 import { Button } from "@/components/ui/button";
-import { Filter, RefreshCcw, ChevronDown, MapPin, ShieldCheck, Check } from "lucide-react";
+import { Filter, RefreshCcw, ChevronDown, MapPin, ShieldCheck, Check, Map as MapIcon, List } from "lucide-react";
 import { useState, useEffect, Suspense, useRef, useId } from "react";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import dynamic from "next/dynamic";
@@ -13,8 +13,76 @@ import {
 import { ContactWizard } from "@/components/features/contact/contact-wizard";
 import { NoResultsForm } from "./no-results-form";
 import { useLanguage } from "@/components/layout/language-provider";
-import { INTERNATIONAL_COUNTRIES, translateTerm } from "@/lib/i18n";
+import { INTERNATIONAL_COUNTRIES, Locale, translateTerm, withLocalePath } from "@/lib/i18n";
 import { CountryFlag } from "@/components/ui/country-flag";
+
+const MOBILE_MAP_I18N: Record<
+    Locale,
+    {
+        mapShort: string;
+        listShort: string;
+        openMapPill: string;
+        openListPill: string;
+        aroundMe: string;
+        locating: string;
+        geoDenied: string;
+    }
+> = {
+    en: {
+        mapShort: "Map",
+        listShort: "List",
+        openMapPill: "Search on Map",
+        openListPill: "View List",
+        aroundMe: "Near me",
+        locating: "Locating...",
+        geoDenied: "Please enable location access in your browser to center the map around you.",
+    },
+    de: {
+        mapShort: "Karte",
+        listShort: "Liste",
+        openMapPill: "Auf Karte suchen",
+        openListPill: "Liste anzeigen",
+        aroundMe: "In meiner Nähe",
+        locating: "Standort...",
+        geoDenied: "Bitte aktivieren Sie den Standortzugriff in Ihrem Browser, um Fachbetriebe in Ihrer Nähe zu sehen.",
+    },
+    fi: {
+        mapShort: "Kartta",
+        listShort: "Lista",
+        openMapPill: "Hae kartalta",
+        openListPill: "Näytä lista",
+        aroundMe: "Lähelläni",
+        locating: "Paikannetaan...",
+        geoDenied: "Salli sijainnin käyttö selaimessasi keskittääksesi kartan sijaintiisi.",
+    },
+    es: {
+        mapShort: "Mapa",
+        listShort: "Lista",
+        openMapPill: "Buscar en el mapa",
+        openListPill: "Ver la lista",
+        aroundMe: "Cerca de mí",
+        locating: "Ubicando...",
+        geoDenied: "Active la geolocalización en su navegador para centrar el mapa alrededor de su ubicación.",
+    },
+    it: {
+        mapShort: "Mappa",
+        listShort: "Lista",
+        openMapPill: "Cerca sulla mappa",
+        openListPill: "Vedi la lista",
+        aroundMe: "Vicino a me",
+        locating: "Localizzazione...",
+        geoDenied: "Attiva la geolocalizzazione nel browser per centrare la mappa intorno a te.",
+    },
+    ar: {
+        mapShort: "الخريطة",
+        listShort: "القائمة",
+        openMapPill: "البحث في الخريطة",
+        openListPill: "عرض القائمة",
+        aroundMe: "بالقرب مني",
+        locating: "جاري تحديد الموقع...",
+        geoDenied: "يرجى تفعيل تحديد الموقع الجغرافي في متصفحك لعرض الخبراء القريبين منك.",
+    },
+};
 
 const SearchMap = dynamic(() => import("@/components/features/search-map"), {
     ssr: false,
@@ -215,6 +283,51 @@ function SearchPageContent({ initialExperts, initialView }: { initialExperts: an
     };
 
     const [showMobileFilters, setShowMobileFilters] = useState(false);
+    const [mobileView, setMobileView] = useState<"list" | "map">("list");
+    const [shouldMountMap, setShouldMountMap] = useState(false);
+    const mapUi = MOBILE_MAP_I18N[locale] || MOBILE_MAP_I18N.en;
+
+    useEffect(() => {
+        if (typeof window !== "undefined" && window.innerWidth >= 1024) {
+            setShouldMountMap(true);
+        }
+        const onResize = () => {
+            if (window.innerWidth >= 1024) setShouldMountMap(true);
+        };
+        window.addEventListener("resize", onResize);
+        return () => window.removeEventListener("resize", onResize);
+    }, []);
+
+    const toggleMobileMap = () => {
+        setShouldMountMap(true);
+        setMobileView((prev) => (prev === "list" ? "map" : "list"));
+    };
+
+    const handleLocateUserOnMap = async (coords: [number, number]) => {
+        setSearchCoords(coords);
+        try {
+            const params = new URLSearchParams();
+            if (expertFilters.societe) params.append("type", "societe");
+            if (expertFilters.bureau) params.append("type", "bureau");
+            if (verifiedOnly) params.append("verified", "true");
+            if (countryFilter) params.append("country", countryFilter);
+            if (selectedTechs.length) params.append("technologies", selectedTechs.join(","));
+            if (selectedBatiments.length) params.append("batiments", selectedBatiments.join(","));
+            params.append("lat", coords[0].toString());
+            params.append("lng", coords[1].toString());
+
+            const res = await fetch(`/api/experts/search?${params.toString()}`);
+            if (res.ok) {
+                const data = await res.json();
+                if (Array.isArray(data) && data.length > 0) {
+                    setExperts(data);
+                    setVisibleCount(INITIAL_BATCH);
+                }
+            }
+        } catch (err) {
+            console.error("GPS search error:", err);
+        }
+    };
 
     return (
         <div className="min-h-screen bg-slate-50 font-sans flex flex-col">
@@ -224,16 +337,39 @@ function SearchPageContent({ initialExperts, initialView }: { initialExperts: an
                     <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
 
                         {/* Mobile Toggle & Label */}
-                        <div className="flex items-center justify-between w-full lg:w-auto lg:hidden">
+                        <div className="flex items-center justify-between w-full lg:w-auto lg:hidden gap-2">
                             <span className="text-sm font-bold text-[#1F2D3D]">{t.home.filterLabel}</span>
-                            <button
-                                onClick={() => setShowMobileFilters(!showMobileFilters)}
-                                aria-expanded={showMobileFilters}
-                                className="flex items-center gap-2 text-sm font-medium text-[#D59B2B] border border-[#D59B2B] px-3 py-1.5 rounded-md"
-                            >
-                                <Filter className="w-4 h-4" />
-                                {showMobileFilters ? t.home.hideFilters : t.home.showFilters}
-                            </button>
+                            <div className="flex items-center gap-2">
+                                <button
+                                    type="button"
+                                    onClick={toggleMobileMap}
+                                    className={`flex items-center gap-1.5 text-sm font-semibold px-3 py-1.5 rounded-md border transition-colors ${
+                                        mobileView === "map"
+                                            ? "bg-[#1F2D3D] text-white border-[#1F2D3D]"
+                                            : "bg-white text-[#1F2D3D] border-slate-300"
+                                    }`}
+                                >
+                                    {mobileView === "map" ? (
+                                        <>
+                                            <List className="w-4 h-4 text-[#D59B2B]" />
+                                            <span>{mapUi.listShort}</span>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <MapIcon className="w-4 h-4 text-[#D59B2B]" />
+                                            <span>{mapUi.mapShort}</span>
+                                        </>
+                                    )}
+                                </button>
+                                <button
+                                    onClick={() => setShowMobileFilters(!showMobileFilters)}
+                                    aria-expanded={showMobileFilters}
+                                    className="flex items-center gap-1.5 text-sm font-medium text-[#D59B2B] border border-[#D59B2B] px-3 py-1.5 rounded-md"
+                                >
+                                    <Filter className="w-4 h-4" />
+                                    {showMobileFilters ? t.home.hideFilters : t.home.showFilters}
+                                </button>
+                            </div>
                         </div>
 
                         {/* Filters List */}
@@ -395,12 +531,12 @@ function SearchPageContent({ initialExperts, initialView }: { initialExperts: an
                 </div>
             </div>
 
-            {/* --- MAIN CONTENT (Split View) --- */}
-            <div className="flex-1 container mx-auto px-4 py-8">
+            {/* --- MAIN CONTENT (Split View on Desktop, Toggleable List/Map on Mobile) --- */}
+            <div className="flex-1 container mx-auto px-4 py-4 lg:py-8">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 h-full">
 
                     {/* --- LEFT: LISTING --- */}
-                    <main className="lg:col-span-7 space-y-6">
+                    <main className={`${mobileView === "map" ? "hidden lg:block" : "block"} lg:col-span-7 space-y-6 pb-16 lg:pb-0`}>
                         <div className="flex items-center justify-between mb-6">
                             <h2 className="text-2xl font-bold text-[#1F2D3D]">{t.home.nearbyExperts}</h2>
                         </div>
@@ -450,12 +586,81 @@ function SearchPageContent({ initialExperts, initialView }: { initialExperts: an
                         )}
                     </main>
 
-                    {/* --- RIGHT: MAP (Sticky) --- */}
-                    <aside className="hidden lg:block lg:col-span-5 h-[calc(100vh-200px)] sticky top-[160px]">
-                        <div className="w-full h-full bg-slate-200 rounded-xl overflow-hidden relative border border-slate-300 shadow-md group">
-                            <SearchMap experts={experts} hasLocationFilter={!!locationFilter} initialView={initialView} searchCoords={searchCoords} countryFilter={countryFilter} />
+                    {/* --- RIGHT: MAP (Sticky on Desktop, Full Interactive View on Mobile when toggled) --- */}
+                    <aside
+                        className={`${
+                            mobileView === "map"
+                                ? "block h-[calc(100dvh-215px)] min-h-[430px] mb-16"
+                                : "hidden"
+                        } lg:block lg:col-span-5 lg:h-[calc(100vh-200px)] lg:mb-0 lg:sticky lg:top-[160px]`}
+                    >
+                        <div className="w-full h-full bg-slate-200 rounded-2xl lg:rounded-xl overflow-hidden relative border border-slate-300 shadow-md group">
+                            {shouldMountMap && (
+                                <SearchMap
+                                    experts={experts}
+                                    hasLocationFilter={!!locationFilter}
+                                    initialView={initialView}
+                                    searchCoords={searchCoords}
+                                    countryFilter={countryFilter}
+                                    visibleKey={mobileView}
+                                    tileLang={locale}
+                                    onLocateUser={handleLocateUserOnMap}
+                                    buildProfileHref={(slug) => withLocalePath(`/pro/${slug}`, locale)}
+                                    labels={{
+                                        aroundMe: mapUi.aroundMe,
+                                        locating: mapUi.locating,
+                                        geoDenied: mapUi.geoDenied,
+                                        verifiedBadge: t.nav.verifiedExpert,
+                                        viewProfile: t.home.viewProfile,
+                                        freeQuote: t.home.freeQuote,
+                                    }}
+                                    renderQuoteAction={(pro) => (
+                                        <ContactWizard
+                                            preSelectedExperts={[{
+                                                id: pro.id,
+                                                nom_entreprise: pro.nom_entreprise || pro.name,
+                                                expert_type: pro.expertTypes?.[0] || 'cvc_climatisation',
+                                                ville: pro.city,
+                                            }]}
+                                            triggerButton={
+                                                <button
+                                                    type="button"
+                                                    className="h-9 w-full rounded-xl bg-[#D59B2B] hover:bg-[#b88622] text-white text-xs font-bold flex items-center justify-center transition-colors cursor-pointer shadow-xs"
+                                                >
+                                                    {t.home.freeQuote}
+                                                </button>
+                                            }
+                                        />
+                                    )}
+                                />
+                            )}
                         </div>
                     </aside>
+                </div>
+
+                {/* FLOATING MOBILE PILL: MAP / LIST (Airbnb-style thumb button) */}
+                <div
+                    className={`fixed ${
+                        selectedExperts.length > 0 ? "bottom-24" : "bottom-6"
+                    } left-1/2 -translate-x-1/2 z-[4500] lg:hidden`}
+                >
+                    <button
+                        type="button"
+                        onClick={toggleMobileMap}
+                        className="bg-[#1F2D3D] hover:bg-slate-800 text-white border-2 border-[#D59B2B]/80 shadow-2xl rounded-full px-5 py-3 font-bold text-sm flex items-center gap-2.5 active:scale-95 transition-all whitespace-nowrap"
+                    >
+                        {mobileView === "map" ? (
+                            <>
+                                <List className="w-4 h-4 text-[#D59B2B]" />
+                                <span>{mapUi.openListPill}</span>
+                            </>
+                        ) : (
+                            <>
+                                <MapIcon className="w-4 h-4 text-[#D59B2B]" />
+                                <span>{mapUi.openMapPill}</span>
+                            </>
+                        )}
+                    </button>
                 </div>
 
                 {/* FLOATING ACTION BAR FOR SELECTION */}
