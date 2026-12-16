@@ -115,10 +115,23 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
                         ? 'ar'
                         : 'en';
         const isNativeLocaleView = locale === nativeLocale;
+        const storedSourceLocale =
+            countryIso === 'DE'
+                ? 'de'
+                : countryIso === 'ES'
+                  ? 'es'
+                  : countryIso === 'IT'
+                    ? 'it'
+                    : countryIso === 'FI'
+                      ? 'fi'
+                      : countryIso === 'FR' || countryIso === 'MA' || countryIso === 'BE' || expert.slug.startsWith('climatisation-pompe-a-chaleur-')
+                        ? 'fr'
+                        : 'en';
         const typeTranslated = translateTerm(expert.expert_type, locale);
-        const translatedDescription = isNativeLocaleView
-            ? expert.description
-            : await translateText(expert.description, locale, "expert_description");
+        const translatedDescription =
+            locale === storedSourceLocale
+                ? expert.description
+                : await translateText(expert.description, locale, "expert_description");
         const title =
             isNativeLocaleView && expert.metaTitle
                 ? expert.metaTitle.replace(/\s*\|\s*DuctedExpert\s*$/i, '') + ' | DuctedExpert'
@@ -171,7 +184,7 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
         : "bg-blue-100 text-blue-800";
 
     const countryIso = normalizeCountryIso(expert.pays, "FR");
-    const nativeLocale =
+    const storedSourceLocale =
         countryIso === 'DE'
             ? 'de'
             : countryIso === 'ES'
@@ -180,13 +193,11 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
                 ? 'it'
                 : countryIso === 'FI'
                   ? 'fi'
-                  : ['SA', 'AE', 'QA'].includes(countryIso)
-                    ? 'ar'
-                    : countryIso === 'FR' || countryIso === 'MA' || countryIso === 'BE' || expert.slug.startsWith('climatisation-pompe-a-chaleur-')
-                      ? null
-                      : 'en';
+                  : countryIso === 'FR' || countryIso === 'MA' || countryIso === 'BE' || expert.slug.startsWith('climatisation-pompe-a-chaleur-')
+                    ? 'fr'
+                    : 'en';
     const translatedDescription =
-        nativeLocale === locale
+        storedSourceLocale === locale
             ? expert.description
             : await translateText(expert.description, locale, "expert_description");
 
