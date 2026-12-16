@@ -434,6 +434,10 @@ export async function createUserAndExpertFromPayload(
         return { user, expert };
     });
 
+    // Systematically pre-translate & permanently store all 6 locales in `translations-store` at creation time
+    const { prestoreAllLocalesForText } = await import("@/lib/translator");
+    await prestoreAllLocalesForText(created.expert.description, "expert_description").catch(() => {});
+
     return {
         user: { id: created.user.id, email: created.user.email, role: created.user.role },
         expert: {

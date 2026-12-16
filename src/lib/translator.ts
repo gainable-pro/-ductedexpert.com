@@ -1,17 +1,22 @@
 import crypto from "crypto";
 import OpenAI from "openai";
-import { Locale } from "./i18n";
+import { Locale, SUPPORTED_LOCALES } from "./i18n";
 import { readTranslationJson, writeTranslationJson } from "./translation-storage-client";
 
-// Layer 1: In-memory global cache across warm server requests
+// Layer 1: In-memory global cache + in-flight deduplication across warm server requests
 const globalCache = global as unknown as {
     __translationCache?: Map<string, string>;
+    __inFlightTranslations?: Map<string, Promise<string>>;
     __openAiQuotaBlockedUntil?: number;
 };
 if (!globalCache.__translationCache) {
     globalCache.__translationCache = new Map<string, string>();
 }
+if (!globalCache.__inFlightTranslations) {
+    globalCache.__inFlightTranslations = new Map<string, Promise<string>>();
+}
 const translationCache = globalCache.__translationCache;
+const inFlightTranslations = globalCache.__inFlightTranslations;
 
 async function translateViaFastFallback(text: string, targetLocale: Locale): Promise<string | null> {
     try {
@@ -54,28 +59,13 @@ function buildSnippetHash(targetLocale: Locale, context: string, text: string): 
         .digest("hex");
 }
 
-/**
- * Translate dynamic text (expert descriptions, titles) into the visitor's active locale.
- * Layer 1: In-memory Map (0ms)
- * Layer 2: Persistent Supabase Storage `translations-store/snippets/{locale}/{sha256}.json`
- *          (survives serverless cold starts; auto-invalidates if the source text changes!)
- * Layer 3: OpenAI gpt-4o-mini -> saved permanently to Layer 2 + Layer 1.
- */
-export async function translateText(
-    text: string | null | undefined,
+async function resolveAndPersistTranslation(
+    text: string,
     targetLocale: Locale,
-    context: "expert_description" | "article_content" | "title" = "expert_description"
+    hash: string,
+    storagePath: string
 ): Promise<string> {
-    if (!text || !text.trim()) return "";
-
-    const hash = buildSnippetHash(targetLocale, context, text);
-    if (translationCache.has(hash)) {
-        return translationCache.get(hash)!;
-    }
-
-    const storagePath = `snippets/${targetLocale}/${hash}.json`;
-
-    // Check persistent per-language snippet store first (0 OpenAI calls!)
+    // Check persistent per-language snippet store first (0 paid API calls!)
     const stored = await readTranslationJson<StoredSnippet>(storagePath, { revalidate: 86400 });
     if (stored && typeof stored.text === "string" && stored.text.trim()) {
         translationCache.set(hash, stored.text);
@@ -84,7 +74,8 @@ export async function translateText(
 
     const apiKey = process.env.OPENAI_API_KEY;
     const now = Date.now();
-    const openAiAvailable = Boolean(apiKey) && (!globalCache.__openAiQuotaBlockedUntil || now > globalCache.__openAiQuotaBlockedUntil);
+    const openAiAvailable =
+        Boolean(apiKey) && (!globalCache.__openAiQuotaBlockedUntil || now > globalCache.__openAiQuotaBlockedUntil);
 
     if (openAiAvailable) {
         try {
@@ -114,33 +105,82 @@ Output ONLY the translated text, without commentary, markdown code blocks, or gr
             const translated = response.choices[0]?.message?.content?.trim();
             if (translated) {
                 translationCache.set(hash, translated);
-                writeTranslationJson(storagePath, {
+                // MUST await in serverless so Vercel never freezes before Supabase Storage receives the file!
+                await writeTranslationJson(storagePath, {
                     v: 1,
                     locale: targetLocale,
                     text: translated,
-                } satisfies StoredSnippet).catch(() => {});
+                } satisfies StoredSnippet);
                 return translated;
             }
         } catch (error: any) {
-            if (error?.status === 429 || /insufficient_quota|credit_balance_exhausted/i.test(String(error?.message || ""))) {
-                // Circuit-breaker for 30 min so pages never lag waiting on an exhausted OpenAI balance
+            if (
+                error?.status === 429 ||
+                /insufficient_quota|credit_balance_exhausted/i.test(String(error?.message || ""))
+            ) {
                 globalCache.__openAiQuotaBlockedUntil = Date.now() + 30 * 60 * 1000;
             }
             console.warn("translateText OpenAI fallback:", error?.status || error?.message);
         }
     }
 
-    // Fast fallback translator + permanent persistence into `translations-store`
+    // Fast fallback translator + AWAITED permanent persistence into `translations-store`
     const fallbackTranslated = await translateViaFastFallback(text, targetLocale);
     if (fallbackTranslated) {
         translationCache.set(hash, fallbackTranslated);
-        writeTranslationJson(storagePath, {
+        await writeTranslationJson(storagePath, {
             v: 1,
             locale: targetLocale,
             text: fallbackTranslated,
-        } satisfies StoredSnippet).catch(() => {});
+        } satisfies StoredSnippet);
         return fallbackTranslated;
     }
 
     return text;
+}
+
+/**
+ * Translate dynamic text (expert descriptions, titles) into the visitor's active locale.
+ * Layer 1: In-memory Map (0ms) + in-flight deduplication (never bills twice for parallel metadata + page calls)
+ * Layer 2: Persistent Supabase Storage `translations-store/snippets/{locale}/{sha256}.json`
+ * Layer 3: OpenAI gpt-4o-mini (with fast fallback) -> AWAITED write to Layer 2 so it is guaranteed stored forever.
+ */
+export async function translateText(
+    text: string | null | undefined,
+    targetLocale: Locale,
+    context: "expert_description" | "article_content" | "title" = "expert_description"
+): Promise<string> {
+    if (!text || !text.trim()) return "";
+
+    const hash = buildSnippetHash(targetLocale, context, text);
+    if (translationCache.has(hash)) {
+        return translationCache.get(hash)!;
+    }
+
+    const existingInFlight = inFlightTranslations.get(hash);
+    if (existingInFlight) {
+        return existingInFlight;
+    }
+
+    const storagePath = `snippets/${targetLocale}/${hash}.json`;
+    const promise = resolveAndPersistTranslation(text, targetLocale, hash, storagePath).finally(() => {
+        inFlightTranslations.delete(hash);
+    });
+
+    inFlightTranslations.set(hash, promise);
+    return promise;
+}
+
+/**
+ * Systematically pre-translates and permanently stores a text across all 6 supported locales
+ * right when a company account is created or updated.
+ */
+export async function prestoreAllLocalesForText(
+    text: string | null | undefined,
+    context: "expert_description" | "article_content" | "title" = "expert_description"
+): Promise<void> {
+    if (!text || !text.trim()) return;
+    await Promise.all(
+        SUPPORTED_LOCALES.map((loc) => translateText(text, loc, context).catch(() => {}))
+    );
 }

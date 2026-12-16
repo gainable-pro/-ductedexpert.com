@@ -180,6 +180,12 @@ export async function PUT(req: Request) {
             return expert;
         });
 
+        // Systematically pre-translate & permanently store all 6 locales in `translations-store` whenever profile description is saved
+        if (updatedExpert?.description) {
+            const { prestoreAllLocalesForText } = await import("@/lib/translator");
+            await prestoreAllLocalesForText(updatedExpert.description, "expert_description").catch(() => {});
+        }
+
         return NextResponse.json({ message: "Profile updated", expert: updatedExpert });
 
     } catch (error) {
