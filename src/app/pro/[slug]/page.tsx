@@ -116,7 +116,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
                         : 'en';
         const isNativeLocaleView = locale === nativeLocale;
         const typeTranslated = translateTerm(expert.expert_type, locale);
-        const translatedDescription = await translateText(expert.description, locale, "expert_description");
+        const translatedDescription = isNativeLocaleView
+            ? expert.description
+            : await translateText(expert.description, locale, "expert_description");
         const title =
             isNativeLocaleView && expert.metaTitle
                 ? expert.metaTitle.replace(/\s*\|\s*DuctedExpert\s*$/i, '') + ' | DuctedExpert'
@@ -168,7 +170,25 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
         ? "bg-purple-100 text-purple-800"
         : "bg-blue-100 text-blue-800";
 
-    const translatedDescription = await translateText(expert.description, locale, "expert_description");
+    const countryIso = normalizeCountryIso(expert.pays, "FR");
+    const nativeLocale =
+        countryIso === 'DE'
+            ? 'de'
+            : countryIso === 'ES'
+              ? 'es'
+              : countryIso === 'IT'
+                ? 'it'
+                : countryIso === 'FI'
+                  ? 'fi'
+                  : ['SA', 'AE', 'QA'].includes(countryIso)
+                    ? 'ar'
+                    : countryIso === 'FR' || countryIso === 'MA' || countryIso === 'BE' || expert.slug.startsWith('climatisation-pompe-a-chaleur-')
+                      ? null
+                      : 'en';
+    const translatedDescription =
+        nativeLocale === locale
+            ? expert.description
+            : await translateText(expert.description, locale, "expert_description");
 
     const localizedArticles = await Promise.all(
         (expert.articles || []).map(async (art) => ({
@@ -187,7 +207,6 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
     const youtubeId = getYoutubeId(expert.video_url);
 
     const profileUrl = `https://www.ductedexpert.com/${locale}/pro/${expert.slug}`;
-    const countryIso = normalizeCountryIso(expert.pays, "FR");
     const formattedPhone = formatE164Phone(expert.telephone, countryIso);
     const expertImages = [
         ...(expert.photos || []).map((p: any) => resolveDuctedImageUrl(p.photo_url)),
