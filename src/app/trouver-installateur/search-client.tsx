@@ -2,7 +2,7 @@
 
 import { ProCard } from "@/components/features/pro-card";
 import { Button } from "@/components/ui/button";
-import { Filter, RefreshCcw, ChevronDown, MapPin } from "lucide-react";
+import { Filter, RefreshCcw, ChevronDown, MapPin, ShieldCheck, Check } from "lucide-react";
 import { useState, useEffect, Suspense, useRef, useId } from "react";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import dynamic from "next/dynamic";
@@ -91,6 +91,9 @@ function SearchPageContent({ initialExperts, initialView }: { initialExperts: an
 
     const [locationFilter, setLocationFilter] = useState(getParam('city') || "");
     const [countryFilter, setCountryFilter] = useState(getParam('country') || "");
+    const [verifiedOnly, setVerifiedOnly] = useState(
+        getParam('verified') === 'true' || getParam('verified') === '1'
+    );
     const [selectedTechs, setSelectedTechs] = useState<string[]>(getListParam('technologies'));
     const [selectedBatiments, setSelectedBatiments] = useState<string[]>(getListParam('batiments'));
 
@@ -153,6 +156,7 @@ function SearchPageContent({ initialExperts, initialView }: { initialExperts: an
                 }
             }
             if (countryFilter) params.append('country', countryFilter);
+            if (verifiedOnly) params.append('verified', 'true');
             if (selectedTechs.length) params.append('technologies', selectedTechs.join(','));
             if (selectedBatiments.length) params.append('batiments', selectedBatiments.join(','));
 
@@ -197,7 +201,7 @@ function SearchPageContent({ initialExperts, initialView }: { initialExperts: an
             fetchExperts();
         }, 300);
         return () => clearTimeout(timer);
-    }, [expertFilters, locationFilter, countryFilter, selectedTechs, selectedBatiments, pathname, router]);
+    }, [expertFilters, verifiedOnly, locationFilter, countryFilter, selectedTechs, selectedBatiments, pathname, router]);
 
     const handleExpertChange = (key: keyof typeof expertFilters) => {
         setExpertFilters(prev => ({
@@ -234,7 +238,23 @@ function SearchPageContent({ initialExperts, initialView }: { initialExperts: an
 
                         {/* Filters List */}
                         <div className={`${showMobileFilters ? 'flex' : 'hidden'} lg:flex flex-wrap items-center gap-3 w-full lg:w-auto border-b lg:border-b-0 pb-4 lg:pb-0 border-slate-100 mb-2 lg:mb-0`}>
-                            <span className="hidden lg:inline text-sm font-bold text-[#1F2D3D] mr-2">{t.home.filterLabel}</span>
+                            <span className="hidden lg:inline text-sm font-bold text-[#1F2D3D] mr-1">{t.home.filterLabel}</span>
+
+                            {/* Filter 0: 1-Click Verified Expert Toggle (all 6 locales) */}
+                            <button
+                                type="button"
+                                aria-pressed={verifiedOnly}
+                                onClick={() => setVerifiedOnly((prev) => !prev)}
+                                className={`flex items-center gap-1.5 px-3.5 h-10 rounded-md border text-sm font-semibold transition-all whitespace-nowrap cursor-pointer ${
+                                    verifiedOnly
+                                        ? 'border-[#D59B2B] bg-[#FFF8ED] text-[#D59B2B] ring-1 ring-[#D59B2B]/30 shadow-xs'
+                                        : 'border-slate-300 bg-white text-slate-700 hover:border-[#D59B2B] hover:text-[#1F2D3D]'
+                                }`}
+                            >
+                                <ShieldCheck className="w-4 h-4 text-[#D59B2B] shrink-0" aria-hidden="true" />
+                                <span>{t.nav.verifiedExpert}</span>
+                                {verifiedOnly && <Check className="w-3.5 h-3.5 text-[#D59B2B] shrink-0" aria-hidden="true" />}
+                            </button>
 
                             {/* Filter 1: Expert Type (Only Climatisation & Bureau d'étude) */}
                             <FilterDropdown label={t.home.expertTypeFilter} active={expertFilters.societe || expertFilters.bureau}>
@@ -337,6 +357,7 @@ function SearchPageContent({ initialExperts, initialView }: { initialExperts: an
                                 aria-label="Reset filters"
                                 onClick={() => {
                                     setExpertFilters({ societe: true, bureau: true });
+                                    setVerifiedOnly(false);
                                     setSelectedTechs([]);
                                     setSelectedBatiments([]);
                                     setLocationFilter("");

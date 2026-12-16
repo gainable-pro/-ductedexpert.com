@@ -64,6 +64,9 @@ export default async function SearchPage({
         FI: { center: [62.0, 25.0], zoom: 5 },
         US: { center: [39.5, -98.35], zoom: 4 },
         CA: { center: [49.5, -96.0], zoom: 4 },
+        AE: { center: [24.45, 54.65], zoom: 7 },
+        SA: { center: [23.88, 45.07], zoom: 5 },
+        QA: { center: [25.35, 51.18], zoom: 9 },
     };
     const initialView = countryMapCenters[ipCountry] || { center: [46.8, 7.5], zoom: 4 };
 
@@ -77,6 +80,7 @@ export default async function SearchPage({
         technologies: (resolvedParams.technologies as string)?.split(",").filter(Boolean) || [],
         batiments: (resolvedParams.batiments as string)?.split(",").filter(Boolean) || [],
         interventions: (resolvedParams.interventions as string)?.split(",").filter(Boolean) || [],
+        verified: resolvedParams.verified === "true" || resolvedParams.verified === "1",
         ipLat,
         ipLng,
         ipCountry,

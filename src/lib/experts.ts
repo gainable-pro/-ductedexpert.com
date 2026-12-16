@@ -48,6 +48,7 @@ export type ExpertFilters = {
     technologies?: string[];
     batiments?: string[];
     interventions?: string[];
+    verified?: boolean;
     lat?: number;
     lng?: number;
     ipLat?: number;
@@ -72,6 +73,7 @@ export async function getExperts(filters: ExpertFilters) {
             status: { equals: 'active', mode: 'insensitive' },
             slug: { notIn: SYSTEM_SLUGS },
             expert_type: { in: [ExpertType.cvc_climatisation, ExpertType.bureau_detude] },
+            ...(filters.verified ? { is_labeled: true } : {}),
         };
 
         if (filters.q) {
@@ -177,6 +179,7 @@ export async function getExperts(filters: ExpertFilters) {
         const filterDuctedPool = (pool: any[]) =>
             pool.filter((e) => {
                 if (isExcludedSystemOrDpeRecord(e)) return false;
+                if (filters.verified && !e.is_labeled) return false;
                 if (filters.q) {
                     const qLow = filters.q.toLowerCase();
                     if (
