@@ -36,7 +36,7 @@ const getAllActiveInternationalExpertsCached = unstable_cache(
         });
         return rows.filter((e) => !isExcludedSystemOrDpeRecord(e));
     },
-    ["ductedexpert-intl-active-experts-v6"],
+    ["ductedexpert-intl-active-experts-v7"],
     { revalidate: 300, tags: ["active-experts"] }
 );
 
