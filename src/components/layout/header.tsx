@@ -50,6 +50,12 @@ function LanguageSelector({ mobile = false }: { mobile?: boolean }) {
                 >
                     <span>FR ↗</span>
                 </a>
+                <a
+                    href="https://www.gainable.ma"
+                    className="flex items-center justify-center px-3 py-1.5 rounded-lg text-xs font-bold border bg-slate-50 text-slate-700 border-slate-200 hover:border-[#D59B2B] transition-all"
+                >
+                    <span>MA ↗</span>
+                </a>
                 {SUPPORTED_LOCALES.map((loc) => (
                     <button
                         key={loc}
@@ -94,6 +100,14 @@ function LanguageSelector({ mobile = false }: { mobile?: boolean }) {
                         >
                             <span className="font-medium">Français</span>
                             <span className="uppercase text-[10px] font-bold text-[#D59B2B]">FR ↗</span>
+                        </a>
+                        <a
+                            href="https://www.gainable.ma"
+                            onClick={() => setOpen(false)}
+                            className="w-full flex items-center justify-between px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+                        >
+                            <span className="font-medium">Maroc</span>
+                            <span className="uppercase text-[10px] font-bold text-[#D59B2B]">MA ↗</span>
                         </a>
                         {SUPPORTED_LOCALES.map((loc) => (
                             <button
