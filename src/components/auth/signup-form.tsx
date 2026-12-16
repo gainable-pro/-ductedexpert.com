@@ -237,21 +237,18 @@ export function SignUpForm() {
         return "";
     };
 
-    const getPlanPrice = (p: string) => {
-        if (p === 'societe') {
-            return billingInterval === 'yearly'
-                ? `1 200 €${t.signup.perYearExclTax}`
-                : `120 €${t.signup.perMonthExclTax}`;
+    const formatEuro = (amount: number) => {
+        if (locale === 'ar' || locale === 'en') {
+            return `${amount.toLocaleString('en-US')} €`;
         }
-        if (p === 'bureau_etude') return t.signup.freeLabel;
-        return "";
+        return `${amount.toString().replace(/\B(?=(\d{3})+(?!\d))/g, "\u00A0")} €`;
     };
 
     const getTTCPrice = (p: string) => {
         if (p === 'societe') {
             return billingInterval === 'yearly'
-                ? { ht: "1 200 €", tva: "240 €", ttc: "1 440 €" }
-                : { ht: "120 €", tva: "24 €", ttc: "144 €" };
+                ? { ht: formatEuro(1200), tva: formatEuro(240), ttc: formatEuro(1440) }
+                : { ht: formatEuro(120), tva: formatEuro(24), ttc: formatEuro(144) };
         }
         return null;
     };
@@ -381,11 +378,11 @@ export function SignUpForm() {
 
                             <div className="mt-4">
                                 <div className="flex items-baseline gap-2">
-                                    <span className="text-[#D59B2B] font-black text-4xl tracking-tight">
-                                        {billingInterval === 'yearly' ? '1 200 €' : '120 €'}
+                                    <span dir="ltr" className="text-[#D59B2B] font-black text-4xl tracking-tight inline-block [unicode-bidi:isolate]">
+                                        {billingInterval === 'yearly' ? formatEuro(1200) : formatEuro(120)}
                                     </span>
-                                    <span className="text-base text-slate-400 line-through font-semibold">
-                                        {billingInterval === 'yearly' ? '1 550 €' : '160 €'}
+                                    <span dir="ltr" className="text-base text-slate-400 line-through font-semibold inline-block [unicode-bidi:isolate]">
+                                        {billingInterval === 'yearly' ? formatEuro(1550) : formatEuro(160)}
                                     </span>
                                 </div>
                                 <div className="flex items-center gap-2 mt-1 flex-wrap">
@@ -680,7 +677,20 @@ export function SignUpForm() {
                                                         <div className="font-bold text-lg text-[#D59B2B]">{getPlanName(selectedPlan)}</div>
                                                     </div>
                                                     <div className="text-right rtl:text-left shrink-0">
-                                                        <div className="font-bold text-xl text-white">{getPlanPrice(selectedPlan)}</div>
+                                                        <div className="font-bold text-xl text-white">
+                                                            {selectedPlan === 'societe' ? (
+                                                                <>
+                                                                    <span dir="ltr" className="inline-block [unicode-bidi:isolate]">
+                                                                        {billingInterval === 'yearly' ? formatEuro(1200) : formatEuro(120)}
+                                                                    </span>
+                                                                    <span>
+                                                                        {billingInterval === 'yearly' ? t.signup.perYearExclTax : t.signup.perMonthExclTax}
+                                                                    </span>
+                                                                </>
+                                                            ) : (
+                                                                t.signup.freeLabel
+                                                            )}
+                                                        </div>
                                                     </div>
                                                 </div>
 
@@ -690,15 +700,15 @@ export function SignUpForm() {
                                                         <div className="bg-slate-800/60 rounded-xl p-4 text-sm space-y-2">
                                                             <div className="flex justify-between text-slate-300">
                                                                 <span>{t.signup.subtotalExclTax}</span>
-                                                                <span>{prices.ht}</span>
+                                                                <span dir="ltr" className="inline-block [unicode-bidi:isolate]">{prices.ht}</span>
                                                             </div>
                                                             <div className="flex justify-between text-slate-400">
                                                                 <span>{t.signup.vatLabel}</span>
-                                                                <span>+ {prices.tva}</span>
+                                                                <span dir="ltr" className="inline-block [unicode-bidi:isolate]">+ {prices.tva}</span>
                                                             </div>
                                                             <div className="flex justify-between font-bold text-white border-t border-slate-600 pt-2">
                                                                 <span>{t.signup.totalInclTax}</span>
-                                                                <span className="text-[#D59B2B]">{prices.ttc}</span>
+                                                                <span dir="ltr" className="text-[#D59B2B] inline-block [unicode-bidi:isolate]">{prices.ttc}</span>
                                                             </div>
                                                         </div>
                                                     );

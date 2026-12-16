@@ -143,9 +143,11 @@ export function SubscribeView({ expertId, email, isSuccess }: SubscribeViewProps
 
                     <CardContent className="space-y-4">
                         <div className="border-y border-slate-100 py-3 my-2">
-                            <div className="flex items-baseline gap-1">
-                                <span className="text-3xl font-extrabold text-[#1F2D3D]">
-                                    {interval === 'yearly' ? '1 200 €' : '120 €'}
+                            <div className="flex items-baseline gap-1.5">
+                                <span dir="ltr" className="text-3xl font-extrabold text-[#1F2D3D] inline-block [unicode-bidi:isolate]">
+                                    {interval === 'yearly'
+                                        ? (locale === 'ar' || locale === 'en' ? '1,200 €' : '1\u00A0200 €')
+                                        : '120 €'}
                                 </span>
                                 <span className="text-slate-500 text-xs font-medium">
                                     {interval === 'yearly' ? t.signup.perYearExclTax : t.signup.perMonthExclTax}
