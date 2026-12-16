@@ -1,12 +1,12 @@
 /**
  * Campagne officielle Vague 3 Golfe — Émirats Arabes Unis (AE 62), Arabie Saoudite (SA 73), Qatar (QA 55) = 190 sociétés
- * Email rédigé en ANGLAIS (English) + Vidéo de présentation en ARABE (Arabic) + expédition via DuctedExpert (@ductedexperts.com / @hvac-vrv.com).
+ * Email rédigé intégralement en ARABE (RTL) + Vidéo de présentation en ARABE + expédition via DuctedExpert (@ductedexperts.com / @hvac-vrv.com).
  *
  * Modes d'utilisation :
  *   1. Générer uniquement les aperçus HTML locaux :
  *      node --env-file=.env.local scripts/send-wave3-gulf-emails.js --preview
  *
- *   2. Envoyer UNIQUEMENT les exemples de TEST (AE, SA, QA en anglais + vidéo arabe + copie FR) à contact@gainable.fr :
+ *   2. Envoyer UNIQUEMENT les exemples de TEST (AE, SA, QA en arabe + vidéo arabe + copie FR) à contact@gainable.fr :
  *      node --env-file=.env.local scripts/send-wave3-gulf-emails.js --test=contact@gainable.fr
  *
  *   3. Programmer en étalé sur la journée (drip anti-spam) ou envoyer (UNIQUEMENT après GO explicite) :
@@ -28,7 +28,7 @@ const MANIFEST_PATH = path.resolve(__dirname, "..", "scratch", "wave3-gulf-190-o
 const SEND_LOG_PATH = path.resolve(__dirname, "..", "scratch", "wave3-gulf-190-send-log.json");
 const PREVIEW_DIR = path.resolve(__dirname, "..", "emails_marketing");
 
-// Vidéo de présentation en ARABE (demandée explicitement avec l'email en anglais)
+// Vidéo de présentation en ARABE
 const THUMB_AR =
     "https://mppxucdjziuaovdfeknj.supabase.co/storage/v1/object/public/gainable-assets/uploads/email-video-thumb-ar-w3.jpg";
 const VIDEO_URL_AR = "https://www.ductedexpert.com/ar/why-ducted-expert?v=presentation";
@@ -51,72 +51,73 @@ function getGulfCopy(cohortKey, item) {
     const websiteDisplay = item.websiteUrl
         ? escapeHtml(item.websiteUrl.replace(/^https?:\/\//i, "").replace(/\/$/, ""))
         : "";
-    const websiteHref = item.websiteUrl ? escapeHtml(item.websiteUrl) : "https://www.ductedexpert.com/en";
-    const profileUrl = item.profileUrl || `https://www.ductedexpert.com/en/pro/${item.slug}`;
-    const activateUrl = `https://www.ductedexpert.com/en/auth/reset-password?email=${encodeURIComponent(item.email || "")}`;
+    const websiteHref = item.websiteUrl ? escapeHtml(item.websiteUrl) : "https://www.ductedexpert.com/ar";
+    const profileUrl = `https://www.ductedexpert.com/ar/pro/${item.slug}`;
+    const activateUrl = `https://www.ductedexpert.com/ar/auth/reset-password?email=${encodeURIComponent(item.email || "")}`;
 
     const metaByCountry = {
         AE: {
             count: "62",
-            countryEn: "in the United Arab Emirates",
+            countryAr: "في دولة الإمارات العربية المتحدة",
             countryFr: "aux Émirats Arabes Unis",
-            titleFr: "Émirats Arabes Unis (AE — Email Anglais + Vidéo Arabe)",
+            titleFr: "Émirats Arabes Unis (AE — Email 100% Arabe + Vidéo Arabe)",
         },
         SA: {
             count: "73",
-            countryEn: "in Saudi Arabia",
+            countryAr: "في المملكة العربية السعودية",
             countryFr: "en Arabie Saoudite",
-            titleFr: "Arabie Saoudite (SA — Email Anglais + Vidéo Arabe)",
+            titleFr: "Arabie Saoudite (SA — Email 100% Arabe + Vidéo Arabe)",
         },
         QA: {
             count: "55",
-            countryEn: "in Qatar",
+            countryAr: "في دولة قطر",
             countryFr: "au Qatar",
-            titleFr: "Qatar (QA — Email Anglais + Vidéo Arabe)",
+            titleFr: "Qatar (QA — Email 100% Arabe + Vidéo Arabe)",
         },
     }[cohortKey] || {
         count: "62",
-        countryEn: "in the Gulf region",
+        countryAr: "في منطقة الخليج العربي",
         countryFr: "dans la région du Golfe",
-        titleFr: "Golfe (Email Anglais + Vidéo Arabe)",
+        titleFr: "Golfe (Email 100% Arabe + Vidéo Arabe)",
     };
 
     return {
-        lang: "en",
+        lang: "ar",
+        dir: "rtl",
         brandName: "DuctedExpert.com",
         headerLogoUrl: "https://www.ductedexpert.com/ductedexpert-logo.png",
-        headerHomeUrl: "https://www.ductedexpert.com/en",
-        headerSubtitle: "The Specialist Network — Concealed Ducted A/C, VRF & MEP Engineering",
-        subject: `DuctedExpert.com — Your ${item.companyName} professional showcase is now live`,
-        greeting: `Hello ${company} team,`,
-        p1: `As part of the expansion of <strong><a href="https://www.ductedexpert.com/en" target="_blank" style="color:#1F2D3D;text-decoration:underline;">DuctedExpert.com</a></strong> ${metaByCountry.countryEn} — the specialized platform connecting villa owners, developers, and consultants directly with qualified HVAC, concealed ducted air conditioning, VRF, and MEP contractors — we have selected your company among the <strong>first ${metaByCountry.count} featured HVAC specialists</strong> based on your strong customer reputation.`,
-        p2: `Your professional company showcase is now live on our platform (available in both English and Arabic):`,
-        cardWebLabel: "Linked website:",
-        cardPhoneLabel: "Direct phone:",
-        cardViewLink: "View our live showcase on DuctedExpert.com →",
+        headerHomeUrl: "https://www.ductedexpert.com/ar",
+        headerSubtitle: "شبكة الخبراء المتخصصين — التكييف المخفي (كونسيلد / دكت)، أنظمة VRF وهندسة MEP",
+        subject: `DuctedExpert.com — صفحتكم الاحترافية لشركة ${item.companyName} متاحة الآن`,
+        greeting: `تحية طيبة لفريق <span dir="ltr">${company}</span>،`,
+        p1: `بمناسبة توسع منصة <strong><a href="https://www.ductedexpert.com/ar" target="_blank" style="color:#1F2D3D;text-decoration:underline;" dir="ltr">DuctedExpert.com</a></strong> ${metaByCountry.countryAr} — المنصة المتخصصة في الربط المباشر بين ملاك الفلل والمطورين العقاريين والمكاتب الاستشارية وأفضل شركات التكييف المخفي (كونسيلد / دكت) وأنظمة التكييف المركزي VRF والأعمال الكهروميكانيكية (MEP) — يسعدنا إبلاغكم باختيار شركتكم ضمن <strong>أول ${metaByCountry.count} شركة متخصصة معتمدة</strong> على منصتنا بناءً على سمعتكم المتميزة وتقييمات عملائكم الإيجابية.`,
+        p2: `صفحتكم الاحترافية متاحة الآن على منصتنا (باللغتين العربية والإنجليزية):`,
+        cardWebLabel: "الموقع الإلكتروني المرتبط:",
+        cardPhoneLabel: "رقم التواصل المباشر:",
+        cardViewLink: "عرض صفحتنا الاحترافية على DuctedExpert.com ←",
         videoThumbUrl: THUMB_AR,
         videoPageUrl: VIDEO_URL_AR,
-        videoAlt: "Watch the DuctedExpert.com presentation video in Arabic",
-        videoCaption: "🎬 Click above to watch our 1-minute platform presentation video (in Arabic • بالعربية)",
-        freeTitle: "Complimentary Full Pro Access — Zero Membership Fees",
-        freeText: `As a selected HVAC &amp; MEP company ${metaByCountry.countryEn}, you receive full access to your Pro Space <strong>100% free of charge — with no membership fee, no commitment, and no credit card required</strong>.`,
-        benefitsTitle: "Your exclusive benefits:",
+        videoAlt: "شاهد الفيديو التعريفي لمنصة DuctedExpert.com باللغة العربية",
+        videoCaption: "🎬 اضغط أعلاه لمشاهدة الفيديو التعريفي بالمنصة (دقيقة واحدة • باللغة العربية)",
+        freeTitle: "حساب احترافي مجاني بالكامل — بدون أي رسوم اشتراك",
+        freeText: `بصفتكم من الشركات المختارة ${metaByCountry.countryAr}، تستفيدون <strong>مجاناً بالكامل (100%)</strong> من جميع مزايا مساحتكم الاحترافية، <strong>بدون رسوم عضوية، وبدون أي التزام أو بطاقة بنكية</strong>.`,
+        benefitsTitle: "مزاياكم الحصرية على المنصة:",
         benefits: [
-            `Publish up to <strong>120 SEO-optimized web articles</strong> to boost your visibility on Google.`,
-            `Receive direct project inquiries, RFQs, and phone calls with <strong>zero commission (0%)</strong>.`,
-            `Showcase your completed villa &amp; commercial projects, official logo, and MEP capabilities.`,
-            `Targeted visibility with property owners, architects, and project managers in ${city}.`,
-            `Direct SEO link pointing to your official website (<a href="${websiteHref}" target="_blank" style="color:#1F2D3D;text-decoration:underline;">${websiteDisplay}</a>) and social channels.`,
+            `نشر ما يصل إلى <strong>120 مقالاً تقنياً محسّناً لمحركات البحث (SEO)</strong> لتعزيز ظهوركم في نتائج Google.`,
+            `استقبال طلبات عروض الأسعار والمشاريع والمكالمات المباشرة من العملاء <strong>بدون أي عمولة (0%)</strong>.`,
+            `إبراز مشاريعكم المنفذة في الفلل والمباني التجارية، مع شعاركم الرسمي وخبراتكم في أنظمة التكييف و MEP.`,
+            `ظهور مستهدف أمام ملاك العقارات والمهندسين ومديري المشاريع في ${city}.`,
+            `رابط مباشر (SEO) يوجّه الزوار إلى موقعكم الرسمي (<a href="${websiteHref}" target="_blank" style="color:#1F2D3D;text-decoration:underline;" dir="ltr">${websiteDisplay}</a>) وحساباتكم الرقمية.`,
         ],
-        certBoxHtml: `<strong>🏅 Official Verified Certification Badge:</strong> To activate the complimentary Official Verified Certification Badge on your public profile, simply send a quick email to <a href="mailto:contact@gainable.fr?subject=Official%20Certification%20Badge%20-%20${encodeURIComponent(item.companyName)}" style="color:#1F2D3D;font-weight:700;text-decoration:underline;">contact@gainable.fr</a>.`,
-        inviteText: `We invite you to customize your showcase and add project references anytime by activating your Pro Space with <strong>${email}</strong>.`,
-        ctaButton: "Activate my professional space",
-        closingText: `We are delighted to welcome your company among the first featured HVAC &amp; MEP specialists ${metaByCountry.countryEn} on <strong>DuctedExpert.com</strong>.`,
-        signOff: "Best regards,",
-        teamName: "The DuctedExpert.com Team",
-        teamTagline: "The Platform for HVAC & MEP Experts",
+        certBoxHtml: `<strong>🏅 شارة الاعتماد الرسمي (Verified Expert):</strong> لتفعيل شارة الاعتماد الرسمي مجاناً على صفحتكم العامة، يكفي إرسال رسالة قصيرة إلى البريد الإلكتروني <a href="mailto:contact@gainable.fr?subject=Verified%20Badge%20-%20${encodeURIComponent(item.companyName)}" style="color:#1F2D3D;font-weight:700;text-decoration:underline;" dir="ltr">contact@gainable.fr</a>.`,
+        inviteText: `ندعوكم لتخصيص صفحتكم وإضافة صور مشاريعكم وأعمالكم في أي وقت عبر تفعيل مساحتكم الاحترافية باستخدام بريدكم الإلكتروني <strong dir="ltr">${email}</strong>.`,
+        ctaButton: "تفعيل مساحتي الاحترافية",
+        closingText: `يسعدنا انضمام شركتكم إلى نخبة شركات التكييف والأعمال الكهروميكانيكية المختارة ${metaByCountry.countryAr} على منصة <strong dir="ltr">DuctedExpert.com</strong>.`,
+        signOff: "مع خالص التحية والتقدير،",
+        teamName: "فريق DuctedExpert.com",
+        teamTagline: "منصة خبراء التكييف المخفي وأنظمة VRF و MEP",
         siteDisplay: "www.ductedexpert.com",
-        legalFooter: `Your listing was created from publicly available business information. You may request free updates, removal, or deactivation of project inquiries at any time by contacting us at contact@gainable.fr.`,
+        legalFooter: `تم إنشاء هذه الصفحة اعتماداً على بيانات مهنية متاحة للعموم. يمكنكم طلب تعديلها أو حذفها أو إيقاف استقبال طلبات عروض الأسعار مجاناً في أي وقت عبر التواصل معنا على contact@gainable.fr.`,
         profileUrl,
         activateUrl,
         websiteDisplay,
@@ -125,20 +126,20 @@ function getGulfCopy(cohortKey, item) {
             countryTitle: metaByCountry.titleFr,
             subjectFr: `DuctedExpert.com — Votre vitrine professionnelle ${item.companyName} est en ligne`,
             greetingFr: `Bonjour l'équipe ${company},`,
-            p1Fr: `Dans le cadre du déploiement ${metaByCountry.countryFr} de <strong>DuctedExpert.com</strong>, plateforme spécialisée dans la mise en relation directe entre propriétaires de villas, promoteurs, bureaux d'études et entreprises qualifiées en climatisation gainable, VRF et génie climatique (MEP), nous avons sélectionné votre société parmi les <strong>${metaByCountry.count} premiers spécialistes référencés</strong> au vu de vos excellents retours clients.`,
-            p2Fr: `Votre vitrine professionnelle est dès à présent disponible (en anglais et en arabe, avec le descriptif réel de votre activité, votre logo officiel, le lien direct vers <strong>${websiteDisplay}</strong> et votre numéro <strong>${phone}</strong>).`,
-            videoNoteFr: `🎬 Vidéo de présentation incluse EN ARABE comme demandé : ${VIDEO_URL_AR}`,
-            freeTitleFr: `Un accès professionnel intégralement offert`,
-            freeBodyFr: `En tant qu'entreprise sélectionnée, vous bénéficiez gratuitement de l'ensemble des fonctionnalités de votre espace professionnel, sans aucune adhésion, sans engagement et sans carte bancaire.`,
+            p1Fr: `À l'occasion du déploiement ${metaByCountry.countryFr} de <strong>DuctedExpert.com</strong> — la plateforme spécialisée dans la mise en relation directe entre propriétaires de villas, promoteurs, bureaux d'études et entreprises qualifiées en climatisation gainable (concealed/ducted), VRF et génie climatique (MEP) — nous avons le plaisir de vous informer que votre société a été sélectionnée parmi les <strong>${metaByCountry.count} premiers spécialistes référencés</strong> au vu de votre excellente réputation et de vos retours clients.`,
+            p2Fr: `Votre vitrine professionnelle est dès à présent disponible en ligne (en arabe et en anglais, avec votre descriptif réel, votre logo officiel, le lien direct vers <strong>${websiteDisplay}</strong> et votre numéro <strong>${phone}</strong>).`,
+            videoNoteFr: `🎬 Vidéo de présentation incluse EN ARABE : ${VIDEO_URL_AR}`,
+            freeTitleFr: `Un accès professionnel intégralement offert — sans aucune adhésion`,
+            freeBodyFr: `En tant qu'entreprise sélectionnée ${metaByCountry.countryFr}, vous bénéficiez gratuitement (100 %) de l'ensemble des fonctionnalités de votre espace professionnel, sans frais d'adhésion, sans engagement et sans carte bancaire.`,
             benefitsFr: [
-                `Publication de jusqu'à 120 articles web optimisés pour le référencement Google.`,
-                `Réception directe des demandes de devis et appels clients, sans commission (0 %).`,
-                `Mise en valeur de vos projets résidentiels et tertiaires, de votre logo officiel et de votre expertise MEP.`,
-                `Visibilité ciblée auprès des propriétaires et donneurs d'ordre à ${city}.`,
-                `Lien direct vers votre site internet et vos réseaux sociaux.`,
+                `Publication de jusqu'à 120 articles web optimisés SEO pour renforcer votre visibilité sur Google.`,
+                `Réception directe des demandes de devis, projets et appels clients, sans aucune commission (0 %).`,
+                `Mise en valeur de vos réalisations (villas & tertiaire), de votre logo officiel et de votre savoir-faire CVC / MEP.`,
+                `Visibilité ciblée auprès des propriétaires, architectes et chefs de projets à ${city}.`,
+                `Lien SEO direct vers votre site internet officiel et vos réseaux.`,
             ],
-            certNoteFr: `🏅 <strong>Label de Certification Officiel :</strong> pour activer gratuitement le badge de certification sur votre vitrine, envoyez un simple email à <strong>contact@gainable.fr</strong>.`,
-            legalFr: `Votre fiche a été créée à partir d'informations professionnelles accessibles au public. Vous pouvez demander gratuitement sa modification, sa suppression ou la désactivation des demandes de devis en nous contactant.`,
+            certNoteFr: `🏅 <strong>Label de Certification Officiel (Verified Expert) :</strong> pour activer gratuitement le badge officiel sur votre vitrine, envoyez un simple email à <strong>contact@gainable.fr</strong>.`,
+            legalFr: `Votre fiche a été créée à partir d'informations professionnelles accessibles au public. Vous pouvez demander gratuitement sa modification, sa suppression ou la désactivation des demandes de devis à tout moment sur contact@gainable.fr.`,
         },
     };
 }
@@ -151,7 +152,7 @@ function buildEmailDocument(cohortKey, item, options = { includeFrenchTranslatio
 
     const logoCellHtml = item.logoUrl
         ? `
-        <td width="86" valign="middle" style="padding-right:16px;">
+        <td width="86" valign="middle" style="padding-left:16px;">
             <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:74px;height:74px;border-radius:10px;background-color:#ffffff;border:1px solid #e2e8f0;">
                 <tr>
                     <td align="center" valign="middle" style="padding:6px;">
@@ -162,18 +163,18 @@ function buildEmailDocument(cohortKey, item, options = { includeFrenchTranslatio
         </td>`
         : "";
 
-    const benefitsHtml = c.benefits.map((b) => `<li style="margin-bottom:6px;">${b}</li>`).join("");
+    const benefitsHtml = c.benefits.map((b) => `<li style="margin-bottom:7px;">${b}</li>`).join("");
 
     const frenchMirrorBlock = options.includeFrenchTranslation
         ? `
-        <table role="presentation" width="620" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:620px;background-color:#fffbeb;border-radius:14px;overflow:hidden;border:2px dashed #D59B2B;margin-top:24px;">
+        <table role="presentation" width="620" dir="ltr" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:620px;background-color:#fffbeb;border-radius:14px;overflow:hidden;border:2px dashed #D59B2B;margin-top:24px;text-align:left;">
             <tr>
-                <td style="padding:22px 28px;font-size:14px;line-height:1.65;color:#1F2D3D;">
+                <td style="padding:22px 28px;font-size:14px;line-height:1.65;color:#1F2D3D;text-align:left;">
                     <p style="margin:0 0 8px 0;font-size:12px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#B88622;">
-                        🇫🇷 Traduction française pour validation (${escapeHtml(c.frenchTranslation.countryTitle)}) — Retirée automatiquement lors de l'envoi réel
+                        🇫🇷 Traduction française du mail arabe pour validation (${escapeHtml(c.frenchTranslation.countryTitle)}) — Retirée automatiquement lors de l'envoi réel
                     </p>
                     <p style="margin:0 0 10px 0;font-size:14px;font-weight:700;color:#1F2D3D;">
-                        Objet : ${escapeHtml(c.frenchTranslation.subjectFr)}
+                        Objet traduit : ${escapeHtml(c.frenchTranslation.subjectFr)}
                     </p>
                     <hr style="border:0;border-top:1px solid #fde68a;margin:12px 0;" />
                     <p style="margin:0 0 10px 0;font-weight:700;">${c.frenchTranslation.greetingFr}</p>
@@ -193,17 +194,17 @@ function buildEmailDocument(cohortKey, item, options = { includeFrenchTranslatio
         : "";
 
     const html = `<!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>${escapeHtml(c.subject)}</title>
 </head>
-<body style="margin:0;padding:0;background-color:#f4f6f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1F2D3D;">
+<body dir="rtl" style="margin:0;padding:0;background-color:#f4f6f9;font-family:'Segoe UI',Tahoma,Arial,sans-serif;color:#1F2D3D;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f4f6f9;padding:28px 12px;">
         <tr>
             <td align="center">
-                <table role="presentation" width="620" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:620px;background-color:#ffffff;border-radius:14px;overflow:hidden;border:1px solid #e2e8f0;box-shadow:0 4px 16px rgba(31,45,61,0.06);">
+                <table role="presentation" width="620" dir="rtl" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:620px;background-color:#ffffff;border-radius:14px;overflow:hidden;border:1px solid #e2e8f0;box-shadow:0 4px 16px rgba(31,45,61,0.06);">
                     
                     <!-- HEADER CLAIR DUCTEDEXPERT.COM -->
                     <tr>
@@ -211,15 +212,15 @@ function buildEmailDocument(cohortKey, item, options = { includeFrenchTranslatio
                             <a href="${escapeHtml(c.headerHomeUrl)}" target="_blank" style="text-decoration:none;">
                                 <img src="${escapeHtml(c.headerLogoUrl)}" alt="DuctedExpert.com" width="195" style="width:195px;height:auto;display:block;border:0;margin:0 auto;" />
                             </a>
-                            <p style="margin:10px 0 0 0;font-size:11px;font-weight:800;letter-spacing:0.11em;text-transform:uppercase;color:#B88622;">
+                            <p style="margin:10px 0 0 0;font-size:12px;font-weight:800;color:#B88622;">
                                 ${escapeHtml(c.headerSubtitle)}
                             </p>
                         </td>
                     </tr>
 
-                    <!-- CORPS DU MESSAGE EN ANGLAIS -->
+                    <!-- CORPS DU MESSAGE EN ARABE (RTL) -->
                     <tr>
-                        <td style="padding:32px 32px 28px 32px;font-size:15px;line-height:1.68;color:#334155;">
+                        <td align="right" style="padding:32px 32px 28px 32px;font-size:15.5px;line-height:1.85;color:#334155;text-align:right;">
                             <p style="margin:0 0 16px 0;font-size:18px;font-weight:800;color:#1F2D3D;">
                                 ${c.greeting}
                             </p>
@@ -228,25 +229,25 @@ function buildEmailDocument(cohortKey, item, options = { includeFrenchTranslatio
                                 ${c.p1}
                             </p>
 
-                            <p style="margin:0 0 16px 0;font-weight:600;color:#1F2D3D;">
+                            <p style="margin:0 0 16px 0;font-weight:700;color:#1F2D3D;">
                                 ${escapeHtml(c.p2)}
                             </p>
 
                             <!-- CARTE VITRINE NOMINATIVE AVEC LOGO OFFICIEL -->
-                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f8fafc;border:1px solid #e2e8f0;border-left:4px solid #D59B2B;border-radius:10px;margin:0 0 22px 0;">
+                            <table role="presentation" width="100%" dir="rtl" cellpadding="0" cellspacing="0" border="0" style="background-color:#f8fafc;border:1px solid #e2e8f0;border-right:4px solid #D59B2B;border-radius:10px;margin:0 0 22px 0;">
                                 <tr>
-                                    <td style="padding:18px 20px;">
-                                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                                    <td style="padding:18px 20px;text-align:right;">
+                                        <table role="presentation" width="100%" dir="rtl" cellpadding="0" cellspacing="0" border="0">
                                             <tr>
                                                 ${logoCellHtml}
-                                                <td valign="middle">
+                                                <td valign="middle" align="right" style="text-align:right;">
                                                     <div style="font-size:16px;font-weight:800;color:#1F2D3D;margin-bottom:4px;">
-                                                        ${company} — ${city}
+                                                        <span dir="ltr">${company}</span> — ${city}
                                                     </div>
-                                                    ${c.websiteDisplay ? `<div style="font-size:13px;color:#475569;margin-bottom:2px;">🌐 ${escapeHtml(c.cardWebLabel)} <a href="${c.websiteHref}" target="_blank" style="color:#1F2D3D;font-weight:600;text-decoration:underline;">${c.websiteDisplay}</a></div>` : ""}
-                                                    ${phone ? `<div style="font-size:13px;color:#475569;margin-bottom:6px;">📞 ${escapeHtml(c.cardPhoneLabel)} <strong>${phone}</strong></div>` : ""}
+                                                    ${c.websiteDisplay ? `<div style="font-size:13.5px;color:#475569;margin-bottom:3px;">🌐 ${escapeHtml(c.cardWebLabel)} <a href="${c.websiteHref}" target="_blank" dir="ltr" style="color:#1F2D3D;font-weight:600;text-decoration:underline;">${c.websiteDisplay}</a></div>` : ""}
+                                                    ${phone ? `<div style="font-size:13.5px;color:#475569;margin-bottom:7px;">📞 ${escapeHtml(c.cardPhoneLabel)} <strong dir="ltr">${phone}</strong></div>` : ""}
                                                     <div>
-                                                        <a href="${escapeHtml(c.profileUrl)}" target="_blank" style="font-size:13px;font-weight:700;color:#B88622;text-decoration:underline;">
+                                                        <a href="${escapeHtml(c.profileUrl)}" target="_blank" style="font-size:13.5px;font-weight:700;color:#B88622;text-decoration:underline;">
                                                             ${escapeHtml(c.cardViewLink)}
                                                         </a>
                                                     </div>
@@ -264,7 +265,7 @@ function buildEmailDocument(cohortKey, item, options = { includeFrenchTranslatio
                                         <a href="${escapeHtml(c.videoPageUrl)}" target="_blank" style="text-decoration:none;display:block;">
                                             <img src="${escapeHtml(c.videoThumbUrl)}" alt="${escapeHtml(c.videoAlt)}" width="556" style="width:100%;max-width:556px;height:auto;border-radius:12px;border:2px solid #D59B2B;display:block;margin:0 auto;" />
                                         </a>
-                                        <p style="margin:8px 0 0 0;font-size:12.5px;color:#64748b;font-weight:600;">
+                                        <p style="margin:8px 0 0 0;font-size:13px;color:#64748b;font-weight:700;">
                                             ${escapeHtml(c.videoCaption)}
                                         </p>
                                     </td>
@@ -272,30 +273,30 @@ function buildEmailDocument(cohortKey, item, options = { includeFrenchTranslatio
                             </table>
 
                             <!-- ACCÈS GRATUIT SANS ADHÉSION -->
-                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#fffdf7;border:1px solid #f3d999;border-radius:10px;margin:0 0 22px 0;">
+                            <table role="presentation" width="100%" dir="rtl" cellpadding="0" cellspacing="0" border="0" style="background-color:#fffdf7;border:1px solid #f3d999;border-radius:10px;margin:0 0 22px 0;">
                                 <tr>
-                                    <td style="padding:18px 22px;">
+                                    <td align="right" style="padding:18px 22px;text-align:right;">
                                         <p style="margin:0 0 8px 0;font-size:16px;font-weight:800;color:#1F2D3D;">
                                             ${escapeHtml(c.freeTitle)}
                                         </p>
-                                        <p style="margin:0;font-size:14px;line-height:1.65;color:#334155;">
+                                        <p style="margin:0;font-size:14.5px;line-height:1.8;color:#334155;">
                                             ${c.freeText}
                                         </p>
                                     </td>
                                 </tr>
                             </table>
 
-                            <p style="margin:0 0 10px 0;font-size:15px;font-weight:800;color:#1F2D3D;">
+                            <p style="margin:0 0 10px 0;font-size:15.5px;font-weight:800;color:#1F2D3D;">
                                 ${escapeHtml(c.benefitsTitle)}
                             </p>
-                            <ul style="margin:0 0 20px 18px;padding:0;color:#334155;font-size:14.5px;line-height:1.7;">
+                            <ul style="margin:0 20px 20px 0;padding:0;color:#334155;font-size:14.5px;line-height:1.85;text-align:right;">
                                 ${benefitsHtml}
                             </ul>
 
                             <!-- BADGE DE CERTIFICATION -->
-                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;margin:0 0 20px 0;">
+                            <table role="presentation" width="100%" dir="rtl" cellpadding="0" cellspacing="0" border="0" style="background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;margin:0 0 20px 0;">
                                 <tr>
-                                    <td style="padding:14px 18px;font-size:13.5px;line-height:1.6;color:#334155;">
+                                    <td align="right" style="padding:14px 18px;font-size:14px;line-height:1.75;color:#334155;text-align:right;">
                                         ${c.certBoxHtml}
                                     </td>
                                 </tr>
@@ -309,7 +310,7 @@ function buildEmailDocument(cohortKey, item, options = { includeFrenchTranslatio
                             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px 0;">
                                 <tr>
                                     <td align="center">
-                                        <a href="${escapeHtml(c.activateUrl)}" target="_blank" style="display:inline-block;background-color:#D59B2B;color:#ffffff;font-size:15px;font-weight:800;text-decoration:none;padding:14px 28px;border-radius:9px;">
+                                        <a href="${escapeHtml(c.activateUrl)}" target="_blank" style="display:inline-block;background-color:#D59B2B;color:#ffffff;font-size:15.5px;font-weight:800;text-decoration:none;padding:14px 30px;border-radius:9px;">
                                             ${escapeHtml(c.ctaButton)}
                                         </a>
                                     </td>
@@ -320,18 +321,18 @@ function buildEmailDocument(cohortKey, item, options = { includeFrenchTranslatio
                                 ${c.closingText}
                             </p>
 
-                            <p style="margin:0;font-size:14.5px;color:#334155;">
+                            <p style="margin:0;font-size:14.5px;line-height:1.75;color:#334155;">
                                 ${escapeHtml(c.signOff)}<br /><br />
                                 <strong style="color:#1F2D3D;">${escapeHtml(c.teamName)}</strong><br />
-                                <span style="color:#B88622;font-weight:600;">${escapeHtml(c.teamTagline)}</span><br />
-                                <a href="${escapeHtml(c.headerHomeUrl)}" target="_blank" style="color:#64748b;text-decoration:none;font-size:13px;">${escapeHtml(c.siteDisplay)}</a> • <a href="mailto:contact@gainable.fr" style="color:#64748b;text-decoration:none;font-size:13px;">contact@gainable.fr</a>
+                                <span style="color:#B88622;font-weight:700;">${escapeHtml(c.teamTagline)}</span><br />
+                                <a href="${escapeHtml(c.headerHomeUrl)}" target="_blank" dir="ltr" style="color:#64748b;text-decoration:none;font-size:13px;">${escapeHtml(c.siteDisplay)}</a> • <a href="mailto:contact@gainable.fr" dir="ltr" style="color:#64748b;text-decoration:none;font-size:13px;">contact@gainable.fr</a>
                             </p>
                         </td>
                     </tr>
 
                     <!-- MENTION LÉGALE -->
                     <tr>
-                        <td align="center" style="background-color:#f8fafc;padding:16px 26px;border-top:1px solid #e2e8f0;font-size:12px;line-height:1.55;color:#64748b;">
+                        <td align="center" style="background-color:#f8fafc;padding:16px 26px;border-top:1px solid #e2e8f0;font-size:12.5px;line-height:1.7;color:#64748b;">
                             ${escapeHtml(c.legalFooter)}
                         </td>
                     </tr>
@@ -397,9 +398,9 @@ function buildEmailDocument(cohortKey, item, options = { includeFrenchTranslatio
             : "DuctedExpert.com <contact@ductedexperts.com>";
 
         const labels = {
-            AE: "Émirats Arabes Unis (62 — Anglais + Vidéo Arabe)",
-            SA: "Arabie Saoudite (73 — Anglais + Vidéo Arabe)",
-            QA: "Qatar (55 — Anglais + Vidéo Arabe)",
+            AE: "Émirats Arabes Unis (62 — Version 100% Arabe)",
+            SA: "Arabie Saoudite (73 — Version 100% Arabe)",
+            QA: "Qatar (55 — Version 100% Arabe)",
         };
 
         const targets = cohortsOrder.filter((k) => cohortArg === "ALL" || cohortArg === k);
