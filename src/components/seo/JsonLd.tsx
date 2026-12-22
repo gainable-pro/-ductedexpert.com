@@ -28,9 +28,13 @@ export function normalizeCountryIso(raw?: string | null, fallback: string = 'GB'
   if (v === 'ae' || v.includes('emirates') || v.includes('dubai')) return 'AE';
   if (v === 'sa' || v.includes('saudi')) return 'SA';
   if (v === 'qa' || v.includes('qatar')) return 'QA';
-  if (v === 'us' || v.includes('united states') || v.includes('usa')) return 'US';
-  if (v === 'ca' || v.includes('canada')) return 'CA';
-  if (v === 'au' || v.includes('australia')) return 'AU';
+  if (v === 'us' || v.includes('united states') || v.includes('usa') || v.includes('etats-unis') || v.includes('états-unis')) return 'US';
+  if (v === 'ca' || v.includes('canada') || v.includes('quebec') || v.includes('québec')) return 'CA';
+  if (v === 'au' || v.includes('australia') || v.includes('australie')) return 'AU';
+  if (v === 'lu' || v.includes('luxembourg')) return 'LU';
+  if (v === 'pt' || v.includes('portugal')) return 'PT';
+  if (v === 'nl' || v.includes('netherlands') || v.includes('pays-bas')) return 'NL';
+  if (v === 'at' || v.includes('austria') || v.includes('autriche')) return 'AT';
   if (v.length === 2) return v.toUpperCase();
   return fallback;
 }

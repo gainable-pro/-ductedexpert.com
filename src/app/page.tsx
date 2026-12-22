@@ -3,7 +3,8 @@ import Link from 'next/link';
 import { headers } from 'next/headers';
 import SearchPageClient from '@/app/trouver-installateur/search-client';
 import { getExperts } from '@/lib/experts';
-import { ItemListJsonLd } from '@/components/seo/JsonLd';
+import { ItemListJsonLd, normalizeCountryIso } from '@/components/seo/JsonLd';
+import { getCountryMapView } from '@/lib/geo-sort';
 import { getServerLocale } from '@/lib/server-locale';
 import { Locale, getAlternatesUrls, getDictionary, getLocalizedUrl, withLocalePath } from '@/lib/i18n';
 import { ShieldCheck, Award, Globe2, ArrowRight } from 'lucide-react';
@@ -45,30 +46,19 @@ export default async function SearchPage({
 
     const latStr = headerList.get("x-vercel-ip-latitude");
     const lngStr = headerList.get("x-vercel-ip-longitude");
-    const ipCountry = ((resolvedParams.testCountry as string) || headerList.get("x-vercel-ip-country") || "").toUpperCase();
+    const rawIpCountry =
+        (resolvedParams.testCountry as string) ||
+        headerList.get("x-vercel-ip-country") ||
+        headerList.get("cf-ipcountry") ||
+        "";
+    const ipCountry = rawIpCountry ? normalizeCountryIso(rawIpCountry, "") : "";
     const testLat = resolvedParams.testLat ? parseFloat(resolvedParams.testLat as string) : undefined;
     const testLng = resolvedParams.testLng ? parseFloat(resolvedParams.testLng as string) : undefined;
 
     const ipLat = testLat || (latStr ? parseFloat(latStr) : undefined);
     const ipLng = testLng || (lngStr ? parseFloat(lngStr) : undefined);
 
-    const countryMapCenters: Record<string, { center: number[]; zoom: number }> = {
-        ES: { center: [40.4168, -3.7038], zoom: 6 },
-        IT: { center: [42.5, 12.5], zoom: 6 },
-        DE: { center: [51.1657, 10.4515], zoom: 6 },
-        CH: { center: [46.8182, 8.2275], zoom: 7 },
-        BE: { center: [50.5039, 4.4699], zoom: 7 },
-        MA: { center: [32.8, -6.8], zoom: 6 },
-        FR: { center: [46.6033, 1.8883], zoom: 6 },
-        GB: { center: [53.5, -2.0], zoom: 6 },
-        FI: { center: [62.0, 25.0], zoom: 5 },
-        US: { center: [39.5, -98.35], zoom: 4 },
-        CA: { center: [49.5, -96.0], zoom: 4 },
-        AE: { center: [24.45, 54.65], zoom: 7 },
-        SA: { center: [23.88, 45.07], zoom: 5 },
-        QA: { center: [25.35, 51.18], zoom: 9 },
-    };
-    const initialView = countryMapCenters[ipCountry] || { center: [46.8, 7.5], zoom: 4 };
+    const initialView = getCountryMapView(ipCountry, { center: [48.5, 8.0], zoom: 4 });
 
     const activeCity = (resolvedParams.city as string)?.trim() || "";
 

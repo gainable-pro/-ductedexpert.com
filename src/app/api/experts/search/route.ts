@@ -8,7 +8,11 @@ export async function GET(request: Request) {
 
     const latStr = request.headers.get("x-vercel-ip-latitude");
     const lngStr = request.headers.get("x-vercel-ip-longitude");
-    const ipCountry = searchParams.get("testCountry") || request.headers.get("x-vercel-ip-country") || "";
+    const ipCountry =
+        searchParams.get("testCountry") ||
+        request.headers.get("x-vercel-ip-country") ||
+        request.headers.get("cf-ipcountry") ||
+        "";
     const testLat = searchParams.get("testLat") ? parseFloat(searchParams.get("testLat")!) : undefined;
     const testLng = searchParams.get("testLng") ? parseFloat(searchParams.get("testLng")!) : undefined;
 

@@ -15,6 +15,7 @@ import { NoResultsForm } from "./no-results-form";
 import { useLanguage } from "@/components/layout/language-provider";
 import { INTERNATIONAL_COUNTRIES, Locale, translateTerm, withLocalePath } from "@/lib/i18n";
 import { CountryFlag } from "@/components/ui/country-flag";
+import { getCountryMapView, sortDuctedExpertsByIpGeo } from "@/lib/geo-sort";
 
 const MOBILE_MAP_I18N: Record<
     Locale,
@@ -170,7 +171,59 @@ function SearchPageContent({ initialExperts, initialView }: { initialExperts: an
     const [visibleCount, setVisibleCount] = useState(INITIAL_BATCH);
     const loadMoreRef = useRef<HTMLDivElement | null>(null);
     const [experts, setExperts] = useState<any[]>(initialExperts);
+    const [geoCountry, setGeoCountry] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(false);
+
+    const activeView = geoCountry
+        ? getCountryMapView(geoCountry, initialView)
+        : initialView;
+
+    useEffect(() => {
+        if (verifiedOnly || countryFilter || locationFilter || selectedTechs.length > 0 || selectedBatiments.length > 0 || getParam('q')) {
+            return;
+        }
+        let cancelled = false;
+
+        const baseFiltered = initialExperts.filter((e) => {
+            const types: string[] = e.expertTypes || [];
+            return (
+                (expertFilters.societe && types.includes('cvc_climatisation')) ||
+                (expertFilters.bureau && types.includes('bureau_detude'))
+            );
+        });
+
+        const geoParams = new URLSearchParams();
+        const testCountry = searchParams?.get("testCountry");
+        const testLat = searchParams?.get("testLat");
+        const testLng = searchParams?.get("testLng");
+        if (testCountry) geoParams.set("testCountry", testCountry);
+        if (testLat) geoParams.set("testLat", testLat);
+        if (testLng) geoParams.set("testLng", testLng);
+
+        const qs = geoParams.toString();
+        fetch(`/api/geo${qs ? `?${qs}` : ""}`, { cache: "no-store" })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((geo) => {
+                if (cancelled || !geo) return;
+                const resolvedCountry = (geo.country || "").trim();
+                if (resolvedCountry) {
+                    setGeoCountry(resolvedCountry);
+                    setExperts(
+                        sortDuctedExpertsByIpGeo(baseFiltered, {
+                            ipCountry: resolvedCountry,
+                            ipLat: typeof geo.lat === "number" ? geo.lat : undefined,
+                            ipLng: typeof geo.lng === "number" ? geo.lng : undefined,
+                            nearbyRadiusKm: 150,
+                        })
+                    );
+                }
+            })
+            .catch(() => {});
+
+        return () => {
+            cancelled = true;
+        };
+    }, []);
 
     const [selectedExperts, setSelectedExperts] = useState<any[]>([]);
     const [searchCoords, setSearchCoords] = useState<[number, number] | undefined>(undefined);
@@ -538,6 +591,7 @@ function SearchPageContent({ initialExperts, initialView }: { initialExperts: an
                                     setSelectedBatiments([]);
                                     setLocationFilter("");
                                     setCountryFilter("");
+                                    setSearchCoords(undefined);
                                 }}
                                 className="p-2 text-slate-400 hover:text-[#D59B2B] hover:bg-slate-50 rounded-md transition-colors"
                             >
@@ -651,7 +705,7 @@ function SearchPageContent({ initialExperts, initialView }: { initialExperts: an
                                 <SearchMap
                                     experts={experts}
                                     hasLocationFilter={!!locationFilter}
-                                    initialView={initialView}
+                                    initialView={activeView}
                                     searchCoords={searchCoords}
                                     countryFilter={countryFilter}
                                     visibleKey={`${mobileView}-${showMobileFilters}`}

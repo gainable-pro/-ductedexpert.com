@@ -1,5 +1,51 @@
 import { normalizeCountryIso } from "@/components/seo/JsonLd";
 
+export interface MapViewport {
+    center: [number, number];
+    zoom: number;
+}
+
+export const COUNTRY_ISO_MAP_VIEWS: Record<string, MapViewport> = {
+    FR: { center: [46.603354, 1.888334], zoom: 6 },
+    MA: { center: [32.2, -6.8], zoom: 6 },
+    CH: { center: [46.8182, 8.2275], zoom: 7 },
+    BE: { center: [50.5039, 4.4699], zoom: 7 },
+    GB: { center: [54.2, -2.5], zoom: 6 },
+    US: { center: [39.5, -96.5], zoom: 4 },
+    CA: { center: [50.5, -88.0], zoom: 4 },
+    DE: { center: [51.1657, 10.4515], zoom: 6 },
+    ES: { center: [40.2, -3.7], zoom: 6 },
+    IT: { center: [42.2, 12.5], zoom: 6 },
+    FI: { center: [63.5, 25.8], zoom: 5 },
+    AU: { center: [-26.5, 134.5], zoom: 4 },
+    SA: { center: [24.2, 44.5], zoom: 5 },
+    AE: { center: [24.3, 54.5], zoom: 7 },
+    QA: { center: [25.35, 51.25], zoom: 8 },
+    LU: { center: [49.8153, 6.1296], zoom: 9 },
+    PT: { center: [39.5, -8.0], zoom: 6 },
+    NL: { center: [52.1326, 5.2913], zoom: 7 },
+    AT: { center: [47.5162, 14.5501], zoom: 7 },
+};
+
+export function getCountryMapView(
+    countryOrIso?: string | null,
+    fallback?: { center: number[]; zoom: number }
+): MapViewport {
+    if (countryOrIso && countryOrIso.trim()) {
+        const iso = normalizeCountryIso(countryOrIso, "");
+        if (iso && COUNTRY_ISO_MAP_VIEWS[iso]) {
+            return COUNTRY_ISO_MAP_VIEWS[iso];
+        }
+    }
+    if (fallback && Array.isArray(fallback.center) && fallback.center.length >= 2) {
+        return {
+            center: [fallback.center[0], fallback.center[1]],
+            zoom: fallback.zoom,
+        };
+    }
+    return { center: [48.5, 8.0], zoom: 4 };
+}
+
 export function haversineDistanceKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
     const R = 6371;
     const dLat = ((lat2 - lat1) * Math.PI) / 180;
