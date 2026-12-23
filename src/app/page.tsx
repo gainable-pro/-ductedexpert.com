@@ -51,7 +51,21 @@ export default async function SearchPage({
         headerList.get("x-vercel-ip-country") ||
         headerList.get("cf-ipcountry") ||
         "";
-    const ipCountry = rawIpCountry ? normalizeCountryIso(rawIpCountry, "") : "";
+    const detectedIpCountry = rawIpCountry ? normalizeCountryIso(rawIpCountry, "") : "";
+    const localeDefaultMarket: Record<Locale, string> = {
+        en: "US",
+        de: "DE",
+        es: "ES",
+        it: "IT",
+        fi: "FI",
+        ar: "SA",
+    };
+    // When search engines (crawling from US IP) fetch /es, /it, /de, /fi, /ar without explicit testCountry,
+    // serve that language's primary market pros & map in SSR HTML while live /api/geo updates real human visitors on mount
+    const ipCountry =
+        !resolvedParams.testCountry && locale !== "en" && (!detectedIpCountry || detectedIpCountry === "US")
+            ? localeDefaultMarket[locale]
+            : detectedIpCountry;
     const testLat = resolvedParams.testLat ? parseFloat(resolvedParams.testLat as string) : undefined;
     const testLng = resolvedParams.testLng ? parseFloat(resolvedParams.testLng as string) : undefined;
 

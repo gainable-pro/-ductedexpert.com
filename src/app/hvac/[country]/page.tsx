@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { getServerLocale } from '@/lib/server-locale';
 import { Locale, withLocalePath, getLocalizedUrl } from '@/lib/i18n';
 import { getMarketCountry, getCityDisplayName, getMarketIndexableLocales, INTERNATIONAL_MARKETS } from '@/data/international-markets';
-import { prisma, withDbRetry } from '@/lib/prisma';
+import { getVerifiedCountryPros } from '@/lib/city-pro-matcher';
 import {
     MapPin,
     Shield,
@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import { ContactWizard } from '@/components/features/contact/contact-wizard';
 import { Button } from '@/components/ui/button';
-import { ItemListJsonLd, normalizeCountryIso } from '@/components/seo/JsonLd';
+import { ItemListJsonLd } from '@/components/seo/JsonLd';
 
 export const dynamic = 'force-dynamic';
 export const dynamicParams = true;
@@ -202,24 +202,66 @@ export async function generateMetadata({ params }: CountryPageProps): Promise<Me
     const minPrice = Math.min(...country.cities.map(c => c.priceLow));
     const maxPrice = Math.max(...country.cities.map(c => c.priceHigh));
 
-    let title = `Concealed Ducted Air Conditioning in ${countryName} — VRF Design & Contractors | DuctedExpert`;
-    let description = `Central ducted HVAC engineering, VRF/VRV multi-zone climate systems, turnkey cost benchmarks (${country.currency.symbol}${minPrice.toLocaleString()}–${country.currency.symbol}${maxPrice.toLocaleString()}), and ${country.grantName.en} in ${countryName}.`;
+    let title = `Air Conditioning Installation in ${countryName}: Licensed HVAC Companies & Ducted AC | DuctedExpert`;
+    let description = `Find licensed HVAC contractors and air conditioning installation companies in ${countryName}. Concealed ducted AC, VRF/VRV multi-zone systems, costs (${country.currency.symbol}${minPrice.toLocaleString()}-${country.currency.symbol}${maxPrice.toLocaleString()}), and ${country.grantName.en}.`;
+    let keywords: string[] = [
+        `air conditioning installation ${countryName}`,
+        `HVAC contractors ${countryName}`,
+        `HVAC companies ${countryName}`,
+        `ducted air conditioning ${countryName}`,
+        `heat pump installers ${countryName}`,
+    ];
 
     if (locale === 'de') {
-        title = `Kanal-Klimaanlage & VRF-Klimatechnik in ${countryName} — TGA-Planung & Kosten | DuctedExpert`;
-        description = `Verdeckte Kanal-Klimaanlagen, VRF/VRV-Zonensysteme und TGA-Fachplanung in ${countryName}. Richtpreise (${country.currency.symbol}${minPrice.toLocaleString()}–${country.currency.symbol}${maxPrice.toLocaleString()}) & Förderung (${country.grantName.de || country.grantName.en}).`;
+        title = `Klimaanlage Installation in ${countryName}: Klimatechnik Fachbetriebe & Kosten | DuctedExpert`;
+        description = `Geprüfte Klimatechnik-Fachbetriebe, Kälteanlagenbauer und TGA-Ingenieurbüros in ${countryName}. Klimaanlage einbauen, Kanal-Klimaanlagen, Wärmepumpen & Richtpreise (${country.currency.symbol}${minPrice.toLocaleString()}-${country.currency.symbol}${maxPrice.toLocaleString()}).`;
+        keywords = [
+            `Klimaanlage Installation ${countryName}`,
+            `Klimatechnik Fachbetrieb ${countryName}`,
+            `Klimaanlage einbauen ${countryName}`,
+            `Kanal-Klimaanlage ${countryName}`,
+            `Wärmepumpe Installation ${countryName}`,
+        ];
     } else if (locale === 'es') {
-        title = `Aire Acondicionado por Conductos en ${countryName} — Ingeniería HVAC y Precios | DuctedExpert`;
-        description = `Climatización invisible zonificada, sistemas VRF/VRV e instaladores habilitados en ${countryName}. Precios orientativos (${country.currency.symbol}${minPrice.toLocaleString()}–${country.currency.symbol}${maxPrice.toLocaleString()}) y ayudas oficiales.`;
+        title = `Instalación de Aire Acondicionado en ${countryName}: Empresas de Climatización | DuctedExpert`;
+        description = `Contacte con empresas de climatización e instaladores autorizados de aire acondicionado por conductos, aerotermia y VRF en ${countryName}. Precios (${country.currency.symbol}${minPrice.toLocaleString()}-${country.currency.symbol}${maxPrice.toLocaleString()}) y ayudas.`;
+        keywords = [
+            `instalación de aire acondicionado ${countryName}`,
+            `empresas de climatización ${countryName}`,
+            `aire acondicionado por conductos ${countryName}`,
+            `instaladores aire acondicionado ${countryName}`,
+            `ingeniería HVAC ${countryName}`,
+        ];
     } else if (locale === 'it') {
-        title = `Climatizzazione Canalizzata Invisibile in ${countryName} — Sistemi VRF e Costi | DuctedExpert`;
-        description = `Sistemi HVAC multi-zona VRF, progettazione termotecnica qualificata e costi chiavi in mano (${country.currency.symbol}${minPrice.toLocaleString()}–${country.currency.symbol}${maxPrice.toLocaleString()}) in ${countryName}.`;
+        title = `Installazione Aria Condizionata in ${countryName}: Imprese di Climatizzazione | DuctedExpert`;
+        description = `Trova imprese e ditte di climatizzazione certificate F-Gas in ${countryName} per installazione aria condizionata, impianti canalizzati, pompe di calore e VRF (${country.currency.symbol}${minPrice.toLocaleString()}-${country.currency.symbol}${maxPrice.toLocaleString()}).`;
+        keywords = [
+            `installazione aria condizionata ${countryName}`,
+            `imprese di climatizzazione ${countryName}`,
+            `ditte climatizzazione ${countryName}`,
+            `climatizzatore canalizzato ${countryName}`,
+            `pompe di calore ${countryName}`,
+        ];
     } else if (locale === 'fi') {
-        title = `Kanavailmastointi & LVI-Suunnittelu (${countryName}) — Hinnat ja Urakoitsijat | DuctedExpert`;
-        description = `Piilotetut lämpöpumppu- ja kanavailmastointijärjestelmät, VRF-monivyöhykeratkaisut ja hintataso (${country.currency.symbol}${minPrice.toLocaleString()}–${country.currency.symbol}${maxPrice.toLocaleString()}) kohteessa ${countryName}.`;
+        title = `Ilmalämpöpumppu ja Ilmastointi Asennus (${countryName}): LVI-Yritykset | DuctedExpert`;
+        description = `Sertifioidut LVI-yritykset ja urakoitsijat kohteessa ${countryName}: ilmalämpöpumppu asennus, ilmastointiasennus, kanavailmastointi ja hintataso (${country.currency.symbol}${minPrice.toLocaleString()}-${country.currency.symbol}${maxPrice.toLocaleString()}).`;
+        keywords = [
+            `ilmalämpöpumppu asennus ${countryName}`,
+            `ilmastointi asennus ${countryName}`,
+            `LVI-yritys ${countryName}`,
+            `kanavailmastointi ${countryName}`,
+            `lämpöpumppu urakoitsija ${countryName}`,
+        ];
     } else if (locale === 'ar') {
-        title = `أنظمة التكييف المخفي (كونسيلد / دكت) في ${countryName} — هندسة VRF والتكلفة | DuctedExpert`;
-        description = `دليل هندسة التكييف المركزي المخفي وأنظمة VRF متعددة المناطق في ${countryName}. التكلفة التقديرية (${minPrice.toLocaleString()}–${maxPrice.toLocaleString()} ${country.currency.symbol}) ومعايير كفاءة الطاقة.`;
+        title = `شركات التكييف المركزي وتركيب تكييف كونسيلد في ${countryName} | DuctedExpert`;
+        description = `تواصل مباشرة مع شركات التكييف المركزي ومقاولي تركيب التكييف المخفي (كونسيلد / دكت) وأنظمة VRF المعتمدين في ${countryName}. التكلفة (${minPrice.toLocaleString()}-${maxPrice.toLocaleString()} ${country.currency.symbol}) بدون عمولة.`;
+        keywords = [
+            `شركات التكييف في ${countryName}`,
+            `تركيب تكييف مركزي ${countryName}`,
+            `تكييف مخفي كونسيلد ${countryName}`,
+            `مقاول تكييف دكت ${countryName}`,
+            `أنظمة VRF ${countryName}`,
+        ];
     }
 
     const canonicalUrl = `https://www.ductedexpert.com/${locale}/hvac/${country.slug}`;
@@ -235,6 +277,7 @@ export async function generateMetadata({ params }: CountryPageProps): Promise<Me
     return {
         title,
         description,
+        keywords,
         alternates: shouldIndex
             ? {
                   canonical: canonicalUrl,
@@ -275,48 +318,8 @@ export default async function CountryHvacHubPage({ params }: CountryPageProps) {
     const minPrice = Math.min(...country.cities.map(c => c.priceLow));
     const maxPrice = Math.max(...country.cities.map(c => c.priceHigh));
 
-    // Strictly fetch pros located in THIS country only (never backfill French pros!)
-    let countryPros: any[] = [];
-    try {
-        const rawPros = await withDbRetry(() =>
-            prisma.expert.findMany({
-                where: {
-                    status: 'active',
-                    slug: { notIn: ['gainable-fr', 'redaction-gainable', 'bureau-etude-gainable'] },
-                    OR: [
-                        { pays: { equals: country.name.en, mode: 'insensitive' } },
-                        { pays: { equals: country.code, mode: 'insensitive' } },
-                    ],
-                },
-                orderBy: [{ is_labeled: 'desc' }, { created_at: 'desc' }],
-                take: 12,
-                select: {
-                    id: true,
-                    slug: true,
-                    nom_entreprise: true,
-                    ville: true,
-                    code_postal: true,
-                    adresse: true,
-                    pays: true,
-                    lat: true,
-                    lng: true,
-                    telephone: true,
-                    logo_url: true,
-                    is_labeled: true,
-                    expert_type: true,
-                    photos: { take: 1, select: { photo_url: true } },
-                },
-            })
-        );
-        countryPros = rawPros.filter(
-            (p) =>
-                p.expert_type !== 'diagnostics_dpe' &&
-                normalizeCountryIso(p.pays, 'FR') === country.code &&
-                normalizeCountryIso(p.pays, 'FR') !== 'FR'
-        );
-    } catch {
-        countryPros = [];
-    }
+    // Strictly fetch ALL active verified pros located in THIS country so every pro profile receives direct crawlable links
+    const countryPros = await getVerifiedCountryPros(country.code);
 
     const currentUrl = `https://www.ductedexpert.com/${locale}/hvac/${country.slug}`;
 
@@ -360,14 +363,14 @@ export default async function CountryHvacHubPage({ params }: CountryPageProps) {
                     items={countryPros.map((exp) => ({
                         name: exp.nom_entreprise,
                         slug: exp.slug,
-                        city: exp.ville,
-                        postalCode: exp.code_postal,
-                        streetAddress: exp.adresse,
+                        city: exp.ville || undefined,
+                        postalCode: exp.code_postal || undefined,
+                        streetAddress: exp.adresse || undefined,
                         country: country.code,
                         image: exp.photos?.[0]?.photo_url || exp.logo_url || undefined,
-                        telephone: exp.telephone,
-                        lat: exp.lat,
-                        lng: exp.lng,
+                        telephone: exp.telephone || undefined,
+                        lat: exp.lat ?? undefined,
+                        lng: exp.lng ?? undefined,
                         expertTypes: [exp.expert_type],
                         isLabeled: exp.is_labeled,
                     }))}
