@@ -46,6 +46,10 @@ const nextConfig: NextConfig = {
         source: '/sitemap/:id.xml',
         destination: '/sitemap/:id',
       },
+      {
+        source: '/sitemap-purge/:id.xml',
+        destination: '/sitemap-purge/:id',
+      },
     ];
   },
 

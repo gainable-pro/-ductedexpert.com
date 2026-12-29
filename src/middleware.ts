@@ -174,10 +174,11 @@ function isPurgedFrenchOrTrapPath(pathname: string): boolean {
         return true;
     }
 
-    // Purge leaked French DPE & system /pro/* profiles while allowing active HVAC/Engineering pros on map & listing
+    // Purge leaked French DPE & 4 system robot /pro/* profiles while allowing active HVAC/Engineering pros on map & listing
     if (
         subPath === '/pro/gainable-fr' ||
         subPath === '/pro/redaction-gainable' ||
+        subPath === '/pro/gainable-redaction' ||
         subPath === '/pro/bureau-etude-gainable' ||
         subPath.startsWith('/pro/diagnostic-immobilier-')
     ) {
@@ -216,16 +217,21 @@ export function middleware(request: NextRequest) {
         return NextResponse.redirect(new URL(cleanPath + request.nextUrl.search, request.url), 308);
     }
 
-    // 1. Permanent 308 GeoIP/Accept-Language orientation on root `/` with Vary header & NO Set-Cookie
+    // 1. Serve root `/` directly as 200 OK in default locale ('en') without permanent 308 GeoIP redirect
+    //    so Googlebot can crawl `/` cleanly and follow direct links to /en, /de, /es, /it, /fi, /ar.
     if (pathname === '/' || pathname === '') {
-        const cookieLocale = request.cookies.get('NEXT_LOCALE')?.value;
-        const targetLocale: Locale = (cookieLocale && isValidLocale(cookieLocale))
-            ? cookieLocale
-            : detectGeoLocale(request);
-        const redirectUrl = new URL(`/${targetLocale}${request.nextUrl.search}`, request.url);
-        const response = NextResponse.redirect(redirectUrl, 308);
-        response.headers.set('Vary', 'Accept-Language, x-vercel-ip-country');
-        return response;
+        const rewriteUrl = new URL('/', request.url);
+        rewriteUrl.search = request.nextUrl.search;
+
+        const requestHeaders = new Headers(request.headers);
+        requestHeaders.set('x-locale', DEFAULT_LOCALE);
+        requestHeaders.set('x-pathname', '/');
+
+        return NextResponse.rewrite(rewriteUrl, {
+            request: {
+                headers: requestHeaders,
+            },
+        });
     }
 
     // 2. HTTP 410 Gone purge for all leaked French gainable.fr & crawl-trap routes

@@ -2,7 +2,7 @@ import { unstable_cache } from "next/cache";
 import { prisma, withDbRetry } from "@/lib/prisma";
 import { normalizeCountryIso } from "@/components/seo/JsonLd";
 
-const SYSTEM_SLUGS = ["gainable-fr", "redaction-gainable", "bureau-etude-gainable"];
+const SYSTEM_SLUGS = ["gainable-fr", "redaction-gainable", "gainable-redaction", "bureau-etude-gainable"];
 
 // Exact GPS coordinates [lat, lng] and localized/native aliases for all 93 international cities
 export const INTL_MARKET_CITY_GEO: Record<
@@ -151,6 +151,7 @@ export interface DuctedMatchedPro {
     id: string;
     slug: string;
     nom_entreprise: string;
+    description: string;
     ville: string | null;
     code_postal: string | null;
     adresse: string | null;
@@ -161,7 +162,11 @@ export interface DuctedMatchedPro {
     logo_url: string | null;
     is_labeled: boolean;
     expert_type: string;
+    created_at: Date | string;
     photos: { photo_url: string }[];
+    technologies: { value: string }[];
+    marques: { value: string }[];
+    certifications: { value: string }[];
 }
 
 const getCachedInternationalProsPool = unstable_cache(
@@ -177,6 +182,7 @@ const getCachedInternationalProsPool = unstable_cache(
                     id: true,
                     slug: true,
                     nom_entreprise: true,
+                    description: true,
                     ville: true,
                     code_postal: true,
                     adresse: true,
@@ -187,7 +193,11 @@ const getCachedInternationalProsPool = unstable_cache(
                     logo_url: true,
                     is_labeled: true,
                     expert_type: true,
+                    created_at: true,
                     photos: { take: 1, select: { photo_url: true } },
+                    technologies: { take: 5, select: { value: true } },
+                    marques: { take: 5, select: { value: true } },
+                    certifications: { take: 4, select: { value: true } },
                 },
             })
         );
@@ -197,9 +207,9 @@ const getCachedInternationalProsPool = unstable_cache(
             if (p.slug.startsWith("diagnostic-immobilier-")) return false;
             const iso = normalizeCountryIso(p.pays, "FR");
             return iso !== "FR";
-        }) as DuctedMatchedPro[];
+        }) as unknown as DuctedMatchedPro[];
     },
-    ["ducted-intl-pros-pool-v2"],
+    ["ducted-intl-pros-pool-v3"],
     { revalidate: 1800 }
 );
 

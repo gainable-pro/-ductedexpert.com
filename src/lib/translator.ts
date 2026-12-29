@@ -59,6 +59,16 @@ function buildSnippetHash(targetLocale: Locale, context: string, text: string): 
         .digest("hex");
 }
 
+function isValidTargetLocaleText(text: string, targetLocale: Locale, sourceText: string): boolean {
+    const trimmed = (text || "").trim();
+    if (!trimmed) return false;
+    if (targetLocale === "ar" && /[A-Za-z]{5,}/.test(sourceText)) {
+        // Must contain actual Arabic script characters, not a stale untranslated Latin fallback
+        return /[\u0600-\u06FF]/.test(trimmed);
+    }
+    return true;
+}
+
 async function resolveAndPersistTranslation(
     text: string,
     targetLocale: Locale,
@@ -67,7 +77,7 @@ async function resolveAndPersistTranslation(
 ): Promise<string> {
     // Check persistent per-language snippet store first (0 paid API calls!)
     const stored = await readTranslationJson<StoredSnippet>(storagePath, { revalidate: 86400 });
-    if (stored && typeof stored.text === "string" && stored.text.trim()) {
+    if (stored && typeof stored.text === "string" && isValidTargetLocaleText(stored.text, targetLocale, text)) {
         translationCache.set(hash, stored.text);
         return stored.text;
     }

@@ -39,6 +39,25 @@ export function normalizeCountryIso(raw?: string | null, fallback: string = 'GB'
   return fallback;
 }
 
+export function sanitizePostalCode(raw?: string | null): string | undefined {
+  if (!raw) return undefined;
+  const trimmed = raw.trim();
+  if (!trimmed || /^0+$/.test(trimmed) || /^(n\/a|na|none|-|null|undefined)$/i.test(trimmed)) {
+    return undefined;
+  }
+  return trimmed;
+}
+
+export function resolveProNativeLocale(rawCountry?: string | null): 'en' | 'de' | 'es' | 'it' | 'fi' | 'ar' {
+  const iso = normalizeCountryIso(rawCountry, 'GB');
+  if (iso === 'DE') return 'de';
+  if (iso === 'ES') return 'es';
+  if (iso === 'IT') return 'it';
+  if (iso === 'FI') return 'fi';
+  if (['SA', 'AE', 'QA', 'MA'].includes(iso)) return 'ar';
+  return 'en';
+}
+
 export function formatE164Phone(rawPhone?: string | null, countryIso: string = 'GB'): string | undefined {
   if (!rawPhone) return undefined;
   const cleaned = rawPhone.replace(/[^\d+]/g, '');
@@ -178,10 +197,12 @@ export function ItemListJsonLd({ name, description, locale, items }: ItemListJso
     itemListOrder: 'https://schema.org/ItemListOrderDescending',
     itemListElement: items.map((item, index) => {
       const countryIso = normalizeCountryIso(item.country, 'GB');
-      const profileUrl = `${baseUrl}${localePrefix}/pro/${item.slug}`;
+      const nativeProLocale = resolveProNativeLocale(countryIso);
+      const profileUrl = `${baseUrl}/${nativeProLocale}/pro/${item.slug}`;
       const isEngineeringOffice = item.expertTypes?.includes('bureau_detude');
       const imageUrl = resolveDuctedImageUrl(item.image, '/ductedexpert-logo.png');
       const formattedPhone = formatE164Phone(item.telephone, countryIso);
+      const cleanZip = sanitizePostalCode(item.postalCode);
       const hasValidCoords =
         typeof item.lat === 'number' &&
         typeof item.lng === 'number' &&
@@ -197,7 +218,7 @@ export function ItemListJsonLd({ name, description, locale, items }: ItemListJso
           '@type': 'PostalAddress',
           ...(item.streetAddress ? { streetAddress: item.streetAddress } : {}),
           ...(item.city ? { addressLocality: item.city } : {}),
-          ...(item.postalCode ? { postalCode: item.postalCode } : {}),
+          ...(cleanZip ? { postalCode: cleanZip } : {}),
           addressCountry: countryIso,
         },
       };

@@ -2,7 +2,7 @@ import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { getServerLocale } from '@/lib/server-locale';
-import { Locale, withLocalePath, getLocalizedUrl } from '@/lib/i18n';
+import { Locale, withLocalePath, getLocalizedUrl, translateTerm } from '@/lib/i18n';
 import { getMarketCountry, getCityDisplayName, getMarketIndexableLocales, INTERNATIONAL_MARKETS } from '@/data/international-markets';
 import { getVerifiedCountryPros } from '@/lib/city-pro-matcher';
 import {
@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import { ContactWizard } from '@/components/features/contact/contact-wizard';
 import { Button } from '@/components/ui/button';
-import { ItemListJsonLd } from '@/components/seo/JsonLd';
+import { ItemListJsonLd, resolveProNativeLocale, sanitizePostalCode } from '@/components/seo/JsonLd';
 
 export const dynamic = 'force-dynamic';
 export const dynamicParams = true;
@@ -266,7 +266,8 @@ export async function generateMetadata({ params }: CountryPageProps): Promise<Me
 
     const canonicalUrl = `https://www.ductedexpert.com/${locale}/hvac/${country.slug}`;
     const allowedLocales = getMarketIndexableLocales(country);
-    const shouldIndex = allowedLocales.includes(locale);
+    const countryPros = await getVerifiedCountryPros(country.code);
+    const shouldIndex = allowedLocales.includes(locale) && countryPros.length > 0;
 
     const languages: Record<string, string> = {};
     for (const l of allowedLocales) {
@@ -484,20 +485,39 @@ export default async function CountryHvacHubPage({ params }: CountryPageProps) {
                             {ui.verifiedProsTitle(countryName)}
                         </h2>
                         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                            {countryPros.map((pro) => (
-                                <Link
-                                    key={pro.id}
-                                    href={withLocalePath(`/pro/${pro.slug}`, locale)}
-                                    className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs hover:border-[#D59B2B] hover:shadow-md transition-all group"
-                                >
-                                    <h3 className="font-bold text-slate-900 group-hover:text-[#D59B2B] transition-colors">
-                                        {pro.nom_entreprise}
-                                    </h3>
-                                    <p className="text-xs text-slate-500 flex items-center gap-1 mt-2">
-                                        <MapPin className="w-3.5 h-3.5 text-[#D59B2B]" /> {pro.ville}, {countryName}
-                                    </p>
-                                </Link>
-                            ))}
+                            {countryPros.map((pro) => {
+                                const proLocale = resolveProNativeLocale(pro.pays);
+                                const cleanZip = sanitizePostalCode(pro.code_postal);
+                                const techList = (pro.technologies || []).slice(0, 3).map((t) => translateTerm(t.value, locale));
+                                return (
+                                    <Link
+                                        key={pro.id}
+                                        href={withLocalePath(`/pro/${pro.slug}`, proLocale)}
+                                        className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs hover:border-[#D59B2B] hover:shadow-md transition-all group flex flex-col justify-between gap-3"
+                                    >
+                                        <div>
+                                            <h3 className="font-bold text-slate-900 group-hover:text-[#D59B2B] transition-colors">
+                                                {pro.nom_entreprise}
+                                            </h3>
+                                            <p className="text-xs text-slate-500 flex items-center gap-1 mt-1.5">
+                                                <MapPin className="w-3.5 h-3.5 text-[#D59B2B]" /> {pro.ville}{cleanZip ? ` (${cleanZip})` : ''}, {countryName}
+                                            </p>
+                                            <p className="text-[11px] font-semibold text-[#B88622] mt-2">
+                                                {translateTerm(pro.expert_type, locale)}
+                                            </p>
+                                        </div>
+                                        {techList.length > 0 && (
+                                            <div className="flex flex-wrap gap-1.5 pt-2 border-t border-slate-100">
+                                                {techList.map((tech, idx) => (
+                                                    <span key={idx} className="text-[11px] px-2 py-0.5 rounded bg-slate-100 text-slate-600">
+                                                        {tech}
+                                                    </span>
+                                                ))}
+                                            </div>
+                                        )}
+                                    </Link>
+                                );
+                            })}
                         </div>
                     </section>
                 ) : (

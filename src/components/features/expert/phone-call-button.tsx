@@ -6,14 +6,20 @@ import { Phone } from "lucide-react";
 
 interface PhoneCallButtonProps {
     telephone: string | null;
+    label?: string;
+    missingPhoneMessage?: string;
 }
 
-export function PhoneCallButton({ telephone }: PhoneCallButtonProps) {
+export function PhoneCallButton({
+    telephone,
+    label = "Call",
+    missingPhoneMessage = "Phone number not listed for this contractor.",
+}: PhoneCallButtonProps) {
     const [showPhone, setShowPhone] = useState(false);
 
     const handleClick = () => {
         if (!telephone) {
-            alert("Numéro non renseigné pour cet expert.");
+            alert(missingPhoneMessage);
             return;
         }
         setShowPhone(true);
@@ -34,7 +40,7 @@ export function PhoneCallButton({ telephone }: PhoneCallButtonProps) {
                     <Phone className="w-4 h-4" /> {telephone}
                 </span>
             ) : (
-                "Appeler"
+                label
             )}
         </Button>
     );

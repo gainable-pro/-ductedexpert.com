@@ -2,7 +2,7 @@ import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { getServerLocale } from '@/lib/server-locale';
-import { Locale, withLocalePath } from '@/lib/i18n';
+import { Locale, withLocalePath, translateTerm } from '@/lib/i18n';
 import { getMarketCity, getCityDisplayName, getCityGrantInfo, getMarketIndexableLocales } from '@/data/international-markets';
 import { getVerifiedCityPros } from '@/lib/city-pro-matcher';
 import { getCityDossier } from '@/data/city-dossiers';
@@ -21,7 +21,7 @@ import {
 } from 'lucide-react';
 import { ContactWizard } from '@/components/features/contact/contact-wizard';
 import { Button } from '@/components/ui/button';
-import { ItemListJsonLd } from '@/components/seo/JsonLd';
+import { ItemListJsonLd, resolveProNativeLocale, sanitizePostalCode } from '@/components/seo/JsonLd';
 
 export const dynamic = 'force-dynamic';
 export const dynamicParams = true;
@@ -334,7 +334,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
     const canonicalUrl = `https://www.ductedexpert.com/${locale}/hvac/${country.slug}/${city.slug}`;
     const allowedLocales = getMarketIndexableLocales(country);
-    const shouldIndex = allowedLocales.includes(locale);
+    const localPros = await getVerifiedCityPros(
+        country.code,
+        city.slug,
+        city.name,
+        city.localizedName,
+        12
+    );
+    const shouldIndex = allowedLocales.includes(locale) && localPros.length > 0;
 
     let title = `Air Conditioning Installation in ${displayCity}: Licensed HVAC Companies & Ducted AC | DuctedExpert`;
     let description = `Compare licensed HVAC contractors and air conditioning installation companies in ${displayCity} (${countryName}). Concealed ducted AC, VRF systems, costs (${country.currency.symbol}${city.priceLow.toLocaleString()}-${country.currency.symbol}${city.priceHigh.toLocaleString()}) & ${grantInfo.title}.`;
@@ -611,38 +618,113 @@ export default async function CityHvacPage({ params }: PageProps) {
                                 </Link>
                             </div>
 
-                            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                                {localPros.map((pro) => (
-                                    <Link
-                                        key={pro.id}
-                                        href={withLocalePath(`/pro/${pro.slug}`, locale)}
-                                        className="bg-[#FAF8F5] hover:bg-white p-5 rounded-2xl border border-slate-200/80 hover:border-[#D59B2B] shadow-2xs hover:shadow-md transition-all group flex flex-col justify-between"
-                                    >
-                                        <div className="space-y-3.5">
-                                            <div className="w-12 h-12 rounded-xl bg-white border border-slate-200/70 flex items-center justify-center font-bold text-slate-600 group-hover:text-[#D59B2B] transition-colors overflow-hidden">
-                                                {pro.logo_url ? (
-                                                    <img src={pro.logo_url} alt={pro.nom_entreprise} className="w-full h-full object-contain p-1" />
-                                                ) : (
-                                                    pro.nom_entreprise.charAt(0)
+                            {(() => {
+                                const coveredLocalities = Array.from(
+                                    new Set(localPros.map((p) => (p.ville || '').trim()).filter(Boolean))
+                                ).slice(0, 6);
+                                const activeTechs = Array.from(
+                                    new Set(
+                                        localPros.flatMap((p) =>
+                                            (p.technologies || []).map((tech) => translateTerm(tech.value, locale))
+                                        )
+                                    )
+                                ).slice(0, 6);
+                                const activeBrands = Array.from(
+                                    new Set(localPros.flatMap((p) => (p.marques || []).map((m) => m.value)))
+                                ).slice(0, 6);
+
+                                const dynamicIntro =
+                                    locale === 'ar'
+                                        ? `يضم دليل ${displayCity} حالياً ${localPros.length} من شركات ومكاتب التكييف المعتمدة${coveredLocalities.length > 0 ? ` العاملة في ${coveredLocalities.join('، ')}` : ''}${activeTechs.length > 0 ? `، المتخصصة في ${activeTechs.join('، ')}` : ''}${activeBrands.length > 0 ? ` والأنظمة المعتمدة مثل ${activeBrands.join('، ')}` : ''}.`
+                                        : locale === 'de'
+                                          ? `Im Raum ${displayCity} sind aktuell ${localPros.length} geprüfte Klimatechnik-Fachbetriebe gelistet${coveredLocalities.length > 0 ? ` (Standorte: ${coveredLocalities.join(', ')})` : ''}${activeTechs.length > 0 ? ` mit Spezialisierung auf ${activeTechs.join(', ')}` : ''}${activeBrands.length > 0 ? ` sowie Herstellersysteme wie ${activeBrands.join(', ')}` : ''}.`
+                                          : locale === 'es'
+                                            ? `Actualmente ${displayCity} cuenta con ${localPros.length} empresas instaladoras verificadas${coveredLocalities.length > 0 ? ` activas en ${coveredLocalities.join(', ')}` : ''}${activeTechs.length > 0 ? `, especializadas en ${activeTechs.join(', ')}` : ''}${activeBrands.length > 0 ? ` y marcas como ${activeBrands.join(', ')}` : ''}.`
+                                            : locale === 'it'
+                                              ? `L'area di ${displayCity} conta attualmente ${localPros.length} imprese termotecniche verificate${coveredLocalities.length > 0 ? ` operative tra ${coveredLocalities.join(', ')}` : ''}${activeTechs.length > 0 ? `, specializzate in ${activeTechs.join(', ')}` : ''}${activeBrands.length > 0 ? ` e sistemi ${activeBrands.join(', ')}` : ''}.`
+                                              : locale === 'fi'
+                                                ? `Alueella ${displayCity} toimii tällä hetkellä ${localPros.length} varmennettua LVI-urakoitsijaa${coveredLocalities.length > 0 ? ` (${coveredLocalities.join(', ')})` : ''}${activeTechs.length > 0 ? `, erikoisalanaan ${activeTechs.join(', ')}` : ''}${activeBrands.length > 0 ? ` ja merkit kuten ${activeBrands.join(', ')}` : ''}.`
+                                                : `${displayCity} is currently served by ${localPros.length} verified HVAC & VRF contractors${coveredLocalities.length > 0 ? ` operating across ${coveredLocalities.join(', ')}` : ''}${activeTechs.length > 0 ? `, specializing in ${activeTechs.join(', ')}` : ''}${activeBrands.length > 0 ? ` with systems from ${activeBrands.join(', ')}` : ''}.`;
+
+                                return (
+                                    <p className="text-sm text-slate-600 leading-relaxed bg-[#FAF8F5] border border-slate-200/80 rounded-xl px-4 py-3">
+                                        {dynamicIntro}
+                                    </p>
+                                );
+                            })()}
+
+                            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                                {localPros.map((pro) => {
+                                    const proLocale = resolveProNativeLocale(pro.pays);
+                                    const cleanZip = sanitizePostalCode(pro.code_postal);
+                                    const proTechs = (pro.technologies || [])
+                                        .slice(0, 3)
+                                        .map((tech) => translateTerm(tech.value, locale));
+                                    const proBrands = (pro.marques || []).slice(0, 3).map((m) => m.value);
+                                    const rawSnippet = (pro.description || '').replace(/\s+/g, ' ').trim();
+                                    const canShowRawSnippet =
+                                        rawSnippet.length > 25 &&
+                                        (locale !== 'ar' || /[\u0600-\u06FF]/.test(rawSnippet)) &&
+                                        locale === proLocale;
+
+                                    return (
+                                        <Link
+                                            key={pro.id}
+                                            href={withLocalePath(`/pro/${pro.slug}`, proLocale)}
+                                            className="bg-[#FAF8F5] hover:bg-white p-5 rounded-2xl border border-slate-200/80 hover:border-[#D59B2B] shadow-2xs hover:shadow-md transition-all group flex flex-col justify-between"
+                                        >
+                                            <div className="space-y-3">
+                                                <div className="flex items-start justify-between gap-3">
+                                                    <div className="w-12 h-12 rounded-xl bg-white border border-slate-200/70 flex items-center justify-center font-bold text-slate-600 group-hover:text-[#D59B2B] transition-colors overflow-hidden shrink-0">
+                                                        {pro.logo_url ? (
+                                                            <img src={pro.logo_url} alt={pro.nom_entreprise} className="w-full h-full object-contain p-1" />
+                                                        ) : (
+                                                            pro.nom_entreprise.charAt(0)
+                                                        )}
+                                                    </div>
+                                                    <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-[#B88622] border border-amber-200/70">
+                                                        {translateTerm(pro.expert_type, locale)}
+                                                    </span>
+                                                </div>
+                                                <div>
+                                                    <h3 className="font-bold text-[#1F2D3D] group-hover:text-[#D59B2B] transition-colors line-clamp-1">
+                                                        {pro.nom_entreprise}
+                                                    </h3>
+                                                    <p className="text-xs text-slate-500 flex items-center gap-1 mt-1">
+                                                        <MapPin className="w-3 h-3 text-[#D59B2B] shrink-0" />
+                                                        <span className="truncate">
+                                                            {pro.ville || displayCity}{cleanZip ? ` (${cleanZip})` : ''}
+                                                        </span>
+                                                    </p>
+                                                </div>
+                                                {canShowRawSnippet && (
+                                                    <p className="text-xs text-slate-600 leading-relaxed line-clamp-2">
+                                                        {rawSnippet.slice(0, 140)}{rawSnippet.length > 140 ? '…' : ''}
+                                                    </p>
+                                                )}
+                                                {(proTechs.length > 0 || proBrands.length > 0) && (
+                                                    <div className="flex flex-wrap gap-1.5 pt-1">
+                                                        {proTechs.map((tech, idx) => (
+                                                            <span key={`t-${idx}`} className="text-[11px] px-2 py-0.5 rounded bg-white border border-slate-200/80 text-slate-600">
+                                                                {tech}
+                                                            </span>
+                                                        ))}
+                                                        {proBrands.map((brand, idx) => (
+                                                            <span key={`b-${idx}`} className="text-[11px] px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">
+                                                                {brand}
+                                                            </span>
+                                                        ))}
+                                                    </div>
                                                 )}
                                             </div>
-                                            <div>
-                                                <h3 className="font-bold text-[#1F2D3D] group-hover:text-[#D59B2B] transition-colors line-clamp-1">
-                                                    {pro.nom_entreprise}
-                                                </h3>
-                                                <p className="text-xs text-slate-500 flex items-center gap-1 mt-1">
-                                                    <MapPin className="w-3 h-3 text-[#D59B2B] shrink-0" />
-                                                    <span className="truncate">{pro.ville || displayCity}</span>
-                                                </p>
-                                            </div>
-                                        </div>
 
-                                        <div className="pt-3.5 border-t border-slate-200/70 mt-4 flex items-center justify-between text-xs font-semibold text-[#B88622]">
-                                            <span>{t.viewProfile}</span>
-                                            <ArrowRight className={`w-3.5 h-3.5 ${isRtl ? 'rotate-180' : ''}`} />
-                                        </div>
-                                    </Link>
-                                ))}
+                                            <div className="pt-3.5 border-t border-slate-200/70 mt-4 flex items-center justify-between text-xs font-semibold text-[#B88622]">
+                                                <span>{t.viewProfile}</span>
+                                                <ArrowRight className={`w-3.5 h-3.5 ${isRtl ? 'rotate-180' : ''}`} />
+                                            </div>
+                                        </Link>
+                                    );
+                                })}
                             </div>
                         </div>
                     ) : (

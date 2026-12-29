@@ -16,13 +16,18 @@ export const dynamic = 'force-dynamic';
 export async function generateMetadata(): Promise<Metadata> {
     const locale = await getServerLocale();
     const dict = getDictionary(locale);
+    const homeLanguages = {
+        ...getAlternatesUrls('/'),
+        'fr-FR': 'https://www.gainable.fr/',
+        'fr-MA': 'https://www.gainable.ma/',
+    };
 
     return {
         title: dict.home.metaTitle,
         description: dict.home.metaDesc,
         alternates: {
             canonical: `https://www.ductedexpert.com/${locale}`,
-            languages: getAlternatesUrls('/'),
+            languages: homeLanguages,
         },
         openGraph: {
             title: dict.home.metaTitle,
@@ -203,6 +208,16 @@ export default async function SearchPage({
                                 </Link>
                             );
                         })}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2 pt-4 mt-4 border-t border-white/5 text-xs text-slate-400">
+                        <Link href="/en" className="px-2.5 py-1 rounded bg-white/5 hover:text-white transition-colors">English</Link>
+                        <Link href="/de" className="px-2.5 py-1 rounded bg-white/5 hover:text-white transition-colors">Deutsch</Link>
+                        <Link href="/es" className="px-2.5 py-1 rounded bg-white/5 hover:text-white transition-colors">Español</Link>
+                        <Link href="/it" className="px-2.5 py-1 rounded bg-white/5 hover:text-white transition-colors">Italiano</Link>
+                        <Link href="/fi" className="px-2.5 py-1 rounded bg-white/5 hover:text-white transition-colors">Suomi</Link>
+                        <Link href="/ar" className="px-2.5 py-1 rounded bg-white/5 hover:text-white transition-colors">العربية</Link>
+                        <a href="https://www.gainable.fr/" className="px-2.5 py-1 rounded bg-white/5 hover:text-white transition-colors">France • Belgique • Suisse (Gainable.fr)</a>
+                        <a href="https://www.gainable.ma/" className="px-2.5 py-1 rounded bg-white/5 hover:text-white transition-colors">Maroc (Gainable.ma)</a>
                     </div>
                 </div>
             </section>

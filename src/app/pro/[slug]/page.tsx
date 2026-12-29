@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { prisma, withDbRetry } from "@/lib/prisma";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -20,6 +20,8 @@ import {
     formatE164Phone,
     normalizeCountryIso,
     resolveDuctedImageUrl,
+    resolveProNativeLocale,
+    sanitizePostalCode,
 } from "@/components/seo/JsonLd";
 
 export const dynamic = 'force-dynamic';
@@ -74,7 +76,98 @@ async function getExpertBySlug(slug: string) {
     };
 }
 
-const SYSTEM_EXPERT_SLUGS = ['gainable-fr', 'redaction-gainable', 'bureau-etude-gainable'];
+const SYSTEM_EXPERT_SLUGS = ['gainable-fr', 'redaction-gainable', 'gainable-redaction', 'bureau-etude-gainable'];
+
+const ARABIC_CITY_NAMES: Record<string, string> = {
+    'dubai': 'دبي',
+    'deira': 'ديرة - دبي',
+    'bur dubai': 'بر دبي',
+    'abu dhabi': 'أبوظبي',
+    'sharjah': 'الشارقة',
+    'ajman': 'عجمان',
+    'al ain': 'العين',
+    'ras al khaimah': 'رأس الخيمة',
+    'madinat zayed': 'مدينة زايد - الظفرة',
+    'riyadh': 'الرياض',
+    'jeddah': 'جدة',
+    'dammam': 'الدمام',
+    'al khobar': 'الخبر',
+    'khobar': 'الخبر',
+    'al jubail': 'الجبيل',
+    'jubail': 'الجبيل',
+    'al hofuf': 'الهفوف - الأحساء',
+    'mecca': 'مكة المكرمة',
+    'makkah': 'مكة المكرمة',
+    'medina': 'المدينة المنورة',
+    'al madinah al munawwarah': 'المدينة المنورة',
+    'tabuk': 'تبوك',
+    'buraidah': 'بريدة',
+    'abha': 'أبها',
+    'taif': 'الطائف',
+    'yanbu': 'ينبع',
+    'doha': 'الدوحة',
+    'lusail': 'لوسيل',
+    'al rayyan': 'الريان',
+    'al wakrah': 'الوكرة',
+    'al khor': 'الخور',
+    'casablanca': 'الدار البيضاء',
+    'rabat': 'الرباط',
+    'marrakech': 'مراكش',
+    'tanger': 'طنجة',
+    'tangier': 'طنجة',
+    'fes': 'فاس',
+    'agadir': 'أكادير',
+    'meknes': 'مكناس',
+    'kenitra': 'القنيطرة',
+};
+
+function localizeCityForDisplay(rawVille: string | null | undefined, locale: string): string {
+    const city = (rawVille || '').trim();
+    if (!city) return '';
+    if (locale !== 'ar') return city;
+    if (/[\u0600-\u06FF]/.test(city)) return city;
+    const key = city.toLowerCase().split(',')[0].trim();
+    return ARABIC_CITY_NAMES[key] || city;
+}
+
+const CALL_BUTTON_COPY: Record<string, { call: string; missing: string; website: string; scopeTitle: string }> = {
+    en: {
+        call: "Call",
+        missing: "Phone number not listed for this contractor.",
+        website: "Website",
+        scopeTitle: "Verified HVAC Engineering & Installation Scope",
+    },
+    de: {
+        call: "Anrufen",
+        missing: "Keine Telefonnummer für diesen Fachbetrieb hinterlegt.",
+        website: "Webseite",
+        scopeTitle: "Geprüftes Leistungsspektrum für Klimatechnik & Wärmepumpen",
+    },
+    es: {
+        call: "Llamar",
+        missing: "Número de teléfono no disponible para esta empresa.",
+        website: "Sitio web",
+        scopeTitle: "Alcance Técnico Verificado en Climatización y Conductos",
+    },
+    it: {
+        call: "Chiama",
+        missing: "Numero di telefono non indicato per questa impresa.",
+        website: "Sito web",
+        scopeTitle: "Ambito Tecnico Verificato in Climatizzazione Canalizzata e VRF",
+    },
+    fi: {
+        call: "Soita",
+        missing: "Puhelinnumeroa ei ole ilmoitettu tälle yritykselle.",
+        website: "Verkkosivusto",
+        scopeTitle: "Varmennettu LVI- ja Ilmastointiurakoinnin Toimiala",
+    },
+    ar: {
+        call: "اتصال",
+        missing: "رقم الهاتف غير مدرج لهذه الشركة.",
+        website: "الموقع الإلكتروني",
+        scopeTitle: "نطاق الأعمال الهندسية وتركيب أنظمة التكييف المعتمدة",
+    },
+};
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
     const locale = await getServerLocale();
@@ -98,22 +191,19 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
         }
 
         const countryIso = normalizeCountryIso(expert.pays, 'FR');
-        const isGainableCanonicalProfile =
-            countryIso === 'FR' ||
-            expert.slug.startsWith('climatisation-pompe-a-chaleur-') ||
-            expert.slug.startsWith('bureau-etude-thermique-');
-        const nativeLocale =
-            countryIso === 'DE'
-                ? 'de'
-                : countryIso === 'ES'
-                  ? 'es'
-                  : countryIso === 'IT'
-                    ? 'it'
-                    : countryIso === 'FI'
-                      ? 'fi'
-                      : ['SA', 'AE', 'QA', 'MA'].includes(countryIso)
-                        ? 'ar'
-                        : 'en';
+        // Metropolitan French profiles belong exclusively to gainable.fr
+        if (countryIso === 'FR') {
+            return {
+                title: "Not Found | DuctedExpert",
+                robots: { index: false, follow: false },
+            };
+        }
+
+        const isMoroccoGainableProfile =
+            countryIso === 'MA' &&
+            (expert.slug.startsWith('climatisation-pompe-a-chaleur-') ||
+                expert.slug.startsWith('bureau-etude-thermique-'));
+        const nativeLocale = resolveProNativeLocale(countryIso);
         const isNativeLocaleView = locale === nativeLocale;
         const storedSourceLocale =
             countryIso === 'DE'
@@ -124,26 +214,46 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
                     ? 'it'
                     : countryIso === 'FI'
                       ? 'fi'
-                      : countryIso === 'FR' || countryIso === 'MA' || countryIso === 'BE' || expert.slug.startsWith('climatisation-pompe-a-chaleur-')
+                      : countryIso === 'MA' || countryIso === 'BE' || expert.slug.startsWith('climatisation-pompe-a-chaleur-')
                         ? 'fr'
                         : 'en';
         const typeTranslated = translateTerm(expert.expert_type, locale);
-        const translatedDescription =
+        const localizedCity = localizeCityForDisplay(expert.ville, locale);
+        const localizedCountry = translateTerm(expert.pays, locale);
+        const rawTranslatedDescription =
             locale === storedSourceLocale
                 ? expert.description
                 : await translateText(expert.description, locale, "expert_description");
+
+        const hasValidMetaTitleForLocale =
+            Boolean(expert.metaTitle) &&
+            (locale !== 'ar' || /[\u0600-\u06FF]/.test(expert.metaTitle || ''));
+        const hasValidMetaDescForLocale =
+            Boolean(expert.metaDesc) &&
+            (locale !== 'ar' || /[\u0600-\u06FF]/.test(expert.metaDesc || ''));
+        const hasValidBodyDescForLocale =
+            Boolean(rawTranslatedDescription) &&
+            (locale !== 'ar' || /[\u0600-\u06FF]/.test(rawTranslatedDescription || ''));
+
         const title =
-            isNativeLocaleView && expert.metaTitle
-                ? expert.metaTitle.replace(/\s*\|\s*DuctedExpert\s*$/i, '') + ' | DuctedExpert'
-                : `${expert.nom_entreprise} — ${typeTranslated} (${expert.ville}) | DuctedExpert`;
+            isNativeLocaleView && hasValidMetaTitleForLocale
+                ? expert.metaTitle!.replace(/\s*\|\s*DuctedExpert\s*$/i, '') + ' | DuctedExpert'
+                : locale === 'ar'
+                  ? `${expert.nom_entreprise} — ${typeTranslated} في ${localizedCity} (${localizedCountry}) | DuctedExpert`
+                  : `${expert.nom_entreprise} — ${typeTranslated} (${localizedCity}) | DuctedExpert`;
+
         const description =
-            isNativeLocaleView && expert.metaDesc
-                ? expert.metaDesc.slice(0, 158)
-                : translatedDescription
-                  ? translatedDescription.slice(0, 155)
-                  : `${expert.nom_entreprise} — ${typeTranslated} (${expert.ville}). ${dict.home.freeQuote}.`;
-        const canonical = `https://www.ductedexpert.com/${nativeLocale}/pro/${expert.slug}`;
-        const shouldIndex = !isGainableCanonicalProfile && isNativeLocaleView;
+            isNativeLocaleView && hasValidMetaDescForLocale
+                ? expert.metaDesc!.slice(0, 158)
+                : hasValidBodyDescForLocale
+                  ? rawTranslatedDescription!.slice(0, 155)
+                  : locale === 'ar'
+                    ? `${expert.nom_entreprise}: ${typeTranslated} في ${localizedCity}، ${localizedCountry}. تركيب وصيانة أنظمة التكييف المخفي (كونسيلد / دكت) والتكييف المركزي VRF وطلب عرض سعر مباشر بدون عمولة.`
+                    : `${expert.nom_entreprise} — ${typeTranslated} (${localizedCity}, ${localizedCountry}). ${dict.home.freeQuote}.`;
+
+        const canonical = isMoroccoGainableProfile
+            ? `https://www.gainable.ma/pro/${expert.slug}`
+            : `https://www.ductedexpert.com/${nativeLocale}/pro/${expert.slug}`;
 
         return {
             title,
@@ -156,9 +266,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
                 siteName: 'DuctedExpert',
                 type: 'profile',
             },
-            robots: shouldIndex
-                ? { index: true, follow: true }
-                : { index: false, follow: true },
+            // Never emit conflicting `noindex` + cross-URL canonical: non-native locales 308-redirect in page(),
+            // and Moroccan Gainable profiles consolidate cleanly via cross-domain rel=canonical.
+            robots: { index: true, follow: true },
         };
     } catch {
         return {
@@ -184,6 +294,20 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
         : "bg-blue-100 text-blue-800";
 
     const countryIso = normalizeCountryIso(expert.pays, "FR");
+    if (countryIso === "FR") {
+        notFound();
+    }
+
+    const nativeLocale = resolveProNativeLocale(countryIso);
+    if (locale !== nativeLocale) {
+        permanentRedirect(`/${nativeLocale}/pro/${expert.slug}`);
+    }
+
+    const cleanZip = sanitizePostalCode(expert.code_postal);
+    const displayCity = localizeCityForDisplay(expert.ville, locale);
+    const displayCountry = translateTerm(expert.pays, locale);
+    const uiCopy = CALL_BUTTON_COPY[locale] || CALL_BUTTON_COPY.en;
+
     const storedSourceLocale =
         countryIso === 'DE'
             ? 'de'
@@ -193,13 +317,41 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
                 ? 'it'
                 : countryIso === 'FI'
                   ? 'fi'
-                  : countryIso === 'FR' || countryIso === 'MA' || countryIso === 'BE' || expert.slug.startsWith('climatisation-pompe-a-chaleur-')
+                  : countryIso === 'MA' || countryIso === 'BE' || expert.slug.startsWith('climatisation-pompe-a-chaleur-')
                     ? 'fr'
                     : 'en';
-    const translatedDescription =
+    const rawTranslatedDescription =
         storedSourceLocale === locale
             ? expert.description
             : await translateText(expert.description, locale, "expert_description");
+
+    const translatedTechNames = expert.technologies.map((t) => translateTerm(t.value, locale));
+    const translatedInterventions = expert.interventions_clim.map((t) => translateTerm(t.value, locale));
+    const brandNames = expert.marques.map((m) => m.value);
+
+    const arabicFallbackSummary =
+        `${expert.nom_entreprise} شركة متخصصة في ${typeLabel} في ${displayCity} (${displayCountry}). ` +
+        `تقدم خدمات الدراسة الهندسية والتوريد والتركيب والصيانة لأنظمة التكييف المخفي (كونسيلد / دكت) وأنظمة التكييف المركزي متعددة المناطق VRF/VRV والمضخات الحرارية للمشاريع السكنية والتجارية، مع إمكانية طلب عرض سعر مباشر بدون أي عمولة وساطة (0%).` +
+        (translatedTechNames.length > 0 ? `\nالتقنيات المعتمدة: ${translatedTechNames.join('، ')}.` : '') +
+        (brandNames.length > 0 ? ` العلامات التجارية: ${brandNames.join('، ')}.` : '');
+
+    const translatedDescription =
+        locale === 'ar' && (!rawTranslatedDescription || !/[\u0600-\u06FF]/.test(rawTranslatedDescription))
+            ? arabicFallbackSummary
+            : rawTranslatedDescription;
+
+    const scopeSummaryParagraph =
+        locale === 'ar'
+            ? `تعمل شركة ${expert.nom_entreprise} انطلاقاً من ${displayCity} (${displayCountry}) ضمن شبكة DuctedExpert المعتمدة بدون عمولة. تشمل مجالات التدخل الهندسي حساب الأحمال الحرارية، تصميم مجاري الهواء والضغط الاستاتيكي، وتركيب وصيانة أنظمة التكييف المخفي والمركزي${translatedInterventions.length > 0 ? ` (${translatedInterventions.join('، ')})` : ''}.`
+            : locale === 'de'
+              ? `${expert.nom_entreprise} ist als geprüfter Fachbetrieb in ${displayCity} (${displayCountry}) im provisionsfreien DuctedExpert-Netzwerk gelistet. Zum Leistungsumfang gehören Heiz- und Kühllastberechnung, Kanalnetz-Auslegung sowie fachgerechte Montage und Wartung moderner Klima- und Wärmepumpensysteme${translatedTechNames.length > 0 ? ` (${translatedTechNames.join(', ')})` : ''}.`
+              : locale === 'es'
+                ? `${expert.nom_entreprise} opera en ${displayCity} (${displayCountry}) dentro de la red verificada sin comisiones DuctedExpert, ofreciendo cálculo de cargas térmicas, diseño de redes de conductos e instalación y mantenimiento de sistemas HVAC y VRF${translatedTechNames.length > 0 ? ` (${translatedTechNames.join(', ')})` : ''}.`
+                : locale === 'it'
+                  ? `${expert.nom_entreprise} opera a ${displayCity} (${displayCountry}) nella rete verificata a zero commissioni DuctedExpert, con servizi di dimensionamento termotecnico, progettazione canalizzata e installazione e manutenzione di impianti HVAC e VRF${translatedTechNames.length > 0 ? ` (${translatedTechNames.join(', ')})` : ''}.`
+                  : locale === 'fi'
+                    ? `${expert.nom_entreprise} toimii alueella ${displayCity} (${displayCountry}) DuctedExpertin välityspalkkiottomassa verkostossa tarjoten lämpöteknisen mitoituksen sekä kanavailmastoinnin ja lämpöpumppujen asennuksen ja huollon${translatedTechNames.length > 0 ? ` (${translatedTechNames.join(', ')})` : ''}.`
+                    : `${expert.nom_entreprise} serves ${displayCity} (${displayCountry}) within the zero-commission DuctedExpert network, delivering thermal load sizing, static-pressure ductwork engineering, and turnkey installation and maintenance for concealed ducted HVAC and VRF systems${translatedTechNames.length > 0 ? ` (${translatedTechNames.join(', ')})` : ''}.`;
 
     const localizedArticles = await Promise.all(
         (expert.articles || []).map(async (art) => ({
@@ -251,7 +403,7 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
             "@type": "PostalAddress",
             "streetAddress": expert.adresse || expert.ville,
             "addressLocality": expert.ville,
-            "postalCode": expert.code_postal,
+            ...(cleanZip ? { "postalCode": cleanZip } : {}),
             "addressCountry": countryIso
         },
         ...(hasValidCoords ? {
@@ -332,7 +484,7 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
                                         <div className="flex flex-col gap-3 mb-6">
                                             <div className="flex items-center gap-2 text-slate-600 font-medium">
                                                 <MapPin className="w-4 h-4 text-[#D59B2B]" />
-                                                <span>{expert.ville} ({expert.code_postal}), {translateTerm(expert.pays, locale)}</span>
+                                                <span>{displayCity}{cleanZip ? ` (${cleanZip})` : ''}, {displayCountry}</span>
                                             </div>
 
                                             <div className="flex flex-wrap items-center gap-3">
@@ -344,7 +496,7 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
                                                         className="flex items-center gap-2 px-4 py-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 font-medium hover:bg-white hover:border-[#D59B2B] hover:text-[#D59B2B] transition-all"
                                                     >
                                                         <Globe className="w-4 h-4" />
-                                                        <span>Website</span>
+                                                        <span>{uiCopy.website}</span>
                                                     </a>
                                                 )}
                                                 {expert.linkedin && (
@@ -385,7 +537,11 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
                                     </div>
 
                                     <div className="flex flex-col sm:flex-row gap-3">
-                                        <PhoneCallButton telephone={expert.telephone} />
+                                        <PhoneCallButton
+                                            telephone={expert.telephone}
+                                            label={uiCopy.call}
+                                            missingPhoneMessage={uiCopy.missing}
+                                        />
                                         <ContactWizard
                                             preSelectedExperts={[{
                                                 id: expert.id,
@@ -409,13 +565,21 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                     <div className="lg:col-span-2 space-y-8">
                         {/* DESCRIPTION */}
-                        <section className="bg-white rounded-2xl p-8 shadow-sm border border-slate-100">
-                            <h2 className="text-xl font-bold text-[#1F2D3D] mb-4">
-                                {expert.nom_entreprise} – {expert.ville}
+                        <section className="bg-white rounded-2xl p-8 shadow-sm border border-slate-100 space-y-4">
+                            <h2 className="text-xl font-bold text-[#1F2D3D]">
+                                {expert.nom_entreprise} – {displayCity}
                             </h2>
                             <p className={`text-slate-600 leading-relaxed whitespace-pre-line ${locale === 'ar' ? 'text-right font-tajawal' : 'text-left'}`}>
                                 {translatedDescription}
                             </p>
+                            <div className="pt-4 border-t border-slate-100">
+                                <h3 className="text-sm font-bold text-[#B88622] uppercase tracking-wider mb-2">
+                                    {uiCopy.scopeTitle}
+                                </h3>
+                                <p className={`text-sm text-slate-600 leading-relaxed ${locale === 'ar' ? 'text-right font-tajawal' : 'text-left'}`}>
+                                    {scopeSummaryParagraph}
+                                </p>
+                            </div>
                         </section>
 
                         {/* VIDEO */}
